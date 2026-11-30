@@ -1,0 +1,103 @@
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-body);
+}
+
+.form-group label span {
+    color: var(--red);
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.gender {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gender.male { background: var(--accent-soft); color: #1d4ed8; }
+.gender.female { background: #fce7f3; color: #be185d; }
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-edit {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: var(--card-bg);
+    color: var(--text-body);
+    font-size: 12px;
+}
+
+.btn-edit:hover {
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    background: #eff6ff;
+}
+
+.btn-delete {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #fecaca;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 12px;
+}
+
+.pagination {
+    display: flex;
+    gap: 6px;
+}
+
+.pagination button {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: var(--card-bg);
+    color: var(--text-body);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pagination .current-page {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: #ffffff;
+}
+
+.pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+}

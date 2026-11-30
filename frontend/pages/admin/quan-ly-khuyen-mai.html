@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý khuyến mãi - iHub Admin</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../../assets/css/admin-theme.css">
+    <link rel="stylesheet" href="../../assets/css/quan-ly-khuyen-mai.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar dùng chung -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">
+                    <i data-lucide="smartphone"></i>
+                </div>
+                <div class="brand-info">
+                    <span class="brand-name">iHub Admin</span>
+                    <span class="brand-sub">APPLE AUTHORISED</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="quan-ly-san-pham.html" class="nav-item">
+                    <span class="nav-icon">📱</span>
+                    <span>Quản lý sản phẩm</span>
+                </a>
+                <a href="quan-ly-khach-hang.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span>Quản lý khách hàng</span>
+                </a>
+                <a href="quan-ly-khuyen-mai.html" class="nav-item active">
+                    <span class="nav-icon">🏷️</span>
+                    <span>Quản lý khuyến mãi</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="../../index.html" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>Về trang bán hàng</span>
+                </a>
+                <a href="../auth/dang-nhap.html" class="nav-item logout-btn">
+                    <span class="nav-icon">🚪</span>
+                    <span>Đăng xuất</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Nội dung chính -->
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <span class="page-badge">IPHONE STORE MANAGEMENT</span>
+                    <h1 class="page-title">Quản lý khuyến mãi</h1>
+                    <p class="page-desc">Tạo và theo dõi mã giảm giá, chương trình thu cũ đổi mới, trả góp 0% và ưu đãi vận chuyển.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="btn btn-primary" id="btnAdd">＋ Thêm khuyến mãi mới</button>
+                    <div class="admin-profile">
+                        <div class="admin-avatar">AD</div>
+                        <div class="admin-meta">
+                            <strong>Quản trị viên</strong>
+                            <span>admin@ihub.vn</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 4 thẻ thống kê -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Tổng khuyến mãi</span>
+                        <span class="stat-icon-box">🏷️</span>
+                    </div>
+                    <div class="stat-value" id="stTotal">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Đang diễn ra</span>
+                        <span class="stat-icon-box green">✅</span>
+                    </div>
+                    <div class="stat-value" id="stActive">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Sắp diễn ra</span>
+                        <span class="stat-icon-box orange">⏳</span>
+                    </div>
+                    <div class="stat-value" id="stUpcoming">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Lượt đã sử dụng</span>
+                        <span class="stat-icon-box purple">🎟️</span>
+                    </div>
+                    <div class="stat-value" id="stUsed">0</div>
+                </div>
+            </section>
+
+            <!-- Danh sách khuyến mãi -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Danh sách khuyến mãi</h2>
+                        <p>Các chương trình khuyến mãi đang có trong hệ thống.</p>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="btnExport">⬇ Xuất CSV</button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search">
+                        <span>🔍</span>
+                        <input type="text" id="fSearch" placeholder="Tìm theo tên hoặc mã khuyến mãi...">
+                    </div>
+
+                    <select id="fType">
+                        <option value="">Tất cả loại</option>
+                        <option value="percent">Giảm theo %</option>
+                        <option value="amount">Giảm số tiền</option>
+                        <option value="trade">Thu cũ đổi mới</option>
+                        <option value="installment">Trả góp 0%</option>
+                        <option value="ship">Miễn phí vận chuyển</option>
+                    </select>
+
+                    <select id="fStatus">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="active">Đang diễn ra</option>
+                        <option value="upcoming">Sắp diễn ra</option>
+                        <option value="expired">Đã kết thúc</option>
+                        <option value="paused">Tạm dừng</option>
+                        <option value="out">Hết lượt</option>
+                    </select>
+
+                    <button class="btn btn-ghost btn-sm" id="btnReset">Đặt lại</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CHƯƠNG TRÌNH</th>
+                                <th>LOẠI</th>
+                                <th>MỨC GIẢM</th>
+                                <th>ĐIỀU KIỆN</th>
+                                <th>ÁP DỤNG</th>
+                                <th>THỜI GIAN</th>
+                                <th>LƯỢT DÙNG</th>
+                                <th>TRẠNG THÁI</th>
+                                <th>THAO TÁC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="card-foot">
+                    <div>
+                        Hiển thị <b id="showCount">0</b> khuyến mãi ·
+                        <a href="#" id="btnRefresh" style="color:var(--blue);font-weight:600">Làm mới</a>
+                    </div>
+                    <div class="pager" id="pager"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Thêm / Sửa khuyến mãi -->
+    <div class="overlay" id="formOverlay">
+        <div class="modal" role="dialog" aria-modal="true">
+            <div class="modal-head">
+                <div>
+                    <h3 id="formTitle">Thêm khuyến mãi mới</h3>
+                    <p class="description">Nhập thông tin chi tiết của chương trình khuyến mãi.</p>
+                </div>
+            </div>
+
+            <form id="promoForm" novalidate>
+                <div class="grid">
+                    <div class="field" data-f="code">
+                        <label>Mã khuyến mãi <em>*</em></label>
+                        <input type="text" id="code" placeholder="VD: IHUB11" maxlength="20" style="text-transform:uppercase">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="name">
+                        <label>Tên chương trình <em>*</em></label>
+                        <input type="text" id="name" placeholder="VD: Siêu sale 11.11">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="type">
+                        <label>Loại khuyến mãi <em>*</em></label>
+                        <select id="type">
+                            <option value="percent">Giảm theo %</option>
+                            <option value="amount">Giảm số tiền cố định</option>
+                            <option value="trade">Thu cũ đổi mới (trợ giá)</option>
+                            <option value="installment">Trả góp 0% lãi suất</option>
+                            <option value="ship">Miễn phí vận chuyển</option>
+                        </select>
+                    </div>
+
+                    <div class="field" data-f="value" id="valueField">
+                        <label id="valueLabel">Phần trăm giảm (%) <em>*</em></label>
+                        <input type="number" id="value" min="0" placeholder="VD: 10">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="extraPercent" id="extraField">
+                        <label>Giảm thêm theo % giá sản phẩm</label>
+                        <input type="number" id="extraPercent" min="0" max="100" step="0.5" placeholder="VD: 5">
+                        <div class="hint">Cộng thêm vào số tiền giảm. Để trống nếu không dùng.</div>
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="maxDiscount" id="maxField">
+                        <label id="maxLabel">Giảm tối đa (VNĐ)</label>
+                        <input type="number" id="maxDiscount" min="0" placeholder="VD: 2000000">
+                        <div class="hint">Để trống nếu không giới hạn.</div>
+                    </div>
+
+                    <div class="field" data-f="minOrder">
+                        <label>Giá trị đơn tối thiểu (VNĐ)</label>
+                        <input type="number" id="minOrder" min="0" placeholder="VD: 15000000">
+                    </div>
+
+                    <div class="field" data-f="scope">
+                        <label>Áp dụng cho <em>*</em></label>
+                        <select id="scope">
+                            <option value="all">Tất cả sản phẩm</option>
+                            <option value="iPhone 18 Series">iPhone 18 Series</option>
+                            <option value="iPhone 17 Series">iPhone 17 Series</option>
+                            <option value="iPhone 16 Series">iPhone 16 Series</option>
+                            <option value="iPhone 15 Series">iPhone 15 Series</option>
+                        </select>
+                    </div>
+
+                    <div class="field" data-f="limit">
+                        <label>Số lượt sử dụng tối đa <em>*</em></label>
+                        <input type="number" id="limit" min="1" placeholder="VD: 500">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="start">
+                        <label>Ngày bắt đầu <em>*</em></label>
+                        <input type="date" id="start">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field" data-f="end">
+                        <label>Ngày kết thúc <em>*</em></label>
+                        <input type="date" id="end">
+                        <div class="msg"></div>
+                    </div>
+
+                    <div class="field full" id="previewBox">
+                        <label>Tính thử giá sau khuyến mãi</label>
+                        <div class="preview">
+                            <div class="row">
+                                <select id="pvProduct"></select>
+                            </div>
+                            <div class="calc">
+                                <div>
+                                    <small>Giá niêm yết</small>
+                                    <span class="old" id="pvOld">-</span>
+                                </div>
+                                <div>
+                                    <small>Tiết kiệm</small>
+                                    <span class="cut" id="pvCut">-</span>
+                                </div>
+                                <div>
+                                    <small>Giá sau giảm</small>
+                                    <span class="final" id="pvFinal">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <label>Mô tả</label>
+                        <textarea id="desc" rows="2" placeholder="Mô tả ngắn về chương trình (không bắt buộc)"></textarea>
+                    </div>
+
+                    <div class="field full">
+                        <div class="switch-row">
+                            <label class="switch">
+                                <input type="checkbox" id="active" checked>
+                                <span></span>
+                            </label>
+                            <div>
+                                <b>Kích hoạt chương trình</b>
+                                <small>Tắt để tạm dừng, khách hàng sẽ không dùng được mã này.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-ghost" id="btnCancel">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu khuyến mãi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận xóa -->
+    <div class="overlay" id="delOverlay">
+        <div class="modal small">
+            <div class="confirm-ic">🗑️</div>
+            <div class="modal-head">
+                <h3>Xóa khuyến mãi?</h3>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--muted)" id="delText"></p>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" id="delNo">Hủy</button>
+                <button class="btn btn-danger" id="delYes">Xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="../../assets/js/quan-ly-khuyen-mai.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

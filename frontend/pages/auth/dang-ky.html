@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Đăng Ký Tài Khoản - iHub Store</title>
+
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<script src="https://unpkg.com/lucide@latest"></script>
+
+		<link rel="stylesheet" href="../../assets/css/style.css" />
+		<link rel="stylesheet" href="../../assets/css/auth.css" />
+	</head>
+	<body>
+		<!-- HEADER -->
+		<header class="header">
+			<div class="container header-container">
+				<a href="../index.html" class="logo">
+					<div class="logo-icon">
+						<i data-lucide="smartphone"></i>
+					</div>
+					<div class="logo-text">
+						<span class="brand-name">iHub</span>
+						<span class="brand-sub">Apple Authorised</span>
+					</div>
+				</a>
+
+				<div class="header-actions">
+					<a href="../../index.html" class="auth-btn">
+						<i data-lucide="arrow-left"></i>
+						<span>Về trang chủ</span>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<!-- MAIN AUTH -->
+		<main class="auth-page">
+			<div class="auth-card">
+				<div class="auth-header">
+					<span class="auth-badge">
+						<i data-lucide="sparkles"></i> Thành viên mới
+					</span>
+					<h1 class="auth-title">Tạo Tài Khoản</h1>
+					<p class="auth-subtitle">
+						Đăng ký để theo dõi đơn hàng và nhận ưu đãi hội viên iHub
+					</p>
+				</div>
+
+				<div id="authAlert" class="auth-alert"></div>
+
+				<form id="registerForm" class="auth-form" novalidate>
+					<div class="form-group">
+						<label for="regFullName">Họ và tên</label>
+						<div class="input-wrapper">
+							<i data-lucide="user" class="input-icon"></i>
+							<input
+								type="text"
+								id="regFullName"
+								name="full_name"
+								placeholder="Ví dụ: Nguyễn Văn A"
+								required
+							/>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="regEmail">Email</label>
+						<div class="input-wrapper">
+							<i data-lucide="mail" class="input-icon"></i>
+							<input
+								type="email"
+								id="regEmail"
+								name="email"
+								placeholder="nhapemail@example.com"
+								required
+							/>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="regPhone">Số điện thoại</label>
+						<div class="input-wrapper">
+							<i data-lucide="phone" class="input-icon"></i>
+							<input
+								type="tel"
+								id="regPhone"
+								name="phone"
+								placeholder="0912345678"
+								required
+							/>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="regPassword">Mật khẩu</label>
+						<div class="input-wrapper">
+							<i data-lucide="lock" class="input-icon"></i>
+							<input
+								type="password"
+								id="regPassword"
+								name="password"
+								placeholder="Tối thiểu 6 ký tự"
+								required
+							/>
+							<button
+								type="button"
+								class="toggle-password"
+								data-target="regPassword"
+								aria-label="Hiện/ẩn mật khẩu"
+							>
+								<i data-lucide="eye"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="regConfirmPassword">Xác nhận mật khẩu</label>
+						<div class="input-wrapper">
+							<i data-lucide="lock-keyhole" class="input-icon"></i>
+							<input
+								type="password"
+								id="regConfirmPassword"
+								name="confirm_password"
+								placeholder="Nhập lại mật khẩu"
+								required
+							/>
+							<button
+								type="button"
+								class="toggle-password"
+								data-target="regConfirmPassword"
+								aria-label="Hiện/ẩn mật khẩu"
+							>
+								<i data-lucide="eye"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="auth-options">
+						<label class="checkbox-label">
+							<input type="checkbox" id="agreeTerms" required />
+							<span>Tôi đồng ý với điều khoản dịch vụ của iHub</span>
+						</label>
+					</div>
+
+					<button type="submit" class="btn-auth-submit" id="registerSubmitBtn">
+						<span>Đăng Ký Tài Khoản</span>
+						<i data-lucide="user-plus"></i>
+					</button>
+				</form>
+
+				<div class="auth-footer">
+					Đã có tài khoản?
+					<a href="dang-nhap.html" class="auth-link">Đăng nhập tại đây</a>
+				</div>
+			</div>
+		</main>
+
+		<script src="../../assets/js/auth.js"></script>
+	</body>
+</html>

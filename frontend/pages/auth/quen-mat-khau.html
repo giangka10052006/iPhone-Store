@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Quên Mật Khẩu - iHub Store</title>
+
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<script src="https://unpkg.com/lucide@latest"></script>
+
+		<link rel="stylesheet" href="../../assets/css/style.css" />
+		<link rel="stylesheet" href="../../assets/css/auth.css" />
+	</head>
+	<body>
+		<!-- HEADER -->
+		<header class="header">
+			<div class="container header-container">
+				<a href="../../index.html" class="logo">
+					<div class="logo-icon">
+						<i data-lucide="smartphone"></i>
+					</div>
+					<div class="logo-text">
+						<span class="brand-name">iHub</span>
+						<span class="brand-sub">Apple Authorised</span>
+					</div>
+				</a>
+
+				<div class="header-actions">
+					<a href="../../index.html" class="auth-btn">
+						<i data-lucide="arrow-left"></i>
+						<span>Về trang chủ</span>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<!-- MAIN AUTH -->
+		<main class="auth-page">
+			<div class="auth-card">
+				<div class="auth-header">
+					<span class="auth-badge">
+						<i data-lucide="key-round"></i> Khôi phục tài khoản
+					</span>
+					<h1 class="auth-title">Quên Mật Khẩu</h1>
+					<p class="auth-subtitle" id="forgotSubtitle">
+						Nhập email đã đăng ký để nhận mã xác thực đặt lại mật khẩu
+					</p>
+				</div>
+
+				<div id="authAlert" class="auth-alert"></div>
+
+				<!-- Bước 1: Nhập email nhận mã xác thực -->
+				<form id="forgotEmailForm" class="auth-form" novalidate>
+					<div class="form-group">
+						<label for="forgotEmail">Email tài khoản</label>
+						<div class="input-wrapper">
+							<i data-lucide="mail" class="input-icon"></i>
+							<input
+								type="email"
+								id="forgotEmail"
+								name="email"
+								placeholder="nhapemail@example.com"
+								required
+							/>
+						</div>
+					</div>
+
+					<button type="submit" class="btn-auth-submit" id="sendCodeBtn">
+						<span>Gửi Mã Xác Thực</span>
+						<i data-lucide="send"></i>
+					</button>
+				</form>
+
+				<!-- Bước 2: Nhập mã OTP & mật khẩu mới (ẩn ban đầu) -->
+				<form
+					id="resetPasswordForm"
+					class="auth-form"
+					style="display: none"
+					novalidate
+				>
+					<div class="form-group">
+						<label for="resetOtp">Mã xác thực (6 số)</label>
+						<div class="input-wrapper">
+							<i data-lucide="shield-check" class="input-icon"></i>
+							<input
+								type="text"
+								id="resetOtp"
+								name="otp"
+								maxlength="6"
+								placeholder="Ví dụ: 123456"
+								required
+							/>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="newPassword">Mật khẩu mới</label>
+						<div class="input-wrapper">
+							<i data-lucide="lock" class="input-icon"></i>
+							<input
+								type="password"
+								id="newPassword"
+								name="new_password"
+								placeholder="Tối thiểu 6 ký tự"
+								required
+							/>
+							<button
+								type="button"
+								class="toggle-password"
+								data-target="newPassword"
+								aria-label="Hiện/ẩn mật khẩu"
+							>
+								<i data-lucide="eye"></i>
+							</button>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label for="confirmNewPassword">Xác nhận mật khẩu mới</label>
+						<div class="input-wrapper">
+							<i data-lucide="lock-keyhole" class="input-icon"></i>
+							<input
+								type="password"
+								id="confirmNewPassword"
+								name="confirm_new_password"
+								placeholder="Nhập lại mật khẩu mới"
+								required
+							/>
+							<button
+								type="button"
+								class="toggle-password"
+								data-target="confirmNewPassword"
+								aria-label="Hiện/ẩn mật khẩu"
+							>
+								<i data-lucide="eye"></i>
+							</button>
+						</div>
+					</div>
+
+					<button type="submit" class="btn-auth-submit" id="resetSubmitBtn">
+						<span>Đặt Lại Mật Khẩu</span>
+						<i data-lucide="check-circle"></i>
+					</button>
+
+					<div class="auth-options" style="margin-top: 14px; margin-bottom: 0">
+						<a href="#" id="backToEmailBtn" class="auth-link">
+							← Đổi email khác
+						</a>
+						<a href="#" id="resendCodeBtn" class="auth-link">Gửi lại mã</a>
+					</div>
+				</form>
+
+				<div class="auth-footer">
+					Nhớ ra mật khẩu rồi?
+					<a href="dang-nhap.html" class="auth-link">Quay lại đăng nhập</a>
+				</div>
+			</div>
+		</main>
+
+		<script src="../../assets/js/auth.js"></script>
+	</body>
+</html>

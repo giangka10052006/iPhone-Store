@@ -1,0 +1,465 @@
+/* ========================================================= */
+/* BỐ CỤC TRANG GIỎ HÀNG                                     */
+/* ========================================================= */
+.cart-page {
+    padding-top: 100px;
+    padding-bottom: 60px;
+}
+
+.cart-header {
+    margin-bottom: 25px;
+}
+
+.back-link {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    transition: transform 0.2s;
+}
+
+.back-link:hover {
+    transform: translateX(-4px);
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-white);
+}
+
+/* Chia 2 cột: Main Content & Sidebar */
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 992px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Khung Container chung */
+.cart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+
+
+/* Ẩn tiêu đề cũ nếu còn sót và dùng tiêu đề mới này */
+.card-title-custom {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-white);
+    margin: 0;
+    border: none;
+    padding: 0;
+}
+
+.card-title-custom i {
+    color: var(--accent-blue);
+}
+
+/* Thiết kế giao diện nút Xóa tất cả mới cực đẹp và hợp lý */
+.clear-all-btn {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #F87171;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.clear-all-btn i {
+    width: 14px;
+    height: 14px;
+}
+
+.clear-all-btn:hover {
+    background: #EF4444;
+    color: white;
+    border-color: #EF4444;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ========================================================= */
+/* ITEM TRONG GIỎ HÀNG                                       */
+/* ========================================================= */
+.cart-item {
+    display: grid;
+    grid-template-columns: 80px 1fr 110px 120px 36px;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.item-img {
+    background: var(--card-img-bg);
+    border-radius: 12px;
+    padding: 8px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+		overflow: hidden;
+}
+
+.item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; 
+}
+
+.item-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-white);
+    margin-bottom: 4px;
+}
+
+.item-meta {
+    font-size: 12px;
+    color: var(--text-gray);
+    margin-bottom: 6px;
+}
+
+.item-price {
+    font-size: 13px;
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+/* Nút tăng giảm số lượng */
+.item-qty {
+    display: flex;
+    align-items: center;
+    background: #0D1117;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+}
+
+.qty-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-white);
+    width: 30px;
+    height: 32px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.qty-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.qty-val {
+    width: 30px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.item-total {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-white);
+    text-align: right;
+}
+
+.remove-btn {
+    background: transparent;
+    border: none;
+    color: #F87171;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.remove-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+}
+
+/* ========================================================= */
+/* FORM GIAO HÀNG & THANH TOÁN                               */
+/* ========================================================= */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-gray);
+    margin-bottom: 6px;
+}
+
+.form-group input, .form-group textarea {
+    width: 100%;
+    background: #0D1117;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--text-white);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus, .form-group textarea:focus {
+    border-color: var(--accent-blue);
+}
+
+.payment-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.payment-option input {
+    display: none;
+}
+
+.option-box {
+    border: 1px solid var(--border-color);
+    background: #0D1117;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.payment-option input:checked + .option-box {
+    border-color: var(--accent-blue);
+    background: rgba(0, 113, 227, 0.12);
+    color: #38BDF8;
+}
+
+/* ========================================================= */
+/* TỔNG KẾT ĐƠN HÀNG                                         */
+/* ========================================================= */
+.summary-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.coupon-box {
+    display: flex;
+    gap: 8px;
+}
+
+.coupon-box input {
+    flex: 1;
+    background: #0D1117;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: white;
+    font-size: 12px;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.btn-apply {
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.coupon-msg {
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-gray);
+    margin-bottom: 12px;
+}
+
+.discount-text {
+    color: #34D399;
+    font-weight: 600;
+}
+
+.free-ship {
+    color: #38BDF8;
+    font-weight: 600;
+}
+
+.summary-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: 16px 0;
+}
+
+.total-row {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-white);
+}
+
+.final-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-blue);
+}
+
+.vat-note {
+    font-size: 11px;
+    color: var(--text-gray);
+    text-align: right;
+    margin-bottom: 20px;
+}
+
+.btn-checkout {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    justify-content: center;
+    letter-spacing: 0.5px;
+}
+
+.trust-badges {
+    margin-top: 20px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+}
+
+.badge-item {
+    font-size: 11px;
+    color: var(--text-gray);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.badge-item i {
+    color: #34D399;
+    width: 14px;
+}
+
+/* ========================================================= */
+/* RESPONSIVE CHO TRANG GIỎ HÀNG                             */
+/* ========================================================= */
+@media (max-width: 992px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-page {
+        padding-top: 80px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    /* Thu gọn item giỏ hàng trên mobile thành dạng lưới linh hoạt */
+    .cart-item {
+        grid-template-columns: 60px 1fr;
+        gap: 12px;
+        position: relative;
+        padding-bottom: 20px;
+    }
+
+    .item-img {
+        height: 60px;
+    }
+
+    .item-qty {
+        grid-column: 2 / 3;
+        margin-top: 4px;
+    }
+
+    .item-total {
+        position: absolute;
+        right: 10px;
+        top: 16px;
+        font-size: 14px;
+    }
+
+    .remove-btn {
+        position: absolute;
+        right: 10px;
+        bottom: 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .payment-options {
+        grid-template-columns: 1fr;
+    }
+}
