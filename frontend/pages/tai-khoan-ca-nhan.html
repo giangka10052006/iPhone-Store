@@ -1,254 +1,494 @@
 <!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tài khoản cá nhân | iHub</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="stylesheet" href="../assets/css/style.css">
-  <link rel="stylesheet" href="../assets/css/tai-khoan.css">
-</head>
-<body>
-  <!-- TOP HEADER: giữ cấu trúc và class từ index.html của nhóm -->
-  <div class="top-header">
-    <div class="container">
-      <div class="inner-wrap">
-        <div class="inner-item"><i class="fa-solid fa-phone"></i> 0123.456.789</div>
-        <div class="inner-item"><i class="fa-solid fa-envelope"></i> contact@28travel.com</div>
-        <div class="inner-item"><i class="fa-solid fa-building"></i> Số 123, đường ABC, thành phố XYZ</div>
-      </div>
-    </div>
-  </div>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Tài khoản cá nhân | iHub</title>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+		/>
+		<script src="https://unpkg.com/lucide@latest"></script>
+		<link rel="stylesheet" href="../assets/css/style.css" />
+		<link rel="stylesheet" href="../assets/css/tai-khoan.css" />
+	</head>
+	<body>
+		<!-- TOP HEADER: giữ cấu trúc và class từ index.html của nhóm -->
+		<div class="top-header">
+			<div class="container">
+				<div class="inner-wrap">
+					<div class="inner-item">
+						<i class="fa-solid fa-phone"></i> 0123.456.789
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-envelope"></i> contact@28travel.com
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-building"></i> Số 123, đường ABC, thành phố
+						XYZ
+					</div>
+				</div>
+			</div>
+		</div>
 
-  <!-- HEADER: giữ tông màu, logo, menu, tìm kiếm, đăng nhập và giỏ hàng -->
-  <header class="header">
-    <div class="container header-container">
-      <a href="../index.html" class="logo">
-        <div class="logo-icon"><i data-lucide="smartphone"></i></div>
-        <div class="logo-text">
-          <span class="brand-name">iHub</span>
-          <span class="brand-sub">Apple Authorised</span>
-        </div>
-      </a>
+		<!-- HEADER: giữ tông màu, logo, menu, tìm kiếm, đăng nhập và giỏ hàng -->
+		<header class="header">
+			<div class="container header-container">
+				<a href="../index.html" class="logo">
+					<div class="logo-icon"><i data-lucide="smartphone"></i></div>
+					<div class="logo-text">
+						<span class="brand-name">iHub</span>
+						<span class="brand-sub">Apple Authorised</span>
+					</div>
+				</a>
 
-      <nav class="nav-menu">
-        <ul>
-          <li><a href="index.html#hero" class="nav-link">Trang chủ</a></li>
-          <li><a href="index.html#products" class="nav-link">iPhone 18 Series</a></li>
-          <li><a href="index.html#products" class="nav-link">Tất cả sản phẩm</a></li>
-          <li><a href="index.html#promotions" class="nav-link">Ưu đãi</a></li>
-          <li><a href="#footer" class="nav-link">Liên hệ</a></li>
-        </ul>
-      </nav>
+				<nav class="nav-menu">
+					<ul>
+						<li><a href="../index.html#hero" class="nav-link">Trang chủ</a></li>
+						<li>
+							<a href="../index.html#products" class="nav-link"
+								>iPhone 18 Series</a
+							>
+						</li>
+						<li>
+							<a href="../index.html#products" class="nav-link"
+								>Tất cả sản phẩm</a
+							>
+						</li>
+						<li>
+							<a href="../index.html#promotions" class="nav-link">Ưu đãi</a>
+						</li>
+						<li><a href="#footer" class="nav-link">Liên hệ</a></li>
+					</ul>
+				</nav>
 
-      <div class="header-actions">
-        <div class="search-box">
-          <i data-lucide="search" class="search-icon"></i>
-          <input type="text" placeholder="Tìm iPhone..." aria-label="Tìm iPhone">
-        </div>
-        <a href="dang-nhap.html" class="account-login-btn">
-          <i data-lucide="user-round"></i><span>Đăng nhập</span>
-        </a>
-        <a href="gio-hang.html" class="cart-btn" id="cartBtn" title="Giỏ hàng">
-          <i data-lucide="shopping-bag"></i>
-          <span class="cart-badge" id="cartCount">2</span>
-        </a>
-      </div>
-    </div>
-  </header>
+				<div class="header-actions">
+					<div class="search-box">
+						<i data-lucide="search" class="search-icon"></i>
+						<input
+							type="text"
+							placeholder="Tìm iPhone..."
+							aria-label="Tìm iPhone"
+						/>
+					</div>
+					<!-- Khu vực tài khoản -->
+					<div class="account-area" id="accountArea">
+						<!-- Khi chưa đăng nhập -->
+						<a
+							href="auth/dang-nhap.html"
+							class="auth-btn"
+							id="loginBtn"
+							title="Đăng nhập / Đăng ký"
+						>
+							<i data-lucide="user"></i>
+							<span class="auth-text">Đăng nhập</span>
+						</a>
 
-  <main class="account-main">
-    <div class="container">
-      <div class="account-breadcrumb">
-        <a href="../index.html">Trang chủ</a><i class="fa-solid fa-chevron-right"></i>
-        <span>Tài khoản cá nhân</span>
-      </div>
+						<!-- Khi đã đăng nhập -->
+						<div class="user-dropdown" id="userDropdown" style="display: none">
+							<button class="auth-btn user-btn" id="userMenuBtn" type="button">
+								<i data-lucide="user-circle"></i>
+								<span class="user-name" id="userName">Tài khoản</span>
+								<i data-lucide="chevron-down"></i>
+							</button>
 
-      <div class="account-page-heading">
-        <div>
-          <p class="account-kicker">IHUB MEMBER</p>
-          <h1>Quản lý tài khoản cá nhân</h1>
-          <p class="account-subtitle">Quản lý thông tin cá nhân và bảo mật tài khoản của bạn.</p>
-        </div>
-        <div class="heading-icon"><i data-lucide="user-round"></i></div>
-      </div>
+							<div class="dropdown-menu" id="dropdownMenu">
+								<div class="dropdown-user-info">
+									<strong id="dropdownUserName"></strong>
+									<small id="dropdownUserRole"></small>
+								</div>
 
-      <div class="account-layout">
-        <aside class="account-sidebar">
-          <div class="profile-summary">
-            <div class="profile-avatar"><i data-lucide="user-round"></i></div>
-            <h2 id="sidebarName">Nguyễn Văn A</h2>
-            <p id="sidebarEmail">nguyenvana@email.com</p>
-            <span class="member-label"><i data-lucide="badge-check"></i> Thành viên iHub</span>
-          </div>
-          <nav class="account-menu">
-            <a href="#profile" class="account-menu-link active" data-tab="profile">
-              <i data-lucide="user-round"></i><span>Thông tin cá nhân</span>
-            </a>
-            <a href="#security" class="account-menu-link" data-tab="security">
-              <i data-lucide="shield-check"></i><span>Bảo mật tài khoản</span>
-            </a>
-            <a href="lich-su-don-hang.html" class="account-menu-link">
-              <i data-lucide="package"></i><span>Lịch sử đơn hàng</span>
-            </a>
-            <a href="dang-xuat.html" class="account-menu-link logout-link">
-              <i data-lucide="log-out"></i><span>Đăng xuất</span>
-            </a>
-          </nav>
-        </aside>
+								<a href="tai-khoan-ca-nhan.html">
+									<i data-lucide="user"></i>
+									Thông tin tài khoản
+								</a>
 
-        <section class="account-content">
-          <!-- TAB THÔNG TIN CÁ NHÂN: theo CustomerProfile trong báo cáo -->
-          <div class="account-panel tab-panel active" id="profile">
-            <div class="panel-heading">
-              <div>
-                <h2>Thông tin cá nhân</h2>
-                <p>Xem và cập nhật họ tên, số điện thoại và địa chỉ nhận hàng.</p>
-              </div>
-              <span class="panel-heading-icon"><i data-lucide="contact-round"></i></span>
-            </div>
+								<a
+									href="pages/admin/dashboard.html"
+									id="adminLink"
+									style="display: none"
+								>
+									<i data-lucide="layout-dashboard"></i>
+									Trang quản trị
+								</a>
 
-            <form id="profileForm" novalidate>
-              <div class="form-grid">
-                <div class="form-field full">
-                  <label for="email">Email đăng nhập</label>
-                  <div class="input-icon-wrap">
-                    <i data-lucide="mail"></i>
-                    <input id="email" type="email" value="nguyenvana@email.com" disabled>
-                  </div>
-                  <small>Email được sử dụng làm thông tin đăng nhập.</small>
-                </div>
-                <div class="form-field">
-                  <label for="fullName">Họ và tên <b>*</b></label>
-                  <input id="fullName" name="fullName" type="text" maxlength="100" value="Nguyễn Văn A" required>
-                  <small class="field-error" id="nameError"></small>
-                </div>
-                <div class="form-field">
-                  <label for="phone">Số điện thoại</label>
-                  <input id="phone" name="phone" type="tel" maxlength="25" value="0987654321" placeholder="Nhập số điện thoại">
-                  <small class="field-error" id="phoneError"></small>
-                </div>
-                <div class="form-field full">
-                  <label for="address">Địa chỉ nhận hàng</label>
-                  <input id="address" name="address" type="text" maxlength="255" value="Số nhà, đường, phường/xã, tỉnh/thành phố" placeholder="Nhập địa chỉ nhận hàng">
-                  <small class="field-hint">Thông tin này giúp điền nhanh địa chỉ khi bạn đặt mua iPhone.</small>
-                </div>
-              </div>
-              <div class="form-footer">
-                <span class="form-note"><i data-lucide="info"></i> Các trường có dấu * là bắt buộc.</span>
-                <div class="form-buttons">
-                  <button type="reset" class="btn-outline">Đặt lại</button>
-                  <button type="submit" class="btn-blue"><i data-lucide="save"></i> Lưu thay đổi</button>
-                </div>
-              </div>
-            </form>
-          </div>
+								<a
+									href="/iPhone-Store/backend/process/logout.php"
+									id="logoutBtn"
+								>
+									<i data-lucide="log-out"></i>
+									Đăng xuất
+								</a>
+							</div>
+						</div>
+					</div>
+					<a
+						href="gio-hang.html"
+						class="cart-btn"
+						id="cartBtn"
+						title="Giỏ hàng"
+					>
+						<i data-lucide="shopping-bag"></i>
+						<span class="cart-badge" id="cartCount">2</span>
+					</a>
+				</div>
+			</div>
+		</header>
 
-          <!-- TAB BẢO MẬT: theo yêu cầu đổi mật khẩu trong báo cáo -->
-          <div class="account-panel tab-panel" id="security">
-            <div class="panel-heading">
-              <div>
-                <h2>Bảo mật tài khoản</h2>
-                <p>Thay đổi mật khẩu để bảo vệ tài khoản iHub của bạn.</p>
-              </div>
-              <span class="panel-heading-icon"><i data-lucide="shield-check"></i></span>
-            </div>
-            <form id="passwordForm" novalidate>
-              <div class="form-grid password-grid">
-                <div class="form-field full">
-                  <label for="currentPassword">Mật khẩu hiện tại <b>*</b></label>
-                  <div class="password-input">
-                    <input id="currentPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại">
-                    <button type="button" class="toggle-password" data-target="currentPassword" aria-label="Hiện hoặc ẩn mật khẩu"><i data-lucide="eye"></i></button>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label for="newPassword">Mật khẩu mới <b>*</b></label>
-                  <div class="password-input">
-                    <input id="newPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Ít nhất 8 ký tự">
-                    <button type="button" class="toggle-password" data-target="newPassword" aria-label="Hiện hoặc ẩn mật khẩu"><i data-lucide="eye"></i></button>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label for="confirmPassword">Xác nhận mật khẩu mới <b>*</b></label>
-                  <div class="password-input">
-                    <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Nhập lại mật khẩu mới">
-                    <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Hiện hoặc ẩn mật khẩu"><i data-lucide="eye"></i></button>
-                  </div>
-                  <small class="field-error" id="passwordError"></small>
-                </div>
-              </div>
-              <div class="security-tip"><i data-lucide="lock-keyhole"></i><span>Mật khẩu mới nên có ít nhất 8 ký tự. Không sử dụng lại mật khẩu của các tài khoản khác.</span></div>
-              <div class="form-footer">
-                <span class="form-note"><i data-lucide="info"></i> Mật khẩu hiện tại cần được xác thực.</span>
-                <div class="form-buttons">
-                  <button type="reset" class="btn-outline">Xóa nội dung</button>
-                  <button type="submit" class="btn-blue"><i data-lucide="key-round"></i> Đổi mật khẩu</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </section>
-      </div>
-    </div>
-  </main>
+		<main class="account-main">
+			<div class="container">
+				<div class="account-breadcrumb">
+					<a href="../index.html">Trang chủ</a
+					><i class="fa-solid fa-chevron-right"></i>
+					<span>Tài khoản cá nhân</span>
+				</div>
 
-  <!-- FOOTER: giữ nguyên nội dung và class trong index.html -->
-  <footer id="footer" class="footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <div class="logo">
-          <div class="logo-icon"><i data-lucide="smartphone"></i></div>
-          <span class="brand-name">iHub Store</span>
-        </div>
-        <p class="footer-desc">Hệ thống bán lẻ iPhone chính hãng VN/A uy tín. Cam kết chất lượng, bảo hành 1 đổi 1 chuẩn Apple.</p>
-      </div>
-      <div class="footer-col">
-        <h4 class="footer-heading">Sản Phẩm</h4>
-        <ul class="footer-links">
-          <li><a href="index.html#products">iPhone 18 Pro Max</a></li>
-          <li><a href="index.html#products">iPhone 18 Pro</a></li>
-          <li><a href="index.html#products">iPhone 18 Plus / 18</a></li>
-          <li><a href="index.html#products">iPhone 17 Series</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4 class="footer-heading">Chính Sách</h4>
-        <ul class="footer-links">
-          <li><a href="#">Chính sách bảo hành</a></li>
-          <li><a href="#">Chính sách đổi trả</a></li>
-          <li><a href="#">Giao hàng &amp; Thanh toán</a></li>
-          <li><a href="#">Trả góp 0%</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4 class="footer-heading">Tổng Đài Hỗ Trợ</h4>
-        <p class="contact-item">Gọi mua hàng: <strong>1800.6868</strong></p>
-        <p class="contact-item">Bảo hành: <strong>1800.6869</strong></p>
-        <div class="social-icons">
-          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a class="ytb" href="https://www.youtube.com/?app=desktop&amp;hl=vi" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a class="insta" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom border-top">
-      <p>© 2026 iHub Retailer. Tất cả quyền được bảo lưu. Bài tập lớn thiết kế Website.</p>
-    </div>
-  </footer>
+				<div class="account-page-heading">
+					<div>
+						<p class="account-kicker">IHUB MEMBER</p>
+						<h1>Quản lý tài khoản cá nhân</h1>
+						<p class="account-subtitle">
+							Quản lý thông tin cá nhân và bảo mật tài khoản của bạn.
+						</p>
+					</div>
+					<div class="heading-icon"><i data-lucide="user-round"></i></div>
+				</div>
 
-  <div class="box-contact">
-    <ul>
-      <li><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
-      <li><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
-      <li><a href="https://www.youtube.com/?app=desktop&amp;hl=vi" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a></li>
-    </ul>
-  </div>
+				<div class="account-layout">
+					<aside class="account-sidebar">
+						<div class="profile-summary">
+							<div class="profile-avatar"><i data-lucide="user-round"></i></div>
+							<h2 id="sidebarName">Nguyễn Văn A</h2>
+							<p id="sidebarEmail">nguyenvana@email.com</p>
+							<span class="member-label"
+								><i data-lucide="badge-check"></i> Thành viên iHub</span
+							>
+						</div>
+						<nav class="account-menu">
+							<a
+								href="#profile"
+								class="account-menu-link active"
+								data-tab="profile"
+							>
+								<i data-lucide="user-round"></i><span>Thông tin cá nhân</span>
+							</a>
+							<a href="#security" class="account-menu-link" data-tab="security">
+								<i data-lucide="shield-check"></i><span>Bảo mật tài khoản</span>
+							</a>
+							<a href="lich-su-don-hang.html" class="account-menu-link">
+								<i data-lucide="package"></i><span>Lịch sử đơn hàng</span>
+							</a>
+							<a
+								href="/iPhone-Store/backend/process/logout.php"
+								class="account-menu-link logout-link"
+							>
+								<i data-lucide="log-out"></i><span>Đăng xuất</span>
+							</a>
+						</nav>
+					</aside>
 
-  <div class="toast-message" id="toastMessage" role="status" aria-live="polite"></div>
-  <script src="../assets/js/tai-khoan.js"></script>
-  <script>if (window.lucide) lucide.createIcons();</script>
-</body>
+					<section class="account-content">
+						<!-- TAB THÔNG TIN CÁ NHÂN: theo CustomerProfile trong báo cáo -->
+						<div class="account-panel tab-panel active" id="profile">
+							<div class="panel-heading">
+								<div>
+									<h2>Thông tin cá nhân</h2>
+									<p>
+										Xem và cập nhật họ tên, số điện thoại và địa chỉ nhận hàng.
+									</p>
+								</div>
+								<span class="panel-heading-icon"
+									><i data-lucide="contact-round"></i
+								></span>
+							</div>
+
+							<form id="profileForm" novalidate>
+								<div class="form-grid">
+									<div class="form-field full">
+										<label for="email">Email đăng nhập</label>
+										<div class="input-icon-wrap">
+											<i data-lucide="mail"></i>
+											<input
+												id="email"
+												type="email"
+												value="nguyenvana@email.com"
+												disabled
+											/>
+										</div>
+										<small>Email được sử dụng làm thông tin đăng nhập.</small>
+									</div>
+									<div class="form-field">
+										<label for="fullName">Họ và tên <b>*</b></label>
+										<input
+											id="fullName"
+											name="fullName"
+											type="text"
+											maxlength="100"
+											value="Nguyễn Văn A"
+											required
+										/>
+										<small class="field-error" id="nameError"></small>
+									</div>
+									<div class="form-field">
+										<label for="phone">Số điện thoại</label>
+										<input
+											id="phone"
+											name="phone"
+											type="tel"
+											maxlength="25"
+											value="0987654321"
+											placeholder="Nhập số điện thoại"
+										/>
+										<small class="field-error" id="phoneError"></small>
+									</div>
+									<div class="form-field full">
+										<label for="address">Địa chỉ nhận hàng</label>
+										<input
+											id="address"
+											name="address"
+											type="text"
+											maxlength="255"
+											value="Số nhà, đường, phường/xã, tỉnh/thành phố"
+											placeholder="Nhập địa chỉ nhận hàng"
+										/>
+										<small class="field-hint"
+											>Thông tin này giúp điền nhanh địa chỉ khi bạn đặt mua
+											iPhone.</small
+										>
+									</div>
+								</div>
+								<div class="form-footer">
+									<span class="form-note"
+										><i data-lucide="info"></i> Các trường có dấu * là bắt
+										buộc.</span
+									>
+									<div class="form-buttons">
+										<button type="reset" class="btn-outline">Đặt lại</button>
+										<button type="submit" class="btn-blue">
+											<i data-lucide="save"></i> Lưu thay đổi
+										</button>
+									</div>
+								</div>
+							</form>
+						</div>
+
+						<!-- TAB BẢO MẬT: theo yêu cầu đổi mật khẩu trong báo cáo -->
+						<div class="account-panel tab-panel" id="security">
+							<div class="panel-heading">
+								<div>
+									<h2>Bảo mật tài khoản</h2>
+									<p>Thay đổi mật khẩu để bảo vệ tài khoản iHub của bạn.</p>
+								</div>
+								<span class="panel-heading-icon"
+									><i data-lucide="shield-check"></i
+								></span>
+							</div>
+							<form id="passwordForm" novalidate>
+								<div class="form-grid password-grid">
+									<div class="form-field full">
+										<label for="currentPassword"
+											>Mật khẩu hiện tại <b>*</b></label
+										>
+										<div class="password-input">
+											<input
+												id="currentPassword"
+												type="password"
+												required
+												autocomplete="current-password"
+												placeholder="Nhập mật khẩu hiện tại"
+											/>
+											<button
+												type="button"
+												class="toggle-password"
+												data-target="currentPassword"
+												aria-label="Hiện hoặc ẩn mật khẩu"
+											>
+												<i data-lucide="eye"></i>
+											</button>
+										</div>
+									</div>
+									<div class="form-field">
+										<label for="newPassword">Mật khẩu mới <b>*</b></label>
+										<div class="password-input">
+											<input
+												id="newPassword"
+												type="password"
+												minlength="8"
+												required
+												autocomplete="new-password"
+												placeholder="Ít nhất 8 ký tự"
+											/>
+											<button
+												type="button"
+												class="toggle-password"
+												data-target="newPassword"
+												aria-label="Hiện hoặc ẩn mật khẩu"
+											>
+												<i data-lucide="eye"></i>
+											</button>
+										</div>
+									</div>
+									<div class="form-field">
+										<label for="confirmPassword"
+											>Xác nhận mật khẩu mới <b>*</b></label
+										>
+										<div class="password-input">
+											<input
+												id="confirmPassword"
+												type="password"
+												minlength="8"
+												required
+												autocomplete="new-password"
+												placeholder="Nhập lại mật khẩu mới"
+											/>
+											<button
+												type="button"
+												class="toggle-password"
+												data-target="confirmPassword"
+												aria-label="Hiện hoặc ẩn mật khẩu"
+											>
+												<i data-lucide="eye"></i>
+											</button>
+										</div>
+										<small class="field-error" id="passwordError"></small>
+									</div>
+								</div>
+								<div class="security-tip">
+									<i data-lucide="lock-keyhole"></i
+									><span
+										>Mật khẩu mới nên có ít nhất 8 ký tự. Không sử dụng lại mật
+										khẩu của các tài khoản khác.</span
+									>
+								</div>
+								<div class="form-footer">
+									<span class="form-note"
+										><i data-lucide="info"></i> Mật khẩu hiện tại cần được xác
+										thực.</span
+									>
+									<div class="form-buttons">
+										<button type="reset" class="btn-outline">
+											Xóa nội dung
+										</button>
+										<button type="submit" class="btn-blue">
+											<i data-lucide="key-round"></i> Đổi mật khẩu
+										</button>
+									</div>
+								</div>
+							</form>
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+
+		<!-- FOOTER: giữ nguyên nội dung và class trong index.html -->
+		<footer id="footer" class="footer">
+			<div class="container footer-grid">
+				<div class="footer-col">
+					<div class="logo">
+						<div class="logo-icon"><i data-lucide="smartphone"></i></div>
+						<span class="brand-name">iHub Store</span>
+					</div>
+					<p class="footer-desc">
+						Hệ thống bán lẻ iPhone chính hãng VN/A uy tín. Cam kết chất lượng,
+						bảo hành 1 đổi 1 chuẩn Apple.
+					</p>
+				</div>
+				<div class="footer-col">
+					<h4 class="footer-heading">Sản Phẩm</h4>
+					<ul class="footer-links">
+						<li><a href="index.html#products">iPhone 18 Pro Max</a></li>
+						<li><a href="index.html#products">iPhone 18 Pro</a></li>
+						<li><a href="index.html#products">iPhone 18 Plus / 18</a></li>
+						<li><a href="index.html#products">iPhone 17 Series</a></li>
+					</ul>
+				</div>
+				<div class="footer-col">
+					<h4 class="footer-heading">Chính Sách</h4>
+					<ul class="footer-links">
+						<li><a href="#">Chính sách bảo hành</a></li>
+						<li><a href="#">Chính sách đổi trả</a></li>
+						<li><a href="#">Giao hàng &amp; Thanh toán</a></li>
+						<li><a href="#">Trả góp 0%</a></li>
+					</ul>
+				</div>
+				<div class="footer-col">
+					<h4 class="footer-heading">Tổng Đài Hỗ Trợ</h4>
+					<p class="contact-item">Gọi mua hàng: <strong>1800.6868</strong></p>
+					<p class="contact-item">Bảo hành: <strong>1800.6869</strong></p>
+					<div class="social-icons">
+						<a href="#" aria-label="Facebook"
+							><i class="fa-brands fa-facebook-f"></i
+						></a>
+						<a
+							class="ytb"
+							href="https://www.youtube.com/?app=desktop&amp;hl=vi"
+							target="_blank"
+							rel="noopener"
+							aria-label="YouTube"
+							><i class="fa-brands fa-youtube"></i
+						></a>
+						<a
+							class="insta"
+							href="https://www.instagram.com/"
+							target="_blank"
+							rel="noopener"
+							aria-label="Instagram"
+							><i class="fa-brands fa-instagram"></i
+						></a>
+					</div>
+				</div>
+			</div>
+			<div class="footer-bottom border-top">
+				<p>
+					© 2026 iHub Retailer. Tất cả quyền được bảo lưu. Bài tập lớn thiết kế
+					Website.
+				</p>
+			</div>
+		</footer>
+
+		<div class="box-contact">
+			<ul>
+				<li>
+					<a href="#" aria-label="Facebook"
+						><i class="fa-brands fa-facebook-f"></i
+					></a>
+				</li>
+				<li>
+					<a
+						href="https://www.instagram.com/"
+						target="_blank"
+						rel="noopener"
+						aria-label="Instagram"
+						><i class="fa-brands fa-instagram"></i
+					></a>
+				</li>
+				<li>
+					<a
+						href="https://www.youtube.com/?app=desktop&amp;hl=vi"
+						target="_blank"
+						rel="noopener"
+						aria-label="YouTube"
+						><i class="fa-brands fa-youtube"></i
+					></a>
+				</li>
+			</ul>
+		</div>
+
+		<div
+			class="toast-message"
+			id="toastMessage"
+			role="status"
+			aria-live="polite"
+		></div>
+		<script src="../assets/js/tai-khoan.js"></script>
+		<script src="../assets/js/script.js"></script>
+		<script>
+			if (window.lucide) lucide.createIcons();
+		</script>
+	</body>
 </html>

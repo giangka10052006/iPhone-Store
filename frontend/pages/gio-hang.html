@@ -74,18 +74,57 @@
 					</div>
 
 					<!-- Nút Đăng ký / Đăng nhập -->
-					<a
-						href="#"
-						class="auth-btn"
-						title="Đăng nhập / Đăng ký"
-						onclick="
-							alert('Tính năng đăng nhập đang phát triển!');
-							return false;
-						"
-					>
-						<i data-lucide="user"></i>
-						<span class="auth-text">Đăng nhập</span>
-					</a>
+					<!-- Khu vực tài khoản -->
+					<div class="account-area" id="accountArea">
+						<!-- Khi chưa đăng nhập -->
+						<a
+							href="auth/dang-nhap.html"
+							class="auth-btn"
+							id="loginBtn"
+							title="Đăng nhập / Đăng ký"
+						>
+							<i data-lucide="user"></i>
+							<span class="auth-text">Đăng nhập</span>
+						</a>
+
+						<!-- Khi đã đăng nhập -->
+						<div class="user-dropdown" id="userDropdown" style="display: none">
+							<button class="auth-btn user-btn" id="userMenuBtn" type="button">
+								<i data-lucide="user-circle"></i>
+								<span class="user-name" id="userName">Tài khoản</span>
+								<i data-lucide="chevron-down"></i>
+							</button>
+
+							<div class="dropdown-menu" id="dropdownMenu">
+								<div class="dropdown-user-info">
+									<strong id="dropdownUserName"></strong>
+									<small id="dropdownUserRole"></small>
+								</div>
+
+								<a href="tai-khoan-ca-nhan.html">
+									<i data-lucide="user"></i>
+									Thông tin tài khoản
+								</a>
+
+								<a
+									href="pages/admin/dashboard.html"
+									id="adminLink"
+									style="display: none"
+								>
+									<i data-lucide="layout-dashboard"></i>
+									Trang quản trị
+								</a>
+
+								<a
+									href="/iPhone-Store/backend/process/logout.php"
+									id="logoutBtn"
+								>
+									<i data-lucide="log-out"></i>
+									Đăng xuất
+								</a>
+							</div>
+						</div>
+					</div>
 
 					<!-- Giỏ hàng -->
 					<a
@@ -370,5 +409,6 @@
 		<!-- End Box Contact -->
 		<!-- Script xử lý tính toán riêng -->
 		<script src="../assets/js/gio-hang.js"></script>
+		<script src="../assets/js/script.js"></script>
 	</body>
 </html>

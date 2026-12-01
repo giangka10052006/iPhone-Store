@@ -920,3 +920,101 @@ body {
     }
 }
 
+
+/* ================================================= */
+/* QUẢN LÝ TÀI KHOẢN NGƯỜI DÙNG */
+/* ================================================= */
+
+.account-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.user-dropdown {
+    position: relative;
+}
+
+.user-btn {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.user-name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 220px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    z-index: 200;
+}
+
+.dropdown-menu.show {
+    display: block;
+}
+
+.dropdown-user-info {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 6px;
+}
+
+.dropdown-user-info strong,
+.dropdown-user-info small {
+    display: block;
+}
+
+.dropdown-user-info strong {
+    color: var(--text-white);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.dropdown-user-info small {
+    color: var(--accent-blue);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    color: #C9D1D9;
+    text-decoration: none;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.dropdown-menu a:hover {
+    background: rgba(0, 113, 227, 0.15);
+    color: white;
+}
+
+.dropdown-menu a i {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 768px) {
+    .user-name {
+        display: none;
+    }
+
+    .user-btn {
+        padding: 6px;
+        border-radius: 50%;
+    }
+}
