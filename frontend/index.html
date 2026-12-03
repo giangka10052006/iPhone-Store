@@ -76,50 +76,54 @@
 					<!-- Nút Đăng ký / Đăng nhập -->
 					<!-- Khu vực tài khoản -->
 					<div class="account-area" id="accountArea">
+						<!-- Khi chưa đăng nhập -->
+						<a
+							href="pages/auth/dang-nhap.html"
+							class="auth-btn"
+							id="loginBtn"
+							title="Đăng nhập / Đăng ký"
+						>
+							<i data-lucide="user"></i>
+							<span class="auth-text">Đăng nhập</span>
+						</a>
 
-							<!-- Khi chưa đăng nhập -->
-							<a
-									href="pages/auth/dang-nhap.html"
-									class="auth-btn"
-									id="loginBtn"
-									title="Đăng nhập / Đăng ký"
-							>
+						<!-- Khi đã đăng nhập -->
+						<div class="user-dropdown" id="userDropdown" style="display: none">
+							<button class="auth-btn user-btn" id="userMenuBtn" type="button">
+								<i data-lucide="user-circle"></i>
+								<span class="user-name" id="userName">Tài khoản</span>
+								<i data-lucide="chevron-down"></i>
+							</button>
+
+							<div class="dropdown-menu" id="dropdownMenu">
+								<div class="dropdown-user-info">
+									<strong id="dropdownUserName"></strong>
+									<small id="dropdownUserRole"></small>
+								</div>
+
+								<a href="pages/tai-khoan-ca-nhan.html">
 									<i data-lucide="user"></i>
-									<span class="auth-text">Đăng nhập</span>
-							</a>
+									Thông tin tài khoản
+								</a>
 
-							<!-- Khi đã đăng nhập -->
-							<div class="user-dropdown" id="userDropdown" style="display: none;">
+								<a
+									href="pages/admin/dashboard.html"
+									id="adminLink"
+									style="display: none"
+								>
+									<i data-lucide="layout-dashboard"></i>
+									Trang quản trị
+								</a>
 
-									<button class="auth-btn user-btn" id="userMenuBtn" type="button">
-											<i data-lucide="user-circle"></i>
-											<span class="user-name" id="userName">Tài khoản</span>
-											<i data-lucide="chevron-down"></i>
-									</button>
-
-									<div class="dropdown-menu" id="dropdownMenu">
-											<div class="dropdown-user-info">
-													<strong id="dropdownUserName"></strong>
-													<small id="dropdownUserRole"></small>
-											</div>
-
-											<a href="pages/tai-khoan-ca-nhan.html">
-													<i data-lucide="user"></i>
-													Thông tin tài khoản
-											</a>
-
-											<a href="pages/admin/dashboard.html" id="adminLink" style="display: none;">
-													<i data-lucide="layout-dashboard"></i>
-													Trang quản trị
-											</a>
-
-											<a href="/iPhone-Store/backend/process/logout.php" id="logoutBtn">
-													<i data-lucide="log-out"></i>
-													Đăng xuất
-											</a>
-									</div>
+								<a
+									href="/iPhone-Store/backend/process/logout.php"
+									id="logoutBtn"
+								>
+									<i data-lucide="log-out"></i>
+									Đăng xuất
+								</a>
 							</div>
-
+						</div>
 					</div>
 
 					<!-- Giỏ hàng -->
@@ -135,7 +139,7 @@
 						"
 					>
 						<i data-lucide="shopping-bag"></i>
-						<span class="cart-badge" id="cartCount">2</span>
+						<span class="cart-badge" id="cartCount">0</span>
 					</a>
 
 					<!-- Nút Mobile Menu Hamburger -->
@@ -231,110 +235,8 @@
 			</div>
 
 			<!-- Lưới hiển thị các Card sản phẩm -->
-			<div class="product-grid">
-				<!-- Card 1-->
-				<div class="product-card" data-category="iphone18">
-					<div class="card-img-box">
-						<span class="tag tag-sale">-10%</span>
-						<img src="assets/images/iphone18proo.jpg" alt="iPhone 18 Pro Max" />
-					</div>
-					<div class="card-body">
-						<div class="color-dots">
-							<span class="dot gold"></span>
-							<span class="dot silver"></span>
-							<span class="dot black"></span>
-						</div>
-						<h3 class="product-name">iPhone 18 Pro Max</h3>
-						<p class="product-spec">
-							Màn hình 6.9" Super Retina XDR, Chip A20 Pro
-						</p>
-						<div class="price-box">
-							<span class="current-price">34.990.000đ</span>
-							<span class="old-price">38.990.000đ</span>
-						</div>
-						<button
-							class="btn-add-cart"
-							onclick="addToCart('iPhone 18 Pro Max')"
-						>
-							<i data-lucide="shopping-cart"></i> Thêm Giỏ Hàng
-						</button>
-					</div>
-				</div>
-
-				<!-- Card 2 -->
-				<div class="product-card" data-category="iphone18">
-					<div class="card-img-box">
-						<span class="tag tag-hot">HOT</span>
-						<img src="assets/images/iphone18pro.jpg" alt="iPhone 18 Pro" />
-					</div>
-					<div class="card-body">
-						<div class="color-dots">
-							<span class="dot silver"></span>
-							<span class="dot black"></span>
-						</div>
-						<h3 class="product-name">iPhone 18 Pro</h3>
-						<p class="product-spec">Màn hình 6.3" 120Hz, Camera 48MP Zoom 5x</p>
-						<div class="price-box">
-							<span class="current-price">28.990.000đ</span>
-							<span class="old-price">30.990.000đ</span>
-						</div>
-						<button class="btn-add-cart" onclick="addToCart('iPhone 18 Pro')">
-							<i data-lucide="shopping-cart"></i> Thêm Giỏ Hàng
-						</button>
-					</div>
-				</div>
-
-				<!-- Card 3: iPhone 18 -->
-				<div class="product-card" data-category="iphone18">
-					<div class="card-img-box">
-						<img src="assets/images/iphone18pro.webp" alt="iPhone 18" />
-					</div>
-					<div class="card-body">
-						<div class="color-dots">
-							<span class="dot pink"></span>
-							<span class="dot teal"></span>
-							<span class="dot blue"></span>
-						</div>
-						<h3 class="product-name">iPhone 18 Standard</h3>
-						<p class="product-spec">Nút Điều Khiển Camera Mới, Chip A18</p>
-						<div class="price-box">
-							<span class="current-price">22.490.000đ</span>
-							<span class="old-price">23.990.000đ</span>
-						</div>
-						<button class="btn-add-cart" onclick="addToCart('iPhone 18')">
-							<i data-lucide="shopping-cart"></i> Thêm Giỏ Hàng
-						</button>
-					</div>
-				</div>
-
-				<!-- Card 4: iPhone 17 Pro Max -->
-				<div class="product-card" data-category="iphone17">
-					<div class="card-img-box">
-						<span class="tag tag-best">BÁN CHẠY</span>
-						<img
-							src="assets/images/apple-iphone-17-pro-2.jpg"
-							alt="iPhone 17 Pro Max"
-						/>
-					</div>
-					<div class="card-body">
-						<div class="color-dots">
-							<span class="dot gold"></span>
-							<span class="dot silver"></span>
-						</div>
-						<h3 class="product-name">iPhone 17 Pro Max</h3>
-						<p class="product-spec">Titan Tự Nhiên, Chip A19 Pro, USB-C</p>
-						<div class="price-box">
-							<span class="current-price">29.490.000đ</span>
-							<span class="old-price">34.990.000đ</span>
-						</div>
-						<button
-							class="btn-add-cart"
-							onclick="addToCart('iPhone 17 Pro Max')"
-						>
-							<i data-lucide="shopping-cart"></i> Thêm Giỏ Hàng
-						</button>
-					</div>
-				</div>
+			<div class="product-grid" id="productGrid">
+					<p class="loading-products">Đang tải sản phẩm...</p>
 			</div>
 		</section>
 		<!-- END Section 3 : Danh sach san pham -->

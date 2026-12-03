@@ -19,7 +19,7 @@
 		<script src="https://unpkg.com/lucide@latest"></script>
 
 		<link rel="stylesheet" href="../assets/css/style.css" />
-		<link rel="stylesheet" href="../assets/css/gio-hang.css">
+		<link rel="stylesheet" href="../assets/css/gio-hang.css" />
 	</head>
 	<body>
 		<!-- Top Header -->
@@ -139,7 +139,7 @@
 						"
 					>
 						<i data-lucide="shopping-bag"></i>
-						<span class="cart-badge" id="cartCount">2</span>
+						<span class="cart-badge" id="cartCount">0</span>
 					</a>
 
 					<!-- Nút Mobile Menu Hamburger -->
@@ -163,7 +163,7 @@
 					<i data-lucide="arrow-left"></i> Tiếp tục mua sắm
 				</a>
 				<h1 class="page-title">
-					Giỏ Hàng Của Bạn (<span id="cartTotalItems">2</span> sản phẩm)
+					Giỏ Hàng Của Bạn (<span id="cartTotalItems">0</span> sản phẩm)
 				</h1>
 			</div>
 
@@ -183,102 +183,72 @@
 						</div>
 
 						<div class="cart-items-list" id="cartItemsContainer">
-							<!-- Sản phẩm 1 -->
-							<div class="cart-item" data-price="34990000" id="item-1">
-								<div class="item-img">
-									<img
-										src="../assets/images/iphone18pro.jpg"
-										alt="iPhone 18 Pro Max"
-									/>
-								</div>
-								<div class="item-info">
-									<h3 class="item-name">iPhone 18 Pro Max</h3>
-									<p class="item-meta">Dung lượng: 256GB | Màu: Titan Sa Mạc</p>
-									<span class="item-price">34.990.000đ</span>
-								</div>
-								<div class="item-qty">
-									<button class="qty-btn" onclick="updateQty(1, -1)">-</button>
-									<span class="qty-val" id="qty-1">1</span>
-									<button class="qty-btn" onclick="updateQty(1, 1)">+</button>
-								</div>
-								<div class="item-total" id="total-1">34.990.000đ</div>
-								<button class="remove-btn" onclick="removeItem(1)" title="Xóa">
-									<i data-lucide="trash-2"></i>
-								</button>
-							</div>
-
-							<!-- Sản phẩm 2 -->
-							<div class="cart-item" data-price="28990000" id="item-2">
-								<div class="item-img">
-									<img
-										src="../assets/images/apple-iphone-17-pro-2.jpg"
-										alt="iPhone 17 Pro"
-									/>
-								</div>
-								<div class="item-info">
-									<h3 class="item-name">iPhone 17 Pro</h3>
-									<p class="item-meta">
-										Dung lượng: 128GB | Màu: Titan Tự Nhiên
-									</p>
-									<span class="item-price">28.990.000đ</span>
-								</div>
-								<div class="item-qty">
-									<button class="qty-btn" onclick="updateQty(2, -1)">-</button>
-									<span class="qty-val" id="qty-2">1</span>
-									<button class="qty-btn" onclick="updateQty(2, 1)">+</button>
-								</div>
-								<div class="item-total" id="total-2">28.990.000đ</div>
-								<button class="remove-btn" onclick="removeItem(2)" title="Xóa">
-									<i data-lucide="trash-2"></i>
-								</button>
-							</div>
+							<p style="text-align: center; padding: 30px">
+								Đang tải giỏ hàng...
+							</p>
 						</div>
 					</div>
 
 					<!-- Form thông tin giao hàng -->
 					<div class="cart-card">
 						<h2 class="card-title">
-							<i data-lucide="map-pin"></i> Thông tin nhận hàng
+							<i data-lucide="map-pin"></i>
+							Thông tin nhận hàng
 						</h2>
+
 						<form
 							class="checkout-form"
 							id="checkoutForm"
 							onsubmit="handleCheckout(event)"
 						>
+							<!-- Họ tên và số điện thoại -->
 							<div class="form-row">
 								<div class="form-group">
-									<label>Họ và tên *</label>
+									<label for="receiverName">Họ và tên người nhận *</label>
 									<input
 										type="text"
-										placeholder="Nhập họ và tên"
+										id="receiverName"
+										name="receiver_name"
+										placeholder="Nhập họ và tên người nhận"
+										autocomplete="name"
 										required
-										value="Đức Giang"
 									/>
 								</div>
+
 								<div class="form-group">
-									<label>Số điện thoại *</label>
+									<label for="receiverPhone">Số điện thoại *</label>
 									<input
 										type="tel"
+										id="receiverPhone"
+										name="receiver_phone"
 										placeholder="Nhập số điện thoại"
+										autocomplete="tel"
+										pattern="[0-9]{10,11}"
+										title="Số điện thoại phải có 10 hoặc 11 chữ số"
 										required
-										value="0987654321"
 									/>
 								</div>
 							</div>
 
+							<!-- Địa chỉ nhận hàng -->
 							<div class="form-group">
-								<label>Địa chỉ nhận hàng *</label>
+								<label for="receiverAddress">Địa chỉ nhận hàng *</label>
 								<input
 									type="text"
-									placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
+									id="receiverAddress"
+									name="receiver_address"
+									placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
+									autocomplete="street-address"
 									required
-									value="Đại học Công nghiệp Hà Nội, Phường Minh Khai, Bắc Từ Liêm, Hà Nội"
 								/>
 							</div>
 
+							<!-- Ghi chú -->
 							<div class="form-group">
-								<label>Ghi chú đơn hàng (Tùy chọn)</label>
+								<label for="orderNote"> Ghi chú đơn hàng (Tùy chọn) </label>
 								<textarea
+									id="orderNote"
+									name="order_note"
 									rows="2"
 									placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."
 								></textarea>
@@ -286,7 +256,8 @@
 
 							<!-- Phương thức thanh toán -->
 							<div class="payment-methods">
-								<label class="form-label-title">Phương thức thanh toán</label>
+								<label class="form-label-title"> Phương thức thanh toán </label>
+
 								<div class="payment-options">
 									<label class="payment-option">
 										<input type="radio" name="payment" value="cod" checked />
@@ -295,6 +266,7 @@
 											<span>Thanh toán khi nhận hàng (COD)</span>
 										</span>
 									</label>
+
 									<label class="payment-option">
 										<input type="radio" name="payment" value="banking" />
 										<span class="option-box">
@@ -360,7 +332,7 @@
 							form="checkoutForm"
 							type="submit"
 						>
-							<i data-lucide="shield-check"></i> XÁC NHẬN ĐẶT HÀNG
+							<i data-lucide="shield-check"></i>ĐẶT HÀNG
 						</button>
 
 						<div class="trust-badges">

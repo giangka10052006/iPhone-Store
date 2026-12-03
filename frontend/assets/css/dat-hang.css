@@ -1,0 +1,273 @@
+/* =====================================================
+   TRANG ĐẶT HÀNG - IHUB APPLE STORE
+===================================================== */
+
+.checkout-page {
+	padding-top: 110px;
+	padding-bottom: 60px;
+}
+
+/* HEADER TRANG */
+
+.checkout-header {
+	margin-bottom: 28px;
+}
+
+.checkout-header .back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	margin-bottom: 18px;
+	color: var(--accent-blue);
+	text-decoration: none;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.checkout-header .page-title {
+	margin-bottom: 8px;
+}
+
+.checkout-header p {
+	color: #777;
+	font-size: 13px;
+}
+
+/* BỐ CỤC CHÍNH */
+
+.checkout-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 360px;
+	gap: 25px;
+	align-items: start;
+}
+
+.checkout-main {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.checkout-sidebar {
+	position: sticky;
+	top: 100px;
+}
+
+.checkout-main .cart-card,
+.checkout-sidebar .cart-card {
+	margin-bottom: 0;
+}
+
+/* TIÊU ĐỀ CARD */
+
+.checkout-main .card-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 24px;
+}
+
+/* FORM THÔNG TIN NGƯỜI NHẬN */
+
+.checkout-form .form-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 18px;
+}
+
+.checkout-form .form-group {
+	margin-bottom: 18px;
+}
+
+.checkout-form .form-group label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.checkout-form input,
+.checkout-form textarea {
+	width: 100%;
+	padding: 12px 14px;
+	border: 1px solid #dedede;
+	border-radius: 8px;
+	outline: none;
+	font-family: inherit;
+	font-size: 13px;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.checkout-form input:focus,
+.checkout-form textarea:focus {
+	border-color: var(--accent-blue);
+	box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
+}
+
+.checkout-form textarea {
+	resize: vertical;
+}
+
+/* DANH SÁCH SẢN PHẨM */
+
+#checkoutItemsContainer {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+/* PHƯƠNG THỨC THANH TOÁN */
+
+.checkout-main .payment-options {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.checkout-main .payment-option {
+	cursor: pointer;
+}
+
+.checkout-main .payment-option input {
+	accent-color: var(--accent-blue);
+}
+
+.checkout-main .option-box {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* TỔNG KẾT ĐƠN HÀNG */
+
+.checkout-sidebar .summary-card {
+	padding: 22px;
+}
+
+.checkout-sidebar .summary-title {
+	margin-bottom: 22px;
+}
+
+.checkout-sidebar .summary-row {
+	margin-bottom: 16px;
+}
+
+.checkout-sidebar .btn-checkout {
+	width: 100%;
+	margin-top: 20px;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 992px) {
+	.checkout-layout {
+		grid-template-columns: 1fr 300px;
+		gap: 18px;
+	}
+
+	.checkout-sidebar {
+		top: 90px;
+	}
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 768px) {
+	.checkout-page {
+		padding-top: 90px;
+	}
+
+	.checkout-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.checkout-sidebar {
+		position: static;
+	}
+
+	.checkout-form .form-row {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+}
+
+@media (max-width: 480px) {
+	.checkout-page {
+		padding-top: 80px;
+		padding-bottom: 35px;
+	}
+
+	.checkout-header .page-title {
+		font-size: 23px;
+	}
+
+	.checkout-sidebar .summary-card {
+		padding: 16px;
+	}
+}
+
+/* =====================================================
+   SẢN PHẨM TRONG TRANG ĐẶT HÀNG
+===================================================== */
+
+.checkout-product-item {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	padding: 15px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.checkout-product-item:last-child {
+	border-bottom: none;
+}
+
+.checkout-product-item img {
+	width: 85px;
+	height: 85px;
+	object-fit: contain;
+	border-radius: 10px;
+	background: #f7f7f7;
+}
+
+.checkout-product-info {
+	flex: 1;
+	min-width: 0;
+}
+
+.checkout-product-info h3 {
+	font-size: 14px;
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+
+.checkout-product-info p {
+	font-size: 12px;
+	color: #777;
+	margin-bottom: 5px;
+}
+
+.checkout-product-price {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--accent-blue);
+	white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+	.checkout-product-item {
+		flex-wrap: wrap;
+	}
+
+	.checkout-product-item img {
+		width: 70px;
+		height: 70px;
+	}
+
+	.checkout-product-price {
+		width: 100%;
+		text-align: right;
+	}
+}

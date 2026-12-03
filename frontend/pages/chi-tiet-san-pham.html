@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Chi Tiết Sản Phẩm | iHub - Cửa Hàng iPhone Chính Hãng</title>
+
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+		/>
+		<script src="https://unpkg.com/lucide@latest"></script>
+
+		<!-- Kế thừa CSS chung từ trang chủ + CSS riêng của trang chi tiết -->
+		<link rel="stylesheet" href="../assets/css/style.css" />
+		<link rel="stylesheet" href="../assets/css/chi-tiet-san-pham.css" />
+	</head>
+	<body>
+		<!-- Top Header (Đồng bộ trang chủ) -->
+		<div class="top-header">
+			<div class="container">
+				<div class="inner-wrap">
+					<div class="inner-item">
+						<i class="fa-solid fa-phone"></i> 0123.456.789
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-envelope"></i> contact@28travel.com
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-building"></i> Số 123, đường ABC, thành phố XYZ
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- HEADER (Đồng bộ trang chủ) -->
+		<header class="header">
+			<div class="container header-container">
+				<a href="../index.html" class="logo">
+					<div class="logo-icon">
+						<i data-lucide="smartphone"></i>
+					</div>
+					<div class="logo-text">
+						<span class="brand-name">iHub</span>
+						<span class="brand-sub">Apple Authorised</span>
+					</div>
+				</a>
+
+				<nav class="nav-menu" id="navMenu">
+					<ul>
+						<li><a href="../index.html#hero" class="nav-link">Trang chủ</a></li>
+						<li><a href="../index.html#products" class="nav-link active">iPhone 18 Series</a></li>
+						<li><a href="../index.html#products" class="nav-link">Tất cả sản phẩm</a></li>
+						<li><a href="../index.html#promotions" class="nav-link">Ưu đãi</a></li>
+						<li><a href="#footer" class="nav-link">Liên hệ</a></li>
+					</ul>
+				</nav>
+
+				<div class="header-actions">
+					<div class="search-box">
+						<i data-lucide="search" class="search-icon"></i>
+						<input type="text" placeholder="Tìm iPhone..." />
+					</div>
+
+					<div class="account-area" id="accountArea">
+						<a
+							href="auth/dang-nhap.html"
+							class="auth-btn"
+							id="loginBtn"
+							title="Đăng nhập / Đăng ký"
+						>
+							<i data-lucide="user"></i>
+							<span class="auth-text">Đăng nhập</span>
+						</a>
+
+						<div class="user-dropdown" id="userDropdown" style="display: none;">
+							<button class="auth-btn user-btn" id="userMenuBtn" type="button">
+								<i data-lucide="user-circle"></i>
+								<span class="user-name" id="userName">Tài khoản</span>
+								<i data-lucide="chevron-down"></i>
+							</button>
+
+							<div class="dropdown-menu" id="dropdownMenu">
+								<div class="dropdown-user-info">
+									<strong id="dropdownUserName"></strong>
+									<small id="dropdownUserRole"></small>
+								</div>
+								<a href="tai-khoan-ca-nhan.html">
+									<i data-lucide="user"></i>
+									Thông tin tài khoản
+								</a>
+								<a href="admin/dashboard.html" id="adminLink" style="display: none;">
+									<i data-lucide="layout-dashboard"></i>
+									Trang quản trị
+								</a>
+								<a href="/iPhone-Store/backend/process/logout.php" id="logoutBtn">
+									<i data-lucide="log-out"></i>
+									Đăng xuất
+								</a>
+							</div>
+						</div>
+					</div>
+
+					<a
+						href="gio-hang.html"
+						class="cart-btn"
+						id="cartBtn"
+						title="Giỏ hàng"
+					>
+						<i data-lucide="shopping-bag"></i>
+						<span class="cart-badge" id="cartCount">2</span>
+					</a>
+
+					<button
+						class="mobile-menu-btn"
+						id="mobileMenuBtn"
+						aria-label="Toggle menu"
+					>
+						<i data-lucide="menu"></i>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- NỘI DUNG CHI TIẾT SẢN PHẨM -->
+		<main class="container detail-main">
+			<!-- Breadcrumb -->
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<a href="../index.html">Trang chủ</a>
+				<i data-lucide="chevron-right"></i>
+				<a href="../index.html#products">iPhone</a>
+				<i data-lucide="chevron-right"></i>
+				<span id="breadcrumbName">iPhone 18 Pro Max</span>
+			</nav>
+
+			<!-- Khối tổng quan sản phẩm -->
+			<section class="detail-overview-card">
+				<!-- Cột trái: Thư viện ảnh -->
+				<div class="detail-gallery">
+					<div class="main-img-stage">
+						<div class="glow-spot"></div>
+						<span class="tag tag-sale" id="discountBadge">-10%</span>
+						<img
+							id="mainProductImg"
+							src="../assets/images/iphone18proo.jpg"
+							alt="iPhone 18 Pro Max"
+						/>
+					</div>
+					<div class="thumb-strip" id="thumbnailList">
+						<!-- JS render ảnh thu nhỏ -->
+					</div>
+				</div>
+
+				<!-- Cột phải: Thông tin & Chọn cấu hình -->
+				<div class="detail-info">
+					<div class="meta-badges">
+						<span class="badge-new">
+							<i data-lucide="shield-check"></i> Chính Hãng Apple VN/A
+						</span>
+						<span class="sku-label">Mã SP: <strong id="productSku">IP18PM-256-TSM</strong></span>
+					</div>
+
+					<h1 class="detail-title" id="productTitle">iPhone 18 Pro Max 256GB</h1>
+
+					<div class="rating-bar">
+						<div class="stars">
+							<i class="fa-solid fa-star"></i>
+							<i class="fa-solid fa-star"></i>
+							<i class="fa-solid fa-star"></i>
+							<i class="fa-solid fa-star"></i>
+							<i class="fa-solid fa-star"></i>
+						</div>
+						<span class="score">4.9</span>
+						<span class="muted">(<span id="reviewCount">128</span> đánh giá)</span>
+						<span class="sep">•</span>
+						<span class="stock-pill in-stock" id="stockStatus">Còn hàng (12 máy)</span>
+					</div>
+
+					<!-- Khung giá -->
+					<div class="detail-price-box">
+						<div class="price-row">
+							<span class="detail-current-price" id="currentPrice">34.990.000đ</span>
+							<span class="detail-old-price" id="originalPrice">38.990.000đ</span>
+						</div>
+						<p class="installment-text">
+							<i data-lucide="credit-card"></i>
+							Trả góp 0% lãi suất qua thẻ tín dụng chỉ từ <strong>2.915.000đ/tháng</strong>
+						</p>
+					</div>
+
+					<!-- Chọn dung lượng -->
+					<div class="selector-block">
+						<span class="selector-title">Chọn dung lượng:</span>
+						<div class="storage-grid" id="storageOptions">
+							<!-- JS render dung lượng -->
+						</div>
+					</div>
+
+					<!-- Chọn màu sắc -->
+					<div class="selector-block">
+						<span class="selector-title">Màu sắc: <strong id="selectedColorName">Titan Sa Mạc</strong></span>
+						<div class="color-grid" id="colorOptions">
+							<!-- JS render màu sắc -->
+						</div>
+					</div>
+
+					<!-- Ưu đãi đi kèm -->
+					<div class="detail-promo-box">
+						<div class="detail-promo-head">
+							<i data-lucide="gift"></i>
+							<span>Đặc quyền ưu đãi tại iHub Store</span>
+						</div>
+						<ul class="detail-promo-list">
+							<li>Giảm thêm <strong>500.000đ</strong> khi thanh toán qua Apple Pay / VNPay-QR.</li>
+							<li>Tặng bộ cường lực & ốp lưng MagSafe trong suốt trị giá 450.000đ.</li>
+							<li>Thu cũ đổi mới trợ giá lên đến <strong>2.500.000đ</strong>.</li>
+							<li>Miễn phí giao hàng hỏa tốc nội thành trong 2 giờ.</li>
+						</ul>
+					</div>
+
+					<!-- Số lượng & Nút mua hàng -->
+					<div class="buy-actions-row">
+						<div class="qty-box">
+							<button type="button" id="btnDecreaseQty" aria-label="Giảm số lượng">−</button>
+							<input type="number" id="qtyInput" value="1" min="1" max="10" readonly />
+							<button type="button" id="btnIncreaseQty" aria-label="Tăng số lượng">+</button>
+						</div>
+
+						<button type="button" class="btn-detail-cart" id="btnAddToCart">
+							<i data-lucide="shopping-cart"></i>
+							<span>Thêm Giỏ Hàng</span>
+						</button>
+
+						<button type="button" class="btn btn-primary btn-detail-buy" id="btnBuyNow">
+							<span>Mua Ngay</span>
+							<i data-lucide="arrow-right"></i>
+						</button>
+					</div>
+
+					<!-- Cam kết dịch vụ -->
+					<div class="service-guarantees">
+						<div class="guarantee-item">
+							<i data-lucide="shield-check"></i>
+							<span>Bảo hành chính hãng 12 tháng VN/A</span>
+						</div>
+						<div class="guarantee-item">
+							<i data-lucide="refresh-cw"></i>
+							<span>1 đổi 1 trong 30 ngày nếu lỗi NSX</span>
+						</div>
+						<div class="guarantee-item">
+							<i data-lucide="package-check"></i>
+							<span>Nguyên seal, đầy đủ phụ kiện Apple</span>
+						</div>
+						<div class="guarantee-item">
+							<i data-lucide="truck"></i>
+							<span>Miễn phí giao hàng toàn quốc</span>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Tab: Thông số kỹ thuật / Đặc điểm nổi bật / Đánh giá -->
+			<section class="detail-tabs-card">
+				<div class="detail-tab-nav">
+					<button type="button" class="tab-btn active" data-tab="specs">Thông Số Kỹ Thuật</button>
+					<button type="button" class="tab-btn" data-tab="desc">Đặc Điểm Nổi Bật</button>
+					<button type="button" class="tab-btn" data-tab="reviews">Đánh Giá (<span id="tabReviewCount">3</span>)</button>
+				</div>
+
+				<!-- Tab 1: Thông số -->
+				<div class="detail-tab-pane active" id="tab-specs">
+					<table class="dark-specs-table" id="specsTable">
+						<!-- JS render thông số -->
+					</table>
+				</div>
+
+				<!-- Tab 2: Mô tả nổi bật -->
+				<div class="detail-tab-pane" id="tab-desc">
+					<div class="feature-article">
+						<h3>Khung Viền Titan Chuẩn Hàng Không Vũ Trụ</h3>
+						<p>
+							iPhone 18 Pro Max sở hữu khung viền Titanium siêu nhẹ kết hợp mặt kính Ceramic Shield thế hệ mới giúp tăng cường độ bền bỉ. Màn hình Super Retina XDR 6.9 inch ProMotion 120Hz mang lại trải nghiệm vuốt chạm mượt mà và độ sáng đỉnh cao ngoài trời.
+						</p>
+						<h3>Hiệu Năng Bứt Phá Với Chip Apple A20 Pro</h3>
+						<p>
+							Được chế tạo trên tiến trình 2nm tiên tiến, chip A20 Pro tối ưu hóa toàn diện cho các tác vụ Apple Intelligence, xử lý đồ họa Ray Tracing mượt mà và tiết kiệm pin vượt trội suốt cả ngày.
+						</p>
+						<h3>Hệ Thống Camera Pro 48MP Chuẩn Điện Ảnh</h3>
+						<p>
+							Cảm biến chính Fusion 48MP cùng ống kính Telephoto Zoom quang học 5x cho phép bắt trọn từng chi tiết sắc nét ngay cả trong điều kiện thiếu sáng và quay video ProRes 4K 120fps.
+						</p>
+					</div>
+				</div>
+
+				<!-- Tab 3: Đánh giá -->
+				<div class="detail-tab-pane" id="tab-reviews">
+					<div class="reviews-wrapper">
+						<div class="reviews-list" id="reviewList">
+							<!-- JS render đánh giá -->
+						</div>
+
+						<form class="review-submit-box" id="reviewForm">
+							<h4>Gửi Đánh Giá Của Bạn</h4>
+							<div class="r-field">
+								<label for="reviewerName">Họ và tên *</label>
+								<input type="text" id="reviewerName" placeholder="Nhập họ tên của bạn" required />
+							</div>
+							<div class="r-field">
+								<label for="reviewerRating">Mức độ hài lòng *</label>
+								<select id="reviewerRating">
+									<option value="5">★★★★★ (5 sao - Tuyệt vời)</option>
+									<option value="4">★★★★☆ (4 sao - Rất tốt)</option>
+									<option value="3">★★★☆☆ (3 sao - Bình thường)</option>
+									<option value="2">★★☆☆☆ (2 sao - Tạm được)</option>
+									<option value="1">★☆☆☆☆ (1 sao - Kém)</option>
+								</select>
+							</div>
+							<div class="r-field">
+								<label for="reviewerComment">Nhận xét thực tế *</label>
+								<textarea id="reviewerComment" rows="3" placeholder="Chia sẻ trải nghiệm sử dụng sản phẩm..." required></textarea>
+							</div>
+							<button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+								Gửi Đánh Giá
+							</button>
+						</form>
+					</div>
+				</div>
+			</section>
+
+			<!-- Sản phẩm tương tự (Dùng lại class .product-grid và .product-card của trang chủ) -->
+			<section class="related-products-block">
+				<div class="section-header">
+					<div>
+						<h2 class="section-title">Sản Phẩm Tương Tự</h2>
+						<p class="section-subtitle">Các mẫu iPhone khác đang được ưa chuộng tại iHub</p>
+					</div>
+					<a href="../index.html#products" class="btn btn-outline">
+						Xem Tất Cả <i data-lucide="arrow-right"></i>
+					</a>
+				</div>
+
+				<div class="product-grid" id="relatedProductsGrid">
+					<!-- JS render card sản phẩm đồng bộ trang chủ -->
+				</div>
+			</section>
+		</main>
+
+		<!-- FOOTER (Đồng bộ trang chủ) -->
+		<footer id="footer" class="footer">
+			<div class="container footer-grid">
+				<div class="footer-col">
+					<div class="logo">
+						<div class="logo-icon"><i data-lucide="smartphone"></i></div>
+						<span class="brand-name">iHub Store</span>
+					</div>
+					<p class="footer-desc">
+						Hệ thống bán lẻ iPhone chính hãng VN/A uy tín. Cam kết chất lượng, bảo hành 1 đổi 1 chuẩn Apple.
+					</p>
+				</div>
+
+				<div class="footer-col">
+					<h4 class="footer-heading">Sản Phẩm</h4>
+					<ul class="footer-links">
+						<li><a href="chi-tiet-san-pham.html">iPhone 18 Pro Max</a></li>
+						<li><a href="chi-tiet-san-pham.html">iPhone 18 Pro</a></li>
+						<li><a href="chi-tiet-san-pham.html">iPhone 18 Plus / 18</a></li>
+						<li><a href="chi-tiet-san-pham.html">iPhone 17 Series</a></li>
+					</ul>
+				</div>
+
+				<div class="footer-col">
+					<h4 class="footer-heading">Chính Sách</h4>
+					<ul class="footer-links">
+						<li><a href="#">Chính sách bảo hành</a></li>
+						<li><a href="#">Chính sách đổi trả</a></li>
+						<li><a href="#">Giao hàng & Thanh toán</a></li>
+						<li><a href="#">Trả góp 0%</a></li>
+					</ul>
+				</div>
+
+				<div class="footer-col">
+					<h4 class="footer-heading">Tổng Đài Hỗ Trợ</h4>
+					<p class="contact-item">Gọi mua hàng: <strong>1800.6868</strong></p>
+					<p class="contact-item">Bảo hành: <strong>1800.6869</strong></p>
+					<div class="social-icons">
+						<a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+						<a class="ytb" href="https://www.youtube.com/?app=desktop&hl=vi" target="_blank">
+							<i class="fa-brands fa-youtube"></i>
+						</a>
+						<a class="insta" href="https://www.instagram.com/" target="_blank">
+							<i class="fa-brands fa-instagram"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="footer-bottom border-top">
+				<p>© 2026 iHub Retailer. Tất cả quyền được bảo lưu. Bài tập lớn thiết kế Website.</p>
+			</div>
+		</footer>
+
+		<!-- Box Contact (Đồng bộ trang chủ) -->
+		<div class="box-contact">
+			<ul>
+				<li><a href="#" target="_blank"><i class="fa-brands fa-facebook-f"></i></a></li>
+				<li><a href="https://www.instagram.com/" target="_blank"><i class="fa-brands fa-instagram"></i></a></li>
+				<li><a href="https://www.youtube.com/?app=desktop&hl=vi" target="_blank"><i class="fa-brands fa-youtube"></i></a></li>
+			</ul>
+		</div>
+
+		<!-- Toast thông báo -->
+		<div class="dark-toast" id="toastMsg"></div>
+
+		<script src="../assets/js/script.js"></script>
+		<script src="../assets/js/chi-tiet-san-pham.js"></script>
+	</body>
+</html>
