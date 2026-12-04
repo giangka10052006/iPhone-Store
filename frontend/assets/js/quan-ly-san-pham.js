@@ -1,88 +1,41 @@
-const initialProducts = [
-	{
-		code: "IP14-128",
-		name: "iPhone 14",
-		category: "iPhone khác",
-		color: "Đen",
-		storage: "128GB",
-		price: 15990000,
-		stock: 15,
-		status: "Đang kinh doanh",
-		image:
-			"https://tse2.mm.bing.net/th/id/OIP.QSxqM3kv2aRiU6_5ZXpxcQHaHa?r=0&pid=ImgDet&w=474&h=474&rs=1&o=7&rm=3",
-	},
-	{
-		code: "IP15PM-256",
-		name: "iPhone 15 Pro Max",
-		category: "iPhone 15 Series",
-		color: "Titan Tự Nhiên",
-		storage: "256GB",
-		price: 29990000,
-		stock: 12,
-		status: "Đang kinh doanh",
-		image:
-			"https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=400&q=85",
-	},
-	{
-		code: "IP15-128",
-		name: "iPhone 15",
-		category: "iPhone 15 Series",
-		color: "Hồng",
-		storage: "128GB",
-		price: 18990000,
-		stock: 25,
-		status: "Đang kinh doanh",
-		image:
-			"https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/118/MTA-156657988/no-brand_ip-15-pro-max-256gb-garansi-resmi-indonesia_full04.jpg",
-	},
-	{
-		code: "IP16PM-512",
-		name: "iPhone 16 Pro Max",
-		category: "iPhone 16 Series",
-		color: "Titan Đen",
-		storage: "512GB",
-		price: 37990000,
-		stock: 6,
-		status: "Đang kinh doanh",
-		image: "https://m.media-amazon.com/images/I/61rriyfRKwL.jpg",
-	},
-	{
-		code: "IP16-256",
-		name: "iPhone 16",
-		category: "iPhone 16 Series",
-		color: "Xanh",
-		storage: "256GB",
-		price: 22990000,
-		stock: 0,
-		status: "Ngừng kinh doanh",
-		image:
-			"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=400&q=85",
-	},
-	{
-		code: "IP17PM-256",
-		name: "iPhone 17 Pro Max",
-		category: "iPhone 17 Series",
-		color: "Trắng",
-		storage: "256GB",
-		price: 34990000,
-		stock: 8,
-		status: "Đang kinh doanh",
-		image:
-			"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=400&q=85",
-	},
+const API_BASE = "../../../backend/api/products";
+const CATEGORIES = [
+	"iPhone 15 Series",
+	"iPhone 16 Series",
+	"iPhone 17 Series",
+	"iPhone khác",
 ];
 
-let products = [...initialProducts];
+let products = [];
+let inactiveProducts = [];
+
 const $ = (id) => document.getElementById(id);
-const money = (n) => Number(n).toLocaleString("vi-VN") + " ₫";
+const money = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
 const escapeHTML = (s) =>
-	String(s).replace(
+	String(s ?? "").replace(
 		/[&<>"']/g,
 		(c) =>
 			({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
 				c
 			],
 	);
+
+function inferCategory(name) {
+	const s = String(name || "").toLowerCase();
+	if (s.includes("iphone 15")) return "iPhone 15 Series";
+	if (s.includes("iphone 16")) return "iPhone 16 Series";
+	if (s.includes("iphone 17")) return "iPhone 17 Series";
+	return "iPhone khác";
+}
+
+function resolveImageUrl(src) {
+	const val = String(src || "").trim();
+	if (!val) return "https://placehold.co/100x100/f5f5f7/333333?text=iPhone";
+	if (/^(https?:\/\/|data:|\/)/i.test(val)) return val;
+	if (val.startsWith("frontend/")) return `../../${val.replace(/^frontend\//, "")}`;
+	if (val.startsWith("assets/")) return `../../${val}`;
+	return val;
+}
 
 function toast(msg) {
 	const t = $("toast");
@@ -94,21 +47,69 @@ function toast(msg) {
 
 function refreshCategories() {
 	const old = $("categoryFilter")?.value || "";
-	const cats = [...new Set(products.map((p) => p.category))];
-
 	const defaultOption = '<option value="">Tất cả danh mục</option>';
-	const extraOptions = cats
-		.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`)
-		.join("");
+	const extraOptions = CATEGORIES.map(
+		(c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`,
+	).join("");
 
-	if ($("categoryFilter"))
+	if ($("categoryFilter")) {
 		$("categoryFilter").innerHTML = defaultOption + extraOptions;
-	if ($("category"))
+		$("categoryFilter").value = CATEGORIES.includes(old) ? old : "";
+	}
+	if ($("category")) {
 		$("category").innerHTML =
 			'<option value="">Chọn danh mục</option>' + extraOptions;
+	}
+}
 
-	if ($("categoryFilter"))
-		$("categoryFilter").value = cats.includes(old) ? old : "";
+function flattenProducts(items) {
+	return items.map((sp) => {
+		const v = (sp.variants && sp.variants[0]) || {};
+		return {
+			ma_san_pham: sp.ma_san_pham,
+			ma_chi_tiet: v.ma_chi_tiet || "",
+			code: sp.ma_san_pham,
+			name: sp.ten_san_pham,
+			category: inferCategory(sp.ten_san_pham),
+			image: sp.hinh_anh || "",
+			color: v.mau_sac || "Mặc định",
+			storage: v.dung_luong || "128GB",
+			price: Number(v.don_gia ?? sp.gia_co_ban ?? 0),
+			stock: Number(v.so_luong_ton_kho ?? 0),
+			status:
+				sp.trang_thai_kinh_doanh === undefined ||
+				Number(sp.trang_thai_kinh_doanh) === 1
+					? "Đang kinh doanh"
+					: "Ngừng kinh doanh",
+		};
+	});
+}
+
+function syncInactiveInProducts(activeList) {
+	const activeIds = new Set(activeList.map((item) => item.ma_san_pham));
+	inactiveProducts = inactiveProducts.filter(
+		(item) => !activeIds.has(item.ma_san_pham),
+	);
+	return [...activeList, ...inactiveProducts];
+}
+
+async function fetchProducts(showToast = false) {
+	try {
+		const res = await fetch(`${API_BASE}/get-products.php`);
+		const data = await res.json();
+		if (!res.ok || !data.success) {
+			throw new Error(data.message || "Không tải được danh sách sản phẩm.");
+		}
+		const activeList = flattenProducts(data.items || []).map((item) => ({
+			...item,
+			status: "Đang kinh doanh",
+		}));
+		products = syncInactiveInProducts(activeList);
+		render();
+		if (showToast) toast("Đã làm mới danh sách sản phẩm.");
+	} catch (err) {
+		toast(err.message || "Lỗi kết nối máy chủ.");
+	}
 }
 
 function render() {
@@ -131,13 +132,13 @@ function render() {
 					.map(
 						(p) => `
             <tr>
-                <td><input type="checkbox" class="row-check" data-code="${escapeHTML(p.code)}" aria-label="Chọn ${escapeHTML(p.name)}"></td>
+                <td><input type="checkbox" class="row-check" data-id="${escapeHTML(p.ma_san_pham)}" aria-label="Chọn ${escapeHTML(p.name)}"></td>
                 <td>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px;" onerror="this.onerror=null; this.src='https://placehold.co/100x100/f5f5f7/333333?text=iPhone';"/>
+                        <img src="${escapeHTML(resolveImageUrl(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" style="width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px;" onerror="this.onerror=null; this.src='https://placehold.co/100x100/f5f5f7/333333?text=iPhone';"/>
                         <div>
                             <div style="font-weight: 600;">${escapeHTML(p.name)}</div>
-                            <div style="font-size: 12px; color: #666;">${escapeHTML(p.color)} · ${escapeHTML(p.storage)}</div>
+                            <div style="font-size: 12px; color: #666;">${escapeHTML(p.color)} · ${escapeHTML(p.storage)}${p.ma_chi_tiet ? ` (${escapeHTML(p.ma_chi_tiet)})` : ""}</div>
                         </div>
                     </div>
                 </td>
@@ -148,9 +149,9 @@ function render() {
                 <td><span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background: ${p.status === "Đang kinh doanh" ? "#e8f8f0; color: #2ecc71;" : "#f8f9fa; color: #6c757d;"}">${escapeHTML(p.status)}</span></td>
                 <td>
                     <div style="display: flex; gap: 6px;">
-                        <button class="btn btn-outline" style="padding: 4px 8px;" title="Sửa" data-action="edit" data-code="${escapeHTML(p.code)}"><i data-lucide="edit-2" style="width: 14px; height: 14px;"></i></button>
-                        <button class="btn btn-outline" style="padding: 4px 8px;" title="Đổi trạng thái" data-action="toggle" data-code="${escapeHTML(p.code)}"><i data-lucide="repeat" style="width: 14px; height: 14px;"></i></button>
-                        <button class="btn btn-outline" style="padding: 4px 8px; color: #d93838; border-color: #d93838;" title="Xóa" data-action="delete" data-code="${escapeHTML(p.code)}"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+                        <button class="btn btn-outline" style="padding: 4px 8px;" title="Sửa" data-action="edit" data-id="${escapeHTML(p.ma_san_pham)}"><i data-lucide="edit-2" style="width: 14px; height: 14px;"></i></button>
+                        <button class="btn btn-outline" style="padding: 4px 8px;" title="Đổi trạng thái" data-action="toggle" data-id="${escapeHTML(p.ma_san_pham)}"><i data-lucide="repeat" style="width: 14px; height: 14px;"></i></button>
+                        <button class="btn btn-outline" style="padding: 4px 8px; color: #d93838; border-color: #d93838;" title="Xóa" data-action="delete" data-id="${escapeHTML(p.ma_san_pham)}"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
                     </div>
                 </td>
             </tr>
@@ -185,7 +186,10 @@ function render() {
 function openModal(product) {
 	if ($("productForm")) $("productForm").reset();
 	if ($("formError")) $("formError").textContent = "";
-	if ($("originalCode")) $("originalCode").value = product ? product.code : "";
+	if ($("originalCode")) {
+		$("originalCode").value = product ? product.ma_san_pham : "";
+		$("originalCode").dataset.ctId = product?.ma_chi_tiet || "";
+	}
 	if ($("modalTitle"))
 		$("modalTitle").textContent = product
 			? "Chỉnh sửa sản phẩm"
@@ -213,7 +217,6 @@ function openModal(product) {
 	});
 
 	if ($("productModal")) {
-		// Sửa từ "open" thành "show" để khớp hoàn toàn với CSS (.modal-backdrop.show)
 		$("productModal").classList.add("show");
 		$("productModal").setAttribute("aria-hidden", "false");
 	}
@@ -221,14 +224,12 @@ function openModal(product) {
 
 function closeModal() {
 	if ($("productModal")) {
-		// Sửa từ "open" thành "show"
 		$("productModal").classList.remove("show");
 		$("productModal").setAttribute("aria-hidden", "true");
 	}
 	if ($("code")) $("code").disabled = false;
 }
 
-// Sự kiện tương tác
 if ($("addBtn")) $("addBtn").addEventListener("click", () => openModal(null));
 if ($("closeModal")) $("closeModal").addEventListener("click", closeModal);
 if ($("cancelModal")) $("cancelModal").addEventListener("click", closeModal);
@@ -266,96 +267,181 @@ if ($("resetFilter")) {
 }
 
 if ($("refreshBtn")) {
-	$("refreshBtn").addEventListener("click", () => {
-		render();
-		toast("Đã làm mới danh sách sản phẩm.");
-	});
+	$("refreshBtn").addEventListener("click", () => fetchProducts(true));
 }
 
 if ($("productRows")) {
-	$("productRows").addEventListener("click", (e) => {
+	$("productRows").addEventListener("click", async (e) => {
 		const b = e.target.closest("button[data-action]");
 		if (!b) return;
-		const p = products.find((x) => x.code === b.dataset.code);
+		const id = b.dataset.id;
+		const p = products.find((x) => x.ma_san_pham === id);
 		if (!p) return;
 
 		if (b.dataset.action === "edit") openModal(p);
+
 		if (b.dataset.action === "toggle") {
-			p.status =
-				p.status === "Đang kinh doanh" ? "Ngừng kinh doanh" : "Đang kinh doanh";
-			render();
-			toast("Đã cập nhật trạng thái sản phẩm.");
+			const nextStatus = p.status === "Đang kinh doanh" ? 0 : 1;
+			try {
+				const res = await fetch(`${API_BASE}/update-product.php`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						ma_san_pham: p.ma_san_pham,
+						toggle_only: true,
+						status: nextStatus,
+					}),
+				});
+				const data = await res.json();
+				if (!res.ok || !data.success) throw new Error(data.message);
+
+				if (nextStatus === 0) {
+					const updatedInactive = { ...p, status: "Ngừng kinh doanh" };
+					inactiveProducts = [
+						...inactiveProducts.filter((x) => x.ma_san_pham !== p.ma_san_pham),
+						updatedInactive,
+					];
+					products = products.map((x) =>
+						x.ma_san_pham === p.ma_san_pham ? updatedInactive : x,
+					);
+					render();
+				} else {
+					inactiveProducts = inactiveProducts.filter(
+						(x) => x.ma_san_pham !== p.ma_san_pham,
+					);
+					await fetchProducts();
+				}
+
+				toast("Đã cập nhật trạng thái sản phẩm.");
+			} catch (err) {
+				toast(err.message || "Không thể đổi trạng thái.");
+			}
 		}
+
 		if (b.dataset.action === "delete") {
-			if (confirm(`Bạn có chắc muốn xóa sản phẩm "${p.name}"?`)) {
-				products = products.filter((x) => x.code !== p.code);
-				refreshCategories();
-				render();
+			if (!confirm(`Bạn có chắc muốn xóa sản phẩm "${p.name}"?`)) return;
+			try {
+				const res = await fetch(`${API_BASE}/delete-product.php`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ ma_san_pham: p.ma_san_pham }),
+				});
+				const data = await res.json();
+				if (!res.ok || !data.success) throw new Error(data.message);
+
+				inactiveProducts = inactiveProducts.filter(
+					(x) => x.ma_san_pham !== p.ma_san_pham,
+				);
+				await fetchProducts();
 				toast("Đã xóa sản phẩm.");
+			} catch (err) {
+				toast(err.message || "Không thể xóa sản phẩm.");
 			}
 		}
 	});
 }
 
 if ($("productForm")) {
-	$("productForm").addEventListener("submit", (e) => {
+	$("productForm").addEventListener("submit", async (e) => {
 		e.preventDefault();
-		const original = $("originalCode")?.value || "";
-		const p = {
-			code: $("code")?.value.trim() || "",
+		const editingId = $("originalCode")?.value.trim() || "";
+		const ctId = $("originalCode")?.dataset.ctId?.trim() || "";
+		const inputCode = $("code")?.value.trim() || "";
+		const selectedStatusLabel = $("status")?.value || "Đang kinh doanh";
+		const statusInt = selectedStatusLabel === "Đang kinh doanh" ? 1 : 0;
+
+		const payload = {
+			ma_san_pham: editingId || inputCode,
+			ma_chi_tiet: ctId || undefined,
 			name: $("name")?.value.trim() || "",
-			category: $("category")?.value || "",
 			image: $("image")?.value.trim() || "",
 			color: $("color")?.value || "",
 			storage: $("storage")?.value || "",
 			price: Number($("price")?.value || 0),
 			stock: Number($("stock")?.value || 0),
-			status: $("status")?.value || "Đang kinh doanh",
+			status: statusInt,
 		};
 
 		if (
-			!p.code ||
-			!p.name ||
-			!p.category ||
-			!p.image ||
-			!p.color ||
-			!p.storage ||
+			!payload.ma_san_pham ||
+			!payload.name ||
+			!$("category")?.value ||
+			!payload.color ||
+			!payload.storage ||
 			$("price").value === "" ||
 			$("stock").value === ""
 		) {
 			if ($("formError"))
-				$("formError").textContent =
-					"Vui lòng nhập đầy đủ các trường bắt buộc.";
+				$("formError").textContent = "Vui lòng nhập đầy đủ các trường bắt buộc.";
 			return;
 		}
 		if (
-			!original &&
-			products.some((x) => x.code.toLowerCase() === p.code.toLowerCase())
+			payload.price < 0 ||
+			payload.stock < 0 ||
+			!Number.isInteger(payload.stock)
 		) {
-			if ($("formError"))
-				$("formError").textContent =
-					"Mã sản phẩm đã tồn tại. Vui lòng nhập mã khác.";
-			return;
-		}
-		if (p.price < 0 || p.stock < 0 || !Number.isInteger(p.stock)) {
 			if ($("formError"))
 				$("formError").textContent =
 					"Đơn giá và tồn kho phải không âm; tồn kho phải là số nguyên.";
 			return;
 		}
 
-		if (original) {
-			const idx = products.findIndex((x) => x.code === original);
-			if (idx !== -1) products[idx] = p;
-			toast("Cập nhật sản phẩm thành công.");
-		} else {
-			products.unshift(p);
-			toast("Thêm sản phẩm mới thành công.");
-		}
+		try {
+			const endpoint = editingId ? "update-product.php" : "create-product.php";
+			const res = await fetch(`${API_BASE}/${endpoint}`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+			});
+			const data = await res.json();
+			if (!res.ok || !data.success) {
+				if ($("formError"))
+					$("formError").textContent = data.message || "Lưu sản phẩm thất bại.";
+				return;
+			}
 
-		closeModal();
-		refreshCategories();
-		render();
+			const savedItem = {
+				ma_san_pham: payload.ma_san_pham,
+				ma_chi_tiet: ctId || "",
+				code: payload.ma_san_pham,
+				name: payload.name,
+				category: $("category")?.value || inferCategory(payload.name),
+				image: payload.image,
+				color: payload.color,
+				storage: payload.storage,
+				price: payload.price,
+				stock: payload.stock,
+				status: selectedStatusLabel,
+			};
+
+			if (statusInt === 0) {
+				inactiveProducts = [
+					...inactiveProducts.filter(
+						(x) => x.ma_san_pham !== savedItem.ma_san_pham,
+					),
+					savedItem,
+				];
+			} else {
+				inactiveProducts = inactiveProducts.filter(
+					(x) => x.ma_san_pham !== savedItem.ma_san_pham,
+				);
+			}
+
+			closeModal();
+			await fetchProducts();
+			if (statusInt === 0 && !products.some((x) => x.ma_san_pham === savedItem.ma_san_pham)) {
+				products = [...products, savedItem];
+				render();
+			}
+			toast(
+				editingId
+					? "Cập nhật sản phẩm thành công."
+					: "Thêm sản phẩm mới thành công.",
+			);
+		} catch (err) {
+			if ($("formError"))
+				$("formError").textContent = "Lỗi kết nối tới máy chủ PHP.";
+		}
 	});
 }
 
@@ -420,6 +506,5 @@ if ($("logoutBtn")) {
 	});
 }
 
-// Khởi chạy ban đầu
 refreshCategories();
-render();
+fetchProducts();

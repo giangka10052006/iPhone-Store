@@ -1,0 +1,95 @@
+<?php
+header("Content-Type: application/json; charset=UTF-8");
+require_once __DIR__ . "/../../config/database.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    http_response_code(405);
+    echo json_encode(["success" => false, "message" => "Phương thức không được hỗ trợ."], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$data = json_decode(file_get_contents("php://input"), true) ?? [];
+
+$maSanPham = trim($data["ma_san_pham"] ?? "");
+$maChiTiet = trim($data["ma_chi_tiet"] ?? "");
+$name      = trim($data["name"] ?? "");
+$image     = trim($data["image"] ?? "");
+$color     = trim($data["color"] ?? "");
+$storage   = trim($data["storage"] ?? "");
+$price     = isset($data["price"]) ? (float) $data["price"] : -1;
+$stock     = isset($data["stock"]) ? (int) $data["stock"] : -1;
+$status    = isset($data["status"]) ? ((int) $data["status"] ? 1 : 0) : 1;
+
+if ($maSanPham === "" || $name === "" || $color === "" || $storage === "" || $price < 0 || $stock < 0) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "Vui lòng nhập đầy đủ thông tin bắt buộc."], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($maChiTiet === "") {
+    $maChiTiet = "CT" . strtoupper(substr(uniqid(), -6));
+}
+
+try {
+    $checkSp = $conn->prepare("SELECT COUNT(*) FROM san_pham WHERE ma_san_pham = :id");
+    $checkSp->execute([":id" => $maSanPham]);
+    if ((int) $checkSp->fetchColumn() > 0) {
+        http_response_code(409);
+        echo json_encode(["success" => false, "message" => "Mã sản phẩm đã tồn tại."], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $checkCt = $conn->prepare("SELECT COUNT(*) FROM chi_tiet_san_pham WHERE ma_chi_tiet = :ct_id");
+    $checkCt->execute([":ct_id" => $maChiTiet]);
+    if ((int) $checkCt->fetchColumn() > 0) {
+        $maChiTiet = "CT" . strtoupper(substr(uniqid(), -6));
+    }
+
+    $conn->beginTransaction();
+
+    $stmtSp = $conn->prepare("
+        INSERT INTO san_pham (ma_san_pham, ten_san_pham, hinh_anh, gia_co_ban, trang_thai_kinh_doanh)
+        VALUES (:id, :name, :image, :price, :status)
+    ");
+    $stmtSp->execute([
+        ":id"     => $maSanPham,
+        ":name"   => $name,
+        ":image"  => $image !== "" ? $image : null,
+        ":price"  => $price,
+        ":status" => $status
+    ]);
+
+    $stmtCt = $conn->prepare("
+        INSERT INTO chi_tiet_san_pham (ma_chi_tiet, ma_san_pham, mau_sac, dung_luong, don_gia, so_luong_ton_kho)
+        VALUES (:ct_id, :sp_id, :color, :storage, :price, :stock)
+    ");
+    $stmtCt->execute([
+        ":ct_id"   => $maChiTiet,
+        ":sp_id"   => $maSanPham,
+        ":color"   => $color,
+        ":storage" => $storage,
+        ":price"   => $price,
+        ":stock"   => $stock
+    ]);
+
+    $conn->commit();
+
+    echo json_encode([
+        "success"     => true,
+        "message"     => "Thêm sản phẩm thành công.",
+        "ma_san_pham" => $maSanPham,
+        "ma_chi_tiet" => $maChiTiet
+    ], JSON_UNESCAPED_UNICODE);
+
+} catch (PDOException $e) {
+    if ($conn->inTransaction()) {
+        $conn->rollBack();
+    }
+    if ($e->getCode() === "23000") {
+        http_response_code(409);
+        echo json_encode(["success" => false, "message" => "Trùng dữ liệu sản phẩm hoặc phiên bản (màu/dung lượng)."], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    http_response_code(500);
+    echo json_encode(["success" => false, "message" => "Lỗi lưu sản phẩm vào cơ sở dữ liệu."], JSON_UNESCAPED_UNICODE);
+}

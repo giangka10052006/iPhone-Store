@@ -4,7 +4,7 @@ if (typeof lucide !== "undefined") {
 }
 
 // Cấu hình địa chỉ API Backend (chỉnh port theo server backend của bạn)
-const API_BASE_URL = "http://localhost:3000/api/auth";
+const API_BASE_URL = "http://localhost/iPhone-Store/backend/auth";
 
 // Hàm hiển thị thông báo lỗi / thành công trên form
 function showAlert(message, type = "error") {
