@@ -1,321 +1,377 @@
-
 <!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Đặt Hàng - iHub Apple Store</title>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Đặt Hàng - iHub Apple Store</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
-    <script src="https://unpkg.com/lucide@latest"></script>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+		/>
+		<script src="https://unpkg.com/lucide@latest"></script>
 
-    <link rel="stylesheet" href="../assets/css/style.css" />
-    <link rel="stylesheet" href="../assets/css/gio-hang.css" />
-    <link rel="stylesheet" href="../assets/css/dat-hang.css" />
-</head>
+		<link rel="stylesheet" href="../assets/css/style.css" />
+		<link rel="stylesheet" href="../assets/css/gio-hang.css" />
+		<link rel="stylesheet" href="../assets/css/dat-hang.css" />
+	</head>
 
-<body>
+	<body>
+		<!-- TOP HEADER -->
+		<div class="top-header">
+			<div class="container">
+				<div class="inner-wrap">
+					<div class="inner-item">
+						<i class="fa-solid fa-phone"></i> 0123.456.789
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-envelope"></i> contact@28travel.com
+					</div>
+					<div class="inner-item">
+						<i class="fa-solid fa-building"></i> Số 123, đường ABC, thành phố
+						XYZ
+					</div>
+				</div>
+			</div>
+		</div>
 
-    <!-- TOP HEADER -->
-    <div class="top-header">
-        <div class="container">
-            <div class="inner-wrap">
-                <div class="inner-item">
-                    <i class="fa-solid fa-phone"></i> 0123.456.789
-                </div>
-                <div class="inner-item">
-                    <i class="fa-solid fa-envelope"></i> contact@28travel.com
-                </div>
-                <div class="inner-item">
-                    <i class="fa-solid fa-building"></i> Số 123, đường ABC, thành phố XYZ
-                </div>
-            </div>
-        </div>
-    </div>
+		<!-- HEADER -->
+		<header class="header">
+			<div class="container header-container">
+				<a href="../index.html" class="logo">
+					<div class="logo-icon">
+						<i data-lucide="smartphone"></i>
+					</div>
+					<div class="logo-text">
+						<span class="brand-name">iHub</span>
+						<span class="brand-sub">Apple Authorised</span>
+					</div>
+				</a>
 
-    <!-- HEADER -->
-    <header class="header">
-        <div class="container header-container">
+				<nav class="nav-menu" id="navMenu">
+					<ul>
+						<li><a href="../index.html" class="nav-link">Trang chủ</a></li>
+						<li>
+							<a href="../index.html#products" class="nav-link"
+								>iPhone 18 Series</a
+							>
+						</li>
+						<li>
+							<a href="../index.html#products" class="nav-link"
+								>Tất cả sản phẩm</a
+							>
+						</li>
+						<li>
+							<a href="../index.html#promotions" class="nav-link">Ưu đãi</a>
+						</li>
+						<li><a href="../index.html#footer" class="nav-link">Liên hệ</a></li>
+					</ul>
+				</nav>
 
-            <a href="../index.html" class="logo">
-                <div class="logo-icon">
-                    <i data-lucide="smartphone"></i>
-                </div>
-                <div class="logo-text">
-                    <span class="brand-name">iHub</span>
-                    <span class="brand-sub">Apple Authorised</span>
-                </div>
-            </a>
+				<div class="header-actions">
+					<div class="search-box">
+						<i data-lucide="search" class="search-icon"></i>
+						<input type="text" placeholder="Tìm iPhone..." />
+					</div>
 
-            <nav class="nav-menu" id="navMenu">
-                <ul>
-                    <li><a href="../index.html" class="nav-link">Trang chủ</a></li>
-                    <li><a href="../index.html#products" class="nav-link">iPhone 18 Series</a></li>
-                    <li><a href="../index.html#products" class="nav-link">Tất cả sản phẩm</a></li>
-                    <li><a href="../index.html#promotions" class="nav-link">Ưu đãi</a></li>
-                    <li><a href="../index.html#footer" class="nav-link">Liên hệ</a></li>
-                </ul>
-            </nav>
+					<div class="account-area" id="accountArea">
+						<a href="auth/dang-nhap.html" class="auth-btn" id="loginBtn">
+							<i data-lucide="user"></i>
+							<span class="auth-text">Đăng nhập</span>
+						</a>
 
-            <div class="header-actions">
-                <div class="search-box">
-                    <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" placeholder="Tìm iPhone..." />
-                </div>
+						<div class="user-dropdown" id="userDropdown" style="display: none">
+							<button class="auth-btn user-btn" id="userMenuBtn" type="button">
+								<i data-lucide="user-circle"></i>
+								<span class="user-name" id="userName">Tài khoản</span>
+								<i data-lucide="chevron-down"></i>
+							</button>
 
-                <div class="account-area" id="accountArea">
-                    <a href="auth/dang-nhap.html" class="auth-btn" id="loginBtn">
-                        <i data-lucide="user"></i>
-                        <span class="auth-text">Đăng nhập</span>
-                    </a>
+							<div class="dropdown-menu" id="dropdownMenu">
+								<div class="dropdown-user-info">
+									<strong id="dropdownUserName"></strong>
+									<small id="dropdownUserRole"></small>
+								</div>
 
-                    <div class="user-dropdown" id="userDropdown" style="display:none">
-                        <button class="auth-btn user-btn" id="userMenuBtn" type="button">
-                            <i data-lucide="user-circle"></i>
-                            <span class="user-name" id="userName">Tài khoản</span>
-                            <i data-lucide="chevron-down"></i>
-                        </button>
+								<a href="tai-khoan-ca-nhan.html">
+									<i data-lucide="user"></i>
+									Thông tin tài khoản
+								</a>
 
-                        <div class="dropdown-menu" id="dropdownMenu">
-                            <div class="dropdown-user-info">
-                                <strong id="dropdownUserName"></strong>
-                                <small id="dropdownUserRole"></small>
-                            </div>
+								<a
+									href="admin/dashboard.html"
+									id="adminLink"
+									style="display: none"
+								>
+									<i data-lucide="layout-dashboard"></i>
+									Trang quản trị
+								</a>
 
-                            <a href="tai-khoan-ca-nhan.html">
-                                <i data-lucide="user"></i>
-                                Thông tin tài khoản
-                            </a>
+								<a
+									href="/iPhone-Store/backend/process/logout.php"
+									id="logoutBtn"
+								>
+									<i data-lucide="log-out"></i>
+									Đăng xuất
+								</a>
+							</div>
+						</div>
+					</div>
 
-                            <a href="admin/dashboard.html" id="adminLink" style="display:none">
-                                <i data-lucide="layout-dashboard"></i>
-                                Trang quản trị
-                            </a>
+					<a href="gio-hang.html" class="cart-btn" id="cartBtn">
+						<i data-lucide="shopping-bag"></i>
+						<span class="cart-badge" id="cartCount">0</span>
+					</a>
 
-                            <a href="/iPhone-Store/backend/process/logout.php" id="logoutBtn">
-                                <i data-lucide="log-out"></i>
-                                Đăng xuất
-                            </a>
-                        </div>
-                    </div>
-                </div>
+					<button
+						class="mobile-menu-btn"
+						id="mobileMenuBtn"
+						aria-label="Toggle menu"
+					>
+						<i data-lucide="menu"></i>
+					</button>
+				</div>
+			</div>
+		</header>
 
-                <a href="gio-hang.html" class="cart-btn" id="cartBtn">
-                    <i data-lucide="shopping-bag"></i>
-                    <span class="cart-badge" id="cartCount">0</span>
-                </a>
+		<!-- MAIN CHECKOUT -->
+		<main class="checkout-page container">
+			<div class="checkout-header">
+				<a href="gio-hang.html" class="back-link">
+					<i data-lucide="arrow-left"></i>
+					Quay lại giỏ hàng
+				</a>
 
-                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
-                    <i data-lucide="menu"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+				<h1 class="page-title">Xác Nhận Đặt Hàng</h1>
 
-    <!-- MAIN CHECKOUT -->
-    <main class="checkout-page container">
+				<p>Vui lòng kiểm tra thông tin trước khi hoàn tất đơn hàng.</p>
+			</div>
 
-        <div class="checkout-header">
-            <a href="gio-hang.html" class="back-link">
-                <i data-lucide="arrow-left"></i>
-                Quay lại giỏ hàng
-            </a>
+			<div class="checkout-layout">
+				<!-- CỘT TRÁI -->
+				<div class="checkout-main">
+					<!-- THÔNG TIN NGƯỜI NHẬN -->
+					<div class="cart-card">
+						<h2 class="card-title">
+							<i data-lucide="map-pin"></i>
+							Thông tin nhận hàng
+						</h2>
 
-            <h1 class="page-title">Xác Nhận Đặt Hàng</h1>
+						<form id="checkoutForm" class="checkout-form">
+							<div class="form-row">
+								<div class="form-group">
+									<label for="receiverName">Họ và tên người nhận *</label>
+									<input
+										type="text"
+										id="receiverName"
+										name="receiver_name"
+										placeholder="Nhập họ và tên"
+										required
+									/>
+								</div>
 
-            <p>Vui lòng kiểm tra thông tin trước khi hoàn tất đơn hàng.</p>
-        </div>
+								<div class="form-group">
+									<label for="receiverPhone">Số điện thoại *</label>
+									<input
+										type="tel"
+										id="receiverPhone"
+										name="receiver_phone"
+										placeholder="Nhập số điện thoại"
+										pattern="[0-9]{10,11}"
+										required
+									/>
+								</div>
+							</div>
 
-        <div class="checkout-layout">
+							<div class="form-group">
+								<label for="receiverAddress">Địa chỉ nhận hàng *</label>
+								<input
+									type="text"
+									id="receiverAddress"
+									name="receiver_address"
+									placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+									required
+								/>
+							</div>
 
-            <!-- CỘT TRÁI -->
-            <div class="checkout-main">
+							<div class="form-group">
+								<label for="orderNote">Ghi chú đơn hàng</label>
+								<textarea
+									id="orderNote"
+									name="order_note"
+									rows="3"
+									placeholder="Ghi chú thêm cho người giao hàng..."
+								></textarea>
+							</div>
+						</form>
+					</div>
 
-                <!-- THÔNG TIN NGƯỜI NHẬN -->
-                <div class="cart-card">
-                    <h2 class="card-title">
-                        <i data-lucide="map-pin"></i>
-                        Thông tin nhận hàng
-                    </h2>
+					<!-- DANH SÁCH SẢN PHẨM -->
+					<div class="cart-card">
+						<h2 class="card-title">
+							<i data-lucide="shopping-bag"></i>
+							Sản phẩm đặt mua
+						</h2>
 
-                    <form id="checkoutForm" class="checkout-form">
+						<div id="checkoutItemsContainer">
+							<p style="text-align: center; padding: 25px">
+								Đang tải sản phẩm...
+							</p>
+						</div>
+					</div>
 
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="receiverName">Họ và tên người nhận *</label>
-                                <input
-                                    type="text"
-                                    id="receiverName"
-                                    name="receiver_name"
-                                    placeholder="Nhập họ và tên"
-                                    required
-                                />
-                            </div>
+					<!-- PHƯƠNG THỨC THANH TOÁN -->
+					<div class="cart-card">
+						<h2 class="card-title">
+							<i data-lucide="wallet"></i>
+							Phương thức thanh toán
+						</h2>
 
-                            <div class="form-group">
-                                <label for="receiverPhone">Số điện thoại *</label>
-                                <input
-                                    type="tel"
-                                    id="receiverPhone"
-                                    name="receiver_phone"
-                                    placeholder="Nhập số điện thoại"
-                                    pattern="[0-9]{10,11}"
-                                    required
-                                />
-                            </div>
-                        </div>
+						<div class="payment-options">
+							<label class="payment-option">
+								<input
+									type="radio"
+									name="payment"
+									value="cod"
+									checked
+									form="checkoutForm"
+								/>
+								<span class="option-box">
+									<i data-lucide="banknote"></i>
+									<span>Thanh toán khi nhận hàng (COD)</span>
+								</span>
+							</label>
 
-                        <div class="form-group">
-                            <label for="receiverAddress">Địa chỉ nhận hàng *</label>
-                            <input
-                                type="text"
-                                id="receiverAddress"
-                                name="receiver_address"
-                                placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
-                                required
-                            />
-                        </div>
+							<label class="payment-option">
+								<input
+									type="radio"
+									name="payment"
+									value="banking"
+									form="checkoutForm"
+								/>
+								<span class="option-box">
+									<i data-lucide="qr-code"></i>
+									<span>Chuyển khoản qua QR / Banking</span>
+								</span>
+							</label>
+						</div>
+					</div>
+				</div>
 
-                        <div class="form-group">
-                            <label for="orderNote">Ghi chú đơn hàng</label>
-                            <textarea
-                                id="orderNote"
-                                name="order_note"
-                                rows="3"
-                                placeholder="Ghi chú thêm cho người giao hàng..."
-                            ></textarea>
-                        </div>
+				<!-- CỘT PHẢI: TỔNG TIỀN -->
+				<aside class="checkout-sidebar">
+					<div class="cart-card summary-card">
+						<h2 class="summary-title">Tóm tắt đơn hàng</h2>
 
-                    </form>
-                </div>
+						<!-- MÃ GIẢM GIÁ -->
+						<div class="discount-section">
+							<label for="discountCode">
+								<i data-lucide="ticket-percent"></i>
+								Mã giảm giá
+							</label>
 
-                <!-- DANH SÁCH SẢN PHẨM -->
-                <div class="cart-card">
-                    <h2 class="card-title">
-                        <i data-lucide="shopping-bag"></i>
-                        Sản phẩm đặt mua
-                    </h2>
+							<div class="discount-input-group">
+								<input
+									type="text"
+									id="discountCode"
+									placeholder="Nhập mã giảm giá"
+									autocomplete="off"
+								/>
 
-                    <div id="checkoutItemsContainer">
-                        <p style="text-align:center;padding:25px">
-                            Đang tải sản phẩm...
-                        </p>
-                    </div>
-                </div>
+								<button
+									type="button"
+									id="applyDiscountBtn"
+									class="btn btn-primary"
+								>
+									Áp dụng
+								</button>
+							</div>
 
-                <!-- PHƯƠNG THỨC THANH TOÁN -->
-                <div class="cart-card">
-                    <h2 class="card-title">
-                        <i data-lucide="wallet"></i>
-                        Phương thức thanh toán
-                    </h2>
+							<p id="discountMessage" class="discount-message"></p>
+						</div>
 
-                    <div class="payment-options">
+						<!-- SỐ LƯỢNG -->
+						<div class="summary-row">
+							<span>Số lượng sản phẩm:</span>
+							<span id="checkoutTotalItems">0</span>
+						</div>
 
-                        <label class="payment-option">
-                            <input type="radio" name="payment" value="cod" checked form="checkoutForm" />
-                            <span class="option-box">
-                                <i data-lucide="banknote"></i>
-                                <span>Thanh toán khi nhận hàng (COD)</span>
-                            </span>
-                        </label>
+						<!-- TẠM TÍNH -->
+						<div class="summary-row">
+							<span>Tạm tính:</span>
+							<span id="checkoutSubTotal">0đ</span>
+						</div>
 
-                        <label class="payment-option">
-                            <input type="radio" name="payment" value="banking" form="checkoutForm" />
-                            <span class="option-box">
-                                <i data-lucide="qr-code"></i>
-                                <span>Chuyển khoản qua QR / Banking</span>
-                            </span>
-                        </label>
+						<!-- GIẢM GIÁ -->
+						<div class="summary-row">
+							<span>Giảm giá:</span>
+							<span id="checkoutDiscount">0đ</span>
+						</div>
 
-                    </div>
-                </div>
+						<!-- PHÍ VẬN CHUYỂN -->
+						<div class="summary-row">
+							<span>Phí vận chuyển:</span>
+							<span class="free-ship">Miễn phí</span>
+						</div>
 
-            </div>
+						<div class="summary-divider"></div>
 
-            <!-- CỘT PHẢI: TỔNG TIỀN -->
-            <aside class="checkout-sidebar">
+						<!-- TỔNG THANH TOÁN -->
+						<div class="summary-row total-row">
+							<span>Tổng thanh toán:</span>
+							<span class="final-price" id="checkoutFinalPrice">0đ</span>
+						</div>
 
-                <div class="cart-card summary-card">
-                    <h2 class="summary-title">Tóm tắt đơn hàng</h2>
+						<p class="vat-note">(Đã bao gồm VAT 10% & hóa đơn GTGT)</p>
 
-                    <div class="summary-row">
-                        <span>Số lượng sản phẩm:</span>
-                        <span id="checkoutTotalItems">0</span>
-                    </div>
+						<!-- NÚT ĐẶT HÀNG -->
+						<button
+							class="btn btn-primary btn-checkout"
+							type="submit"
+							form="checkoutForm"
+							id="confirmOrderBtn"
+						>
+							<i data-lucide="shield-check"></i>
+							XÁC NHẬN ĐẶT HÀNG
+						</button>
 
-                    <div class="summary-row">
-                        <span>Tạm tính:</span>
-                        <span id="checkoutSubTotal">0đ</span>
-                    </div>
+						<div class="trust-badges">
+							<div class="badge-item">
+								<i data-lucide="check-circle-2"></i>
+								Cam kết chính hãng 100%
+							</div>
 
-                    <div class="summary-row">
-                        <span>Giảm giá:</span>
-                        <span id="checkoutDiscount">0đ</span>
-                    </div>
+							<div class="badge-item">
+								<i data-lucide="rotate-ccw"></i>
+								1 đổi 1 trong 30 ngày
+							</div>
+						</div>
+					</div>
+				</aside>
+			</div>
+		</main>
 
-                    <div class="summary-row">
-                        <span>Phí vận chuyển:</span>
-                        <span class="free-ship">Miễn phí</span>
-                    </div>
+		<!-- FOOTER -->
+		<footer class="footer">
+			<div class="container footer-bottom">
+				<p>
+					© 2026 iHub Retailer. Tất cả quyền được bảo lưu. Bài tập lớn thiết kế
+					Website.
+				</p>
+			</div>
+		</footer>
 
-                    <div class="summary-divider"></div>
+		<script src="../assets/js/dat-hang.js"></script>
+		<script src="../assets/js/script.js"></script>
 
-                    <div class="summary-row total-row">
-                        <span>Tổng thanh toán:</span>
-                        <span class="final-price" id="checkoutFinalPrice">0đ</span>
-                    </div>
-
-                    <p class="vat-note">
-                        (Đã bao gồm VAT 10% & hóa đơn GTGT)
-                    </p>
-
-                    <button
-                        class="btn btn-primary btn-checkout"
-                        type="submit"
-                        form="checkoutForm"
-                        id="confirmOrderBtn"
-                    >
-                        <i data-lucide="shield-check"></i>
-                        XÁC NHẬN ĐẶT HÀNG
-                    </button>
-
-                    <div class="trust-badges">
-                        <div class="badge-item">
-                            <i data-lucide="check-circle-2"></i>
-                            Cam kết chính hãng 100%
-                        </div>
-
-                        <div class="badge-item">
-                            <i data-lucide="rotate-ccw"></i>
-                            1 đổi 1 trong 30 ngày
-                        </div>
-                    </div>
-                </div>
-
-            </aside>
-        </div>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="container footer-bottom">
-            <p>
-                © 2026 iHub Retailer. Tất cả quyền được bảo lưu.
-                Bài tập lớn thiết kế Website.
-            </p>
-        </div>
-    </footer>
-
-    <script src="../assets/js/dat-hang.js"></script>
-    <script src="../assets/js/script.js"></script>
-
-    <script>
-        if (typeof lucide !== "undefined") {
-            lucide.createIcons();
-        }
-    </script>
-
-</body>
+		<script>
+			if (typeof lucide !== "undefined") {
+				lucide.createIcons();
+			}
+		</script>
+	</body>
 </html>

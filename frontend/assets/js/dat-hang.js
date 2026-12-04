@@ -4,9 +4,19 @@
 
 const CHECKOUT_CART_API = "/iPhone-Store/backend/api/cart/get-cart.php";
 const CHECKOUT_USER_API = "/iPhone-Store/backend/api/user/get-user-info.php";
+const CHECKOUT_DISCOUNT_API =
+	"/iPhone-Store/backend/api/discount/check-discount.php";
+const CREATE_ORDER_API = "/iPhone-Store/backend/api/order/create-order.php";
+// =====================================================
+// 2. BIẾN TOÀN CỤC
+// =====================================================
+
+let checkoutSubTotal = 0;
+let appliedDiscount = null;
+let checkoutTotalItems = 0;
 
 // =====================================================
-// 2. ĐỊNH DẠNG TIỀN TỆ
+// 3. ĐỊNH DẠNG TIỀN TỆ
 // =====================================================
 
 function formatCheckoutPrice(price) {
@@ -14,7 +24,7 @@ function formatCheckoutPrice(price) {
 }
 
 // =====================================================
-// 3. XỬ LÝ ĐƯỜNG DẪN HÌNH ẢNH
+// 4. XỬ LÝ ĐƯỜNG DẪN HÌNH ẢNH
 // =====================================================
 
 function getCheckoutImage(imagePath) {
@@ -36,11 +46,10 @@ function getCheckoutImage(imagePath) {
 }
 
 // =====================================================
-// 4. LẤY THÔNG TIN NGƯỜI NHẬN
+// 5. LẤY THÔNG TIN NGƯỜI NHẬN
 // =====================================================
 
 async function loadCheckoutUser() {
-	// Ưu tiên lấy thông tin đã nhập từ trang giỏ hàng
 	const savedInfo = sessionStorage.getItem("checkoutInfo");
 
 	if (savedInfo) {
@@ -56,7 +65,6 @@ async function loadCheckoutUser() {
 
 			document.getElementById("orderNote").value = user.orderNote || "";
 
-			// Khôi phục phương thức thanh toán
 			const paymentInput = document.querySelector(
 				`input[name="payment"][value="${user.payment}"]`,
 			);
@@ -71,7 +79,6 @@ async function loadCheckoutUser() {
 		}
 	}
 
-	// Nếu không có dữ liệu chuyển từ giỏ hàng thì lấy từ tài khoản
 	try {
 		const response = await fetch(CHECKOUT_USER_API);
 		const result = await response.json();
@@ -89,8 +96,9 @@ async function loadCheckoutUser() {
 		console.error("Lỗi lấy thông tin người nhận:", error);
 	}
 }
+
 // =====================================================
-// 5. LẤY SẢN PHẨM TRONG GIỎ HÀNG
+// 6. LẤY SẢN PHẨM TRONG GIỎ HÀNG
 // =====================================================
 
 async function loadCheckoutCart() {
@@ -120,23 +128,28 @@ async function loadCheckoutCart() {
                 </p>
             `;
 
-			updateCheckoutSummary(0, 0);
+			checkoutSubTotal = 0;
+			checkoutTotalItems = 0;
+			appliedDiscount = null;
+
+			updateCheckoutSummary();
+
 			return;
 		}
 
 		renderCheckoutItems(items);
 
-		const totalItems = items.reduce(
+		checkoutTotalItems = items.reduce(
 			(sum, item) => sum + Number(item.so_luong || 0),
 			0,
 		);
 
-		const totalPrice = items.reduce(
+		checkoutSubTotal = items.reduce(
 			(sum, item) => sum + Number(item.thanh_tien || 0),
 			0,
 		);
 
-		updateCheckoutSummary(totalItems, totalPrice);
+		updateCheckoutSummary();
 	} catch (error) {
 		console.error("Lỗi tải giỏ hàng:", error);
 
@@ -149,7 +162,7 @@ async function loadCheckoutCart() {
 }
 
 // =====================================================
-// 6. HIỂN THỊ SẢN PHẨM
+// 7. HIỂN THỊ SẢN PHẨM
 // =====================================================
 
 function renderCheckoutItems(items) {
@@ -188,39 +201,288 @@ function renderCheckoutItems(items) {
 }
 
 // =====================================================
-// 7. CẬP NHẬT TỔNG TIỀN
+// 8. CẬP NHẬT TỔNG TIỀN
 // =====================================================
 
-function updateCheckoutSummary(totalItems, totalPrice) {
-	document.getElementById("checkoutTotalItems").textContent = totalItems;
+function updateCheckoutSummary() {
+	const discountAmount = appliedDiscount
+		? Number(appliedDiscount.so_tien_giam || 0)
+		: 0;
+
+	const finalPrice = Math.max(0, checkoutSubTotal - discountAmount);
+
+	document.getElementById("checkoutTotalItems").textContent =
+		checkoutTotalItems;
 
 	document.getElementById("checkoutSubTotal").textContent =
-		formatCheckoutPrice(totalPrice);
+		formatCheckoutPrice(checkoutSubTotal);
 
 	document.getElementById("checkoutDiscount").textContent =
-		formatCheckoutPrice(0);
+		formatCheckoutPrice(discountAmount);
 
 	document.getElementById("checkoutFinalPrice").textContent =
-		formatCheckoutPrice(totalPrice);
+		formatCheckoutPrice(finalPrice);
 }
 
 // =====================================================
-// 8. KHỞI TẠO TRANG
+// 9. HIỂN THỊ THÔNG BÁO MÃ GIẢM GIÁ
+// =====================================================
+
+function showDiscountMessage(message, type) {
+	const messageElement = document.getElementById("discountMessage");
+
+	if (!messageElement) return;
+
+	messageElement.textContent = message;
+	messageElement.className = "discount-message " + type;
+}
+
+// =====================================================
+// 10. ÁP DỤNG MÃ GIẢM GIÁ
+// =====================================================
+
+async function applyDiscountCode() {
+	const input = document.getElementById("discountCode");
+	const button = document.getElementById("applyDiscountBtn");
+
+	const maCode = input.value.trim().toUpperCase();
+
+	if (!maCode) {
+		showDiscountMessage("Vui lòng nhập mã giảm giá!", "error");
+		input.focus();
+		return;
+	}
+
+	if (checkoutSubTotal <= 0) {
+		showDiscountMessage("Giỏ hàng chưa có sản phẩm!", "error");
+		return;
+	}
+
+	// Tránh gửi nhiều yêu cầu cùng lúc
+	button.disabled = true;
+	button.textContent = "Đang kiểm tra...";
+
+	try {
+		const response = await fetch(CHECKOUT_DISCOUNT_API, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				ma_code: maCode,
+				tong_tien: checkoutSubTotal,
+			}),
+		});
+
+		const result = await response.json();
+
+		if (!response.ok || !result.success) {
+			appliedDiscount = null;
+
+			updateCheckoutSummary();
+
+			showDiscountMessage(
+				result.message || "Không thể áp dụng mã giảm giá!",
+				"error",
+			);
+
+			return;
+		}
+
+		// Lưu thông tin mã giảm giá đang áp dụng
+		appliedDiscount = result.discount;
+
+		updateCheckoutSummary();
+
+		showDiscountMessage(
+			result.message +
+				" Bạn tiết kiệm được " +
+				formatCheckoutPrice(appliedDiscount.so_tien_giam),
+			"success",
+		);
+
+		input.value = appliedDiscount.ma_code;
+
+		button.textContent = "Đã áp dụng";
+	} catch (error) {
+		console.error("Lỗi áp dụng mã giảm giá:", error);
+
+		appliedDiscount = null;
+		updateCheckoutSummary();
+
+		showDiscountMessage(
+			"Không thể kết nối đến máy chủ. Vui lòng thử lại!",
+			"error",
+		);
+	} finally {
+		button.disabled = false;
+
+		if (appliedDiscount) {
+			button.textContent = "Đã áp dụng";
+		} else {
+			button.textContent = "Áp dụng";
+		}
+	}
+}
+
+// =====================================================
+// 11. HỦY MÃ GIẢM GIÁ KHI THAY ĐỔI MÃ
+// =====================================================
+
+function resetDiscountCode() {
+	appliedDiscount = null;
+
+	updateCheckoutSummary();
+
+	const button = document.getElementById("applyDiscountBtn");
+
+	if (button) {
+		button.textContent = "Áp dụng";
+	}
+
+	showDiscountMessage("", "");
+}
+
+// =====================================================
+// 12. KHỞI TẠO TRANG
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", function () {
+	// Tải thông tin người nhận
 	loadCheckoutUser();
+
+	// Tải sản phẩm trong giỏ hàng
 	loadCheckoutCart();
 
+	// Nút áp dụng mã giảm giá
+	const applyDiscountBtn = document.getElementById("applyDiscountBtn");
+
+	if (applyDiscountBtn) {
+		applyDiscountBtn.addEventListener("click", applyDiscountCode);
+	}
+
+	// Nhấn Enter trong ô mã giảm giá
+	const discountInput = document.getElementById("discountCode");
+
+	if (discountInput) {
+		discountInput.addEventListener("keydown", function (event) {
+			if (event.key === "Enter") {
+				event.preventDefault();
+				applyDiscountCode();
+			}
+		});
+
+		// Khi sửa mã thì hủy mã đã áp dụng trước đó
+		discountInput.addEventListener("input", function () {
+			if (appliedDiscount) {
+				resetDiscountCode();
+			}
+		});
+	}
+
+	// Xử lý xác nhận đặt hàng
+
+	// Xử lý xác nhận đặt hàng
 	const checkoutForm = document.getElementById("checkoutForm");
 
 	if (checkoutForm) {
-		checkoutForm.addEventListener("submit", function (event) {
+		checkoutForm.addEventListener("submit", async function (event) {
 			event.preventDefault();
 
-			alert(
-				"Thông tin đã được kiểm tra. Chức năng lưu đơn hàng sẽ được hoàn thiện ở bước tiếp theo.",
+			const confirmOrderBtn = document.getElementById("confirmOrderBtn");
+			const discountInput = document.getElementById("discountCode");
+
+			// 1. Kiểm tra mã giảm giá
+			if (
+				discountInput &&
+				discountInput.value.trim() !== "" &&
+				!appliedDiscount
+			) {
+				showDiscountMessage(
+					"Bạn cần áp dụng mã giảm giá trước khi đặt hàng!",
+					"error",
+				);
+
+				discountInput.focus();
+				return;
+			}
+
+			// 2. Lấy phương thức thanh toán
+			const paymentInput = document.querySelector(
+				'input[name="payment"]:checked',
 			);
+
+			if (!paymentInput) {
+				alert("Vui lòng chọn phương thức thanh toán!");
+				return;
+			}
+
+			// 3. Chuẩn bị dữ liệu đặt hàng
+			const orderData = {
+				receiverName: document.getElementById("receiverName").value.trim(),
+				receiverPhone: document.getElementById("receiverPhone").value.trim(),
+				receiverAddress: document
+					.getElementById("receiverAddress")
+					.value.trim(),
+				orderNote: document.getElementById("orderNote").value.trim(),
+				payment: paymentInput.value,
+
+				// Chỉ gửi mã đã được áp dụng thành công
+				ma_code: appliedDiscount ? appliedDiscount.ma_code : "",
+			};
+
+			// 4. Khóa nút đặt hàng tránh nhấn nhiều lần
+			confirmOrderBtn.disabled = true;
+			confirmOrderBtn.textContent = "ĐANG XỬ LÝ ĐƠN HÀNG...";
+
+			try {
+				// 5. Gửi dữ liệu đến PHP
+				const response = await fetch(CREATE_ORDER_API, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(orderData),
+				});
+
+				const result = await response.json();
+
+				// 6. Xử lý nếu đặt hàng thất bại
+				if (!response.ok || !result.success) {
+					alert(result.message || "Không thể tạo đơn hàng!");
+					return;
+				}
+
+				// 7. Đặt hàng thành công
+				const orderInfo = {
+					...result.order,
+					ten_nguoi_nhan: orderData.receiverName,
+					so_dien_thoai: orderData.receiverPhone,
+					dia_chi_giao_hang: orderData.receiverAddress,
+					phuong_thuc_thanh_toan: orderData.payment,
+				};
+
+				sessionStorage.setItem("lastOrder", JSON.stringify(orderInfo));
+
+				// Xóa thông tin nhận hàng tạm thời
+				sessionStorage.removeItem("checkoutInfo");
+
+				// Chuyển sang trang đặt hàng thành công
+				window.location.href = "don-hang-thanh-cong.html";
+			} catch (error) {
+				console.error("Lỗi tạo đơn hàng:", error);
+
+				alert("Không thể kết nối đến máy chủ. Vui lòng thử lại!");
+			} finally {
+				confirmOrderBtn.disabled = false;
+
+				confirmOrderBtn.innerHTML =
+					'<i data-lucide="shield-check"></i> XÁC NHẬN ĐẶT HÀNG';
+
+				if (typeof lucide !== "undefined") {
+					lucide.createIcons();
+				}
+			}
 		});
 	}
 });
