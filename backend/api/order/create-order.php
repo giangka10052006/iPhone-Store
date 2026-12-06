@@ -46,6 +46,7 @@ $receiverAddress = trim($data["receiverAddress"] ?? "");
 $orderNote = trim($data["orderNote"] ?? "");
 $payment = $data["payment"] ?? "";
 $discountCode = strtoupper(trim($data["ma_code"] ?? ""));
+$buyNow = $data["buyNow"] ?? null;
 
 if (
     $receiverName === "" ||
@@ -92,62 +93,100 @@ try {
     $conn->beginTransaction();
 
     // -------------------------------------------------
-    // 3.1. LẤY GIỎ HÀNG
+    // 3.1. XÁC ĐỊNH NGUỒN SẢN PHẨM ĐẶT HÀNG
     // -------------------------------------------------
 
-    $stmt = $conn->prepare("
-        SELECT ma_gio_hang
-        FROM gio_hang
-        WHERE ma_khach_hang = ?
-        FOR UPDATE
-    ");
+    $cartId = null;
+    $items = [];
 
-    $stmt->execute([$userId]);
+    if (is_array($buyNow)) {
 
-    $cart = $stmt->fetch();
+        // MUA NGAY: chỉ lấy đúng phiên bản được chọn.
+        $variantId = trim((string) ($buyNow["ma_chi_tiet"] ?? ""));
+        $quantity = filter_var(
+            $buyNow["so_luong"] ?? null,
+            FILTER_VALIDATE_INT
+        );
 
-    if (!$cart) {
-        throw new Exception("Giỏ hàng của bạn đang trống!");
+        if ($variantId === "" || $quantity === false || $quantity <= 0) {
+            throw new Exception("Thông tin sản phẩm mua ngay không hợp lệ!");
+        }
+
+        $stmt = $conn->prepare("
+            SELECT
+                ct.ma_chi_tiet,
+                ct.mau_sac,
+                ct.dung_luong,
+                ct.don_gia,
+                ct.so_luong_ton_kho,
+                sp.ten_san_pham,
+                sp.trang_thai_kinh_doanh
+            FROM chi_tiet_san_pham ct
+            JOIN san_pham sp
+                ON ct.ma_san_pham = sp.ma_san_pham
+            WHERE ct.ma_chi_tiet = ?
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$variantId]);
+
+        $item = $stmt->fetch();
+
+        if (!$item) {
+            throw new Exception("Sản phẩm không tồn tại!");
+        }
+
+        // Gán số lượng từ yêu cầu mua ngay.
+        $item["so_luong"] = $quantity;
+
+        $items = [$item];
+
+    } else {
+
+        // ĐẶT HÀNG THÔNG THƯỜNG: lấy toàn bộ giỏ hàng.
+        $stmt = $conn->prepare("
+            SELECT ma_gio_hang
+            FROM gio_hang
+            WHERE ma_khach_hang = ?
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$userId]);
+
+        $cart = $stmt->fetch();
+
+        if (!$cart) {
+            throw new Exception("Giỏ hàng của bạn đang trống!");
+        }
+
+        $cartId = (int) $cart["ma_gio_hang"];
+
+        $stmt = $conn->prepare("
+            SELECT
+                ctgh.ma_chi_tiet,
+                ctgh.so_luong,
+                ct.mau_sac,
+                ct.dung_luong,
+                ct.don_gia,
+                ct.so_luong_ton_kho,
+                sp.ten_san_pham,
+                sp.trang_thai_kinh_doanh
+            FROM chi_tiet_gio_hang ctgh
+            JOIN chi_tiet_san_pham ct
+                ON ctgh.ma_chi_tiet = ct.ma_chi_tiet
+            JOIN san_pham sp
+                ON ct.ma_san_pham = sp.ma_san_pham
+            WHERE ctgh.ma_gio_hang = ?
+            FOR UPDATE
+        ");
+
+        $stmt->execute([$cartId]);
+
+        $items = $stmt->fetchAll();
     }
 
-    $cartId = (int) $cart["ma_gio_hang"];
-
-    // -------------------------------------------------
-    // 3.2. LẤY SẢN PHẨM TRONG GIỎ HÀNG
-    // -------------------------------------------------
-
-    $stmt = $conn->prepare("
-        SELECT
-            ctgh.ma_chi_tiet,
-            ctgh.so_luong,
-
-            ct.mau_sac,
-            ct.dung_luong,
-            ct.don_gia,
-            ct.so_luong_ton_kho,
-
-            sp.ten_san_pham,
-            sp.trang_thai_kinh_doanh
-
-        FROM chi_tiet_gio_hang ctgh
-
-        JOIN chi_tiet_san_pham ct
-            ON ctgh.ma_chi_tiet = ct.ma_chi_tiet
-
-        JOIN san_pham sp
-            ON ct.ma_san_pham = sp.ma_san_pham
-
-        WHERE ctgh.ma_gio_hang = ?
-
-        FOR UPDATE
-    ");
-
-    $stmt->execute([$cartId]);
-
-    $items = $stmt->fetchAll();
-
     if (count($items) === 0) {
-        throw new Exception("Giỏ hàng của bạn đang trống!");
+        throw new Exception("Không có sản phẩm để đặt hàng!");
     }
 
     // -------------------------------------------------
@@ -399,23 +438,27 @@ try {
     }
 
     // -------------------------------------------------
-    // 3.8. XÓA SẢN PHẨM KHỎI GIỎ HÀNG
+    // 3.8. CHỈ XÓA GIỎ HÀNG KHI ĐẶT HÀNG TỪ GIỎ
     // -------------------------------------------------
 
-    $stmt = $conn->prepare("
-        DELETE FROM chi_tiet_gio_hang
-        WHERE ma_gio_hang = ?
-    ");
+    if (!is_array($buyNow)) {
 
-    $stmt->execute([$cartId]);
+        $stmt = $conn->prepare("
+            DELETE FROM chi_tiet_gio_hang
+            WHERE ma_gio_hang = ?
+        ");
 
-    $stmt = $conn->prepare("
-        UPDATE gio_hang
-        SET tong_tien = 0
-        WHERE ma_gio_hang = ?
-    ");
+        $stmt->execute([$cartId]);
 
-    $stmt->execute([$cartId]);
+        $stmt = $conn->prepare("
+            UPDATE gio_hang
+            SET tong_tien = 0
+            WHERE ma_gio_hang = ?
+        ");
+
+        $stmt->execute([$cartId]);
+    }
+
 
     // -------------------------------------------------
     // 3.9. HOÀN TẤT GIAO DỊCH
