@@ -59,8 +59,16 @@
 				<nav class="nav-menu" id="navMenu">
 					<ul>
 						<li><a href="#hero" class="nav-link active">Trang chủ</a></li>
-						<li><a href="#products" class="nav-link">iPhone 18 Series</a></li>
-						<li><a href="#products" class="nav-link">Tất cả sản phẩm</a></li>
+						<li>
+							<a href="#products" class="nav-link" data-filter="iphone18"
+								>iPhone 18 Series</a
+							>
+						</li>
+						<li>
+							<a href="#products" class="nav-link" data-filter="all"
+								>Tất cả sản phẩm</a
+							>
+						</li>
 						<li><a href="#promotions" class="nav-link">Ưu đãi</a></li>
 						<li><a href="#footer" class="nav-link">Liên hệ</a></li>
 					</ul>
@@ -70,7 +78,12 @@
 				<div class="header-actions">
 					<div class="search-box">
 						<i data-lucide="search" class="search-icon"></i>
-						<input type="text" placeholder="Tìm iPhone..." />
+						<input
+							type="text"
+							id="searchInput"
+							placeholder="Tìm iPhone..."
+							autocomplete="off"
+						/>
 					</div>
 
 					<!-- Nút Đăng ký / Đăng nhập -->
@@ -236,7 +249,7 @@
 
 			<!-- Lưới hiển thị các Card sản phẩm -->
 			<div class="product-grid" id="productGrid">
-					<p class="loading-products">Đang tải sản phẩm...</p>
+				<p class="loading-products">Đang tải sản phẩm...</p>
 			</div>
 		</section>
 		<!-- END Section 3 : Danh sach san pham -->

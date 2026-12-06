@@ -12,6 +12,35 @@ document.addEventListener("DOMContentLoaded", function () {
 	const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 	const navMenu = document.getElementById("navMenu");
 
+	// Menu điều hướng đến danh mục sản phẩm
+	const productNavLinks = document.querySelectorAll(".nav-link[data-filter]");
+
+	productNavLinks.forEach((link) => {
+		link.addEventListener("click", function (event) {
+			event.preventDefault();
+
+			const filterValue = this.dataset.filter;
+
+			// Lọc sản phẩm
+			applyProductFilter(filterValue);
+
+			// Cuộn đến khu vực sản phẩm nổi bật
+			const productsSection = document.getElementById("products");
+
+			if (productsSection) {
+				productsSection.scrollIntoView({
+					behavior: "smooth",
+					block: "start",
+				});
+			}
+
+			// Đóng menu trên điện thoại
+			if (navMenu) {
+				navMenu.classList.remove("open");
+			}
+		});
+	});
+
 	if (mobileMenuBtn && navMenu) {
 		mobileMenuBtn.addEventListener("click", () => {
 			navMenu.classList.toggle("open");
@@ -82,6 +111,38 @@ document.addEventListener("DOMContentLoaded", function () {
 	// Cập nhật số lượng giỏ hàng khi mở trang
 	updateCartCount();
 
+	// =====================================================
+	// TÌM KIẾM SẢN PHẨM
+	// =====================================================
+
+	const searchInput = document.getElementById("searchInput");
+
+	if (searchInput) {
+		searchInput.addEventListener("keydown", function (event) {
+			if (event.key === "Enter") {
+				event.preventDefault();
+
+				searchKeyword = this.value.trim().toLowerCase();
+
+				// Chuyển về trang hiển thị tất cả sản phẩm
+				activeProductFilter = "all";
+
+				// Hiển thị kết quả tìm kiếm
+				applyProductFilter("all");
+
+				// Cuộn đến khu vực sản phẩm
+				const productsSection = document.getElementById("products");
+
+				if (productsSection) {
+					productsSection.scrollIntoView({
+						behavior: "smooth",
+						block: "start",
+					});
+				}
+			}
+		});
+	}
+
 	// Tải sản phẩm động khi mở trang chủ
 	if (document.getElementById("productGrid")) {
 		loadProducts();
@@ -97,6 +158,8 @@ const PRODUCT_API = "/iPhone-Store/backend/api/products/get-products.php";
 const CART_COUNT_API = "/iPhone-Store/backend/api/cart/get-cart.php";
 
 let allProducts = [];
+let activeProductFilter = "all";
+let searchKeyword = "";
 
 async function loadProducts() {
 	const productGrid = document.getElementById("productGrid");
@@ -272,7 +335,8 @@ function renderProducts(products) {
 			`;
 		})
 		.join("");
-
+	// Áp dụng lại bộ lọc đang chọn sau khi tải sản phẩm
+	applyProductFilter(activeProductFilter);
 	// Khởi tạo lại icon sau khi tạo HTML
 	if (typeof lucide !== "undefined") {
 		lucide.createIcons();
@@ -402,29 +466,75 @@ function formatPrice(price) {
 // 8. LỌC SẢN PHẨM
 // =====================================================
 
+function applyProductFilter(filterValue) {
+	activeProductFilter = filterValue;
+
+	// Cập nhật trạng thái nút lọc
+	const filterButtons = document.querySelectorAll(".tab-btn");
+
+	filterButtons.forEach((button) => {
+		button.classList.toggle("active", button.dataset.filter === filterValue);
+	});
+
+	// Hiển thị sản phẩm theo danh mục và từ khóa
+	const productCards = document.querySelectorAll(".product-card");
+
+	let visibleCount = 0;
+
+	productCards.forEach((card) => {
+		const category = card.dataset.category;
+
+		const productName = (
+			card.querySelector(".product-name")?.textContent || ""
+		).toLowerCase();
+
+		const matchesCategory = filterValue === "all" || category === filterValue;
+
+		const matchesSearch = productName.includes(searchKeyword);
+
+		const isVisible = matchesCategory && matchesSearch;
+
+		card.style.display = isVisible ? "flex" : "none";
+
+		if (isVisible) {
+			visibleCount++;
+		}
+	});
+
+	// Thông báo khi không tìm thấy sản phẩm
+	const productGrid = document.getElementById("productGrid");
+
+	if (productGrid) {
+		let emptyMessage = document.getElementById("searchEmptyMessage");
+
+		if (visibleCount === 0) {
+			if (!emptyMessage) {
+				emptyMessage = document.createElement("p");
+				emptyMessage.id = "searchEmptyMessage";
+				emptyMessage.className = "loading-products";
+				productGrid.appendChild(emptyMessage);
+			}
+
+			emptyMessage.textContent = searchKeyword
+				? `Không tìm thấy iPhone phù hợp với "${searchKeyword}".`
+				: "Hiện chưa có sản phẩm nào.";
+		} else if (emptyMessage) {
+			emptyMessage.remove();
+		}
+	}
+}
+
 function setupProductFilters() {
 	const filterButtons = document.querySelectorAll(".tab-btn");
 
 	filterButtons.forEach((button) => {
 		button.addEventListener("click", function () {
-			filterButtons.forEach((btn) => {
-				btn.classList.remove("active");
-			});
-
-			this.classList.add("active");
-
-			const filterValue = this.getAttribute("data-filter");
-
-			const productCards = document.querySelectorAll(".product-card");
-
-			productCards.forEach((card) => {
-				const category = card.getAttribute("data-category");
-
-				card.style.display =
-					filterValue === "all" || filterValue === category ? "flex" : "none";
-			});
+			applyProductFilter(this.dataset.filter);
 		});
 	});
+
+	// Áp dụng bộ lọc đang được chọn
+	applyProductFilter(activeProductFilter);
 }
 
 // =====================================================

@@ -4,14 +4,14 @@
 /* 1. KHAI BÁO BIẾN MÀU SẮC */
 /* ========================================================= */
 :root {
-	--primary-dark: #0b0e14; /* Màu nền tối chủ đạo (Dark Midnight) */
-	--accent-blue: #0071e3; /* Màu xanh Apple Blue làm điểm nhấn */
-	--card-bg: #161b22; /* Màu nền Card sản phẩm & Header */
-	--card-img-bg: #0d1117; /* Màu nền khung chứa ảnh điện thoại */
-	--text-white: #ffffff; /* Màu chữ tiêu đề chính */
-	--text-gray: #8b949e; /* Màu chữ phụ / mô tả */
-	--border-color: rgba(255, 255, 255, 0.1); /* Đường viền mờ tinh tế */
-	--accent-hover: #0077ed; /* Màu xanh khi hover chuột */
+	--primary-dark: #0b0e14;
+	--accent-blue: #0071e3;
+	--card-bg: #161b22;
+	--card-img-bg: #f5f6f8;
+	--text-white: #ffffff;
+	--text-gray: #8b949e;
+	--border-color: rgba(255, 255, 255, 0.1);
+	--accent-hover: #0077ed;
 }
 
 * {
@@ -130,6 +130,7 @@ body {
 	display: flex;
 	gap: 24px;
 }
+
 .nav-link {
 	color: #c9d1d9;
 	text-decoration: none;
@@ -253,16 +254,15 @@ body {
 	cursor: pointer;
 	padding: 4px;
 }
+
 /* End header */
 
-/* BANNER   */
-
+/* BANNER */
 .hero-section {
 	padding-top: 80px;
 	padding-bottom: 70px;
 	border-bottom: 1px solid var(--border-color);
 	position: relative;
-	/* Hiệu ứng quầng sáng xanh ở giữa nền tối như ảnh mẫu */
 	background: radial-gradient(
 		circle at 30% 50%,
 		rgba(0, 113, 227, 0.18) 0%,
@@ -301,7 +301,6 @@ body {
 	letter-spacing: -0.5px;
 }
 
-/* Chữ dải màu chuyển Đanh sắc nét */
 .gradient-text {
 	background: linear-gradient(90deg, #60a5fa, #0071e3, #c084fc);
 	background-clip: text;
@@ -407,18 +406,16 @@ body {
 	position: relative;
 	object-fit: contain;
 	z-index: 2;
-	/* border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); */
 	transition: transform 0.5s ease;
 }
 
 .hero-img:hover {
 	transform: scale(1.04);
 }
+
 /* END BANNER */
 
-/* Section 3 : Danh sach san pham */
-
+/* Section 3 : Danh sách sản phẩm */
 .products-section {
 	padding: 70px 20px;
 }
@@ -494,23 +491,51 @@ body {
 	box-shadow: 0 12px 30px rgba(0, 113, 227, 0.2);
 }
 
+/* ========================================================= */
+/* KHUNG ẢNH SẢN PHẨM - ĐÃ CHỈNH SỬA                         */
+/* ========================================================= */
+
 .card-img-box {
-	background: var(--card-img-bg);
-	border-radius: 14px;
-	height: 200px;
+	background: linear-gradient(145deg, #ffffff, #eef1f5);
+	border: 1px solid rgba(0, 113, 227, 0.08);
+	border-radius: 16px;
+
+	width: 100%;
+	height: 210px;
+
 	display: flex;
 	align-items: center;
 	justify-content: center;
+
 	position: relative;
 	margin-bottom: 16px;
+	padding: 12px;
+
 	overflow: hidden;
+	transition:
+		background 0.3s ease,
+		border-color 0.3s ease;
 }
 
 .card-img-box img {
+	display: block;
 	width: 100%;
 	height: 100%;
+	max-width: 100%;
+	max-height: 100%;
+
 	object-fit: contain;
-	padding: 10px;
+	object-position: center;
+
+	transition: transform 0.4s ease;
+}
+
+.product-card:hover .card-img-box {
+	border-color: rgba(0, 113, 227, 0.35);
+}
+
+.product-card:hover .card-img-box img {
+	transform: scale(1.07);
 }
 
 /* Tag nhãn dán */
@@ -530,11 +555,13 @@ body {
 	color: #f87171;
 	border: 1px solid rgba(239, 68, 68, 0.4);
 }
+
 .tag-hot {
 	background: rgba(0, 113, 227, 0.2);
 	color: #38bdf8;
 	border: 1px solid rgba(0, 113, 227, 0.4);
 }
+
 .tag-best {
 	background: rgba(16, 185, 129, 0.2);
 	color: #34d399;
@@ -553,21 +580,27 @@ body {
 	height: 10px;
 	border-radius: 50%;
 }
+
 .dot.gold {
 	background: #c5a059;
 }
+
 .dot.silver {
 	background: #e2e8f0;
 }
+
 .dot.black {
 	background: #334155;
 }
+
 .dot.pink {
 	background: #f472b6;
 }
+
 .dot.teal {
 	background: #2dd4bf;
 }
+
 .dot.blue {
 	background: #3b82f6;
 }
@@ -624,10 +657,10 @@ body {
 	color: white;
 	border-color: var(--accent-blue);
 }
-/* END Section 3 : Danh sach san pham */
 
-/* Section 4: BANNER KHUYẾN MÃI và footer*/
+/* END Section 3 : Danh sách sản phẩm */
 
+/* Section 4: BANNER KHUYẾN MÃI và footer */
 .promo-section {
 	padding-bottom: 70px;
 }
@@ -785,11 +818,12 @@ body {
 	color: #fff;
 	font-size: 18px;
 }
+
 /* End Box Contact */
-/* END TRang chu */
+/* END Trang chủ */
 
 /* ========================================================= */
-/* RESPONSIVE MEDIA QUERIES (TƯƠNG THÍCH MỌI MÀN HÌNH)       */
+/* RESPONSIVE MEDIA QUERIES                                  */
 /* ========================================================= */
 
 /* 1. Màn hình Laptop / Tablet ngang (Dưới 1024px) */
@@ -832,7 +866,7 @@ body {
 /* 2. Màn hình Tablet dọc / Điện thoại lớn (Dưới 768px) */
 @media (max-width: 768px) {
 	.top-header {
-		display: none; /* Ẩn top header trên điện thoại */
+		display: none;
 	}
 
 	/* Đưa Nav Menu thành Dropdown xổ xuống */
@@ -863,7 +897,7 @@ body {
 	}
 
 	.auth-text {
-		display: none; /* Chỉ hiện icon tài khoản trên điện thoại */
+		display: none;
 	}
 
 	.auth-btn {
@@ -892,11 +926,15 @@ body {
 		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 		gap: 16px;
 	}
+
+	/* Điều chỉnh khung ảnh trên tablet */
+	.card-img-box {
+		height: 190px;
+	}
 }
 
 /* 3. Màn hình Điện thoại nhỏ (Dưới 480px) */
 @media (max-width: 480px) {
-	/* Thu gọn logo một chút để có chỗ cho thanh tìm kiếm */
 	.brand-sub {
 		display: none;
 	}
@@ -910,7 +948,7 @@ body {
 		height: 32px;
 	}
 
-	/* Giữ lại ô tìm kiếm, thu nhỏ kích thước cho vừa vặn */
+	/* Giữ lại ô tìm kiếm */
 	.search-box {
 		display: block !important;
 	}
@@ -940,7 +978,12 @@ body {
 	}
 
 	.product-grid {
-		grid-template-columns: 1fr; /* 1 cột duy nhất trên màn hình điện thoại bé */
+		grid-template-columns: 1fr;
+	}
+
+	/* Điều chỉnh khung ảnh trên điện thoại */
+	.card-img-box {
+		height: 230px;
 	}
 
 	.box-contact {
