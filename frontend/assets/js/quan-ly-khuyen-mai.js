@@ -1,26 +1,26 @@
 (function () {
 	"use strict";
 
-	var KEY = "ihub_promotions_v2";
-	var PAGE_SIZE = 6;
+	// =====================================================
+	// 1. CẤU HÌNH
+	// =====================================================
 
-	// Giá niêm yết mẫu để tính thử khuyến mãi
-	var PRODUCTS = [
+	const API = "../../../backend/api/discount/admin/";
+	const PAGE_SIZE = 6;
+
+	const PRODUCTS = [
 		{ name: "iPhone 18 Pro Max 256GB", price: 38990000 },
 		{ name: "iPhone 18 Pro 256GB", price: 30990000 },
 		{ name: "iPhone 18 Standard 128GB", price: 23990000 },
 		{ name: "iPhone 17 Pro Max 256GB", price: 34990000 },
 	];
 
-	var TYPE_META = {
+	const TYPE_META = {
 		percent: { label: "Giảm theo %", icon: "％" },
-		amount: { label: "Giảm số tiền", icon: "💸" },
-		trade: { label: "Thu cũ đổi mới", icon: "🔄" },
-		installment: { label: "Trả góp 0%", icon: "💳" },
-		ship: { label: "Miễn phí vận chuyển", icon: "🚚" },
+		fixed: { label: "Giảm số tiền", icon: "💸" },
 	};
 
-	var STATUS_META = {
+	const STATUS_META = {
 		active: { label: "Đang diễn ra", cls: "b-active" },
 		upcoming: { label: "Sắp diễn ra", cls: "b-upcoming" },
 		expired: { label: "Đã kết thúc", cls: "b-expired" },
@@ -28,14 +28,23 @@
 		out: { label: "Hết lượt", cls: "b-out" },
 	};
 
-	/* ---------- HÀM HỖ TRỢ ---------- */
+	let promos = [];
+	let page = 1;
+	let editingId = null;
+	let deletingId = null;
+	let isSaving = false;
+	let toastTimer = null;
+
+	// =====================================================
+	// 2. HÀM HỖ TRỢ
+	// =====================================================
 
 	function $(id) {
 		return document.getElementById(id);
 	}
 
-	function esc(s) {
-		return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+	function esc(value) {
+		return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
 			return {
 				"&": "&amp;",
 				"<": "&lt;",
@@ -46,461 +55,411 @@
 		});
 	}
 
-	function vnd(n) {
-		return Number(n || 0).toLocaleString("vi-VN") + "đ";
+	function vnd(value) {
+		return Number(value || 0).toLocaleString("vi-VN") + "đ";
 	}
 
-	function pad(n) {
-		return n < 10 ? "0" + n : "" + n;
-	}
-
-	function ymd(d) {
-		return (
-			d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
-		);
+	function pad(value) {
+		return String(value).padStart(2, "0");
 	}
 
 	function today() {
-		return ymd(new Date());
+		const d = new Date();
+
+		return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
 	}
 
-	function offsetDay(n) {
-		var d = new Date();
-		d.setDate(d.getDate() + n);
-		return ymd(d);
+	function offsetDay(number) {
+		const d = new Date();
+		d.setDate(d.getDate() + number);
+
+		return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
 	}
 
-	function dmy(s) {
-		if (!s) return "";
-		var p = s.split("-");
-		return p[2] + "/" + p[1] + "/" + p[0];
+	function dateOnly(value) {
+		if (!value) return "";
+
+		return String(value).substring(0, 10);
 	}
 
-	/* ---------- DỮ LIỆU ---------- */
+	function dmy(value) {
+		const date = dateOnly(value);
 
-	function sampleData() {
-		return [
-			{
-				id: 1,
-				code: "SALE1111",
-				name: "Siêu sale 11.11",
-				type: "percent",
-				value: 10,
-				maxDiscount: 3000000,
-				minOrder: 15000000,
-				scope: "all",
-				start: offsetDay(-4),
-				end: offsetDay(6),
-				limit: 500,
-				used: 312,
-				active: true,
-				desc: "Giảm 10% cho mọi đơn từ 15 triệu.",
-			},
-			{
-				id: 2,
-				code: "THUCU25",
-				name: "Thu cũ đổi mới - Trợ giá 2.5 triệu",
-				type: "trade",
-				value: 2500000,
-				extraPercent: 2,
-				maxDiscount: 1000000,
-				minOrder: 0,
-				scope: "iPhone 18 Series",
-				start: offsetDay(-20),
-				end: offsetDay(40),
-				limit: 300,
-				used: 121,
-				active: true,
-				desc: "Đổi máy cũ lấy iPhone mới, thủ tục trong 15 phút.",
-			},
-			{
-				id: 3,
-				code: "BLACKFRI",
-				name: "Black Friday 2026",
-				type: "percent",
-				value: 15,
-				maxDiscount: 5000000,
-				minOrder: 20000000,
-				scope: "all",
-				start: offsetDay(15),
-				end: offsetDay(25),
-				limit: 1000,
-				used: 0,
-				active: true,
-				desc: "Ưu đãi lớn nhất năm.",
-			},
-			{
-				id: 4,
-				code: "TRAGOP0",
-				name: "Trả góp 0% lãi suất 12 tháng",
-				type: "installment",
-				value: 0,
-				maxDiscount: 0,
-				minOrder: 10000000,
-				scope: "all",
-				start: offsetDay(-60),
-				end: offsetDay(120),
-				limit: 2000,
-				used: 640,
-				active: true,
-				desc: "Hỗ trợ qua thẻ tín dụng của 25 ngân hàng.",
-			},
-			{
-				id: 5,
-				code: "FREESHIP",
-				name: "Miễn phí vận chuyển toàn quốc",
-				type: "ship",
-				value: 0,
-				maxDiscount: 0,
-				minOrder: 5000000,
-				scope: "all",
-				start: offsetDay(-30),
-				end: offsetDay(60),
-				limit: 3000,
-				used: 1480,
-				active: true,
-				desc: "",
-			},
-			{
-				id: 6,
-				code: "I17GIAM1",
-				name: "iPhone 17 Series giảm 1 triệu",
-				type: "amount",
-				value: 1000000,
-				extraPercent: 3,
-				maxDiscount: 1500000,
-				minOrder: 0,
-				scope: "iPhone 17 Series",
-				start: offsetDay(-45),
-				end: offsetDay(-5),
-				limit: 200,
-				used: 200,
-				active: true,
-				desc: "Chương trình xả hàng dòng cũ.",
-			},
-			{
-				id: 7,
-				code: "KHAITRUONG",
-				name: "Chào mừng thành viên mới",
-				type: "amount",
-				value: 500000,
-				maxDiscount: 0,
-				minOrder: 8000000,
-				scope: "all",
-				start: offsetDay(-90),
-				end: offsetDay(-30),
-				limit: 400,
-				used: 233,
-				active: true,
-				desc: "",
-			},
-			{
-				id: 8,
-				code: "I16SALE",
-				name: "iPhone 16 Series giảm sâu",
-				type: "percent",
-				value: 8,
-				maxDiscount: 2000000,
-				minOrder: 0,
-				scope: "iPhone 16 Series",
-				start: offsetDay(-10),
-				end: offsetDay(20),
-				limit: 150,
-				used: 47,
-				active: false,
-				desc: "Đang tạm dừng để điều chỉnh tồn kho.",
-			},
-		];
+		if (!date) return "Không giới hạn";
+
+		const parts = date.split("-");
+
+		return parts[2] + "/" + parts[1] + "/" + parts[0];
 	}
 
-	function load() {
+	function showToast(message) {
+		const element = $("toast");
+
+		element.textContent = message;
+		element.classList.add("show");
+
+		clearTimeout(toastTimer);
+
+		toastTimer = setTimeout(function () {
+			element.classList.remove("show");
+		}, 2500);
+	}
+
+	async function request(endpoint, options = {}) {
+		const response = await fetch(API + endpoint, {
+			credentials: "same-origin",
+			...options,
+			headers: {
+				...(options.body
+					? {
+							"Content-Type": "application/json",
+						}
+					: {}),
+				...(options.headers || {}),
+			},
+		});
+
+		let result;
+
 		try {
-			var raw = localStorage.getItem(KEY);
-			if (raw) {
-				var arr = JSON.parse(raw);
-				if (Array.isArray(arr)) return arr;
+			result = await response.json();
+		} catch (error) {
+			throw new Error("Máy chủ trả về dữ liệu không hợp lệ.");
+		}
+
+		if (!response.ok || !result.success) {
+			throw new Error(result.message || "Có lỗi xảy ra khi xử lý yêu cầu.");
+		}
+
+		return result;
+	}
+
+	// =====================================================
+	// 3. CHUYỂN DỮ LIỆU DATABASE SANG JAVASCRIPT
+	// =====================================================
+
+	function normalizeDiscount(row) {
+		return {
+			id: Number(row.id),
+
+			code: row.ma_code || "",
+			name: row.ten_khuyen_mai || row.ma_code || "",
+
+			type: ["fixed", "amount"].includes(
+				String(row.loai_giam_gia || "")
+					.toLowerCase()
+					.trim(),
+			)
+				? "fixed"
+				: "percent",
+
+			value: Number(row.gia_tri_giam || 0),
+
+			maxDiscount: Number(row.giam_toi_da || 0),
+			minOrder: Number(row.don_hang_toi_thieu || 0),
+
+			scope: row.pham_vi_ap_dung || "all",
+			desc: row.mo_ta || "",
+
+			start: dateOnly(row.ngay_bat_dau),
+			end: dateOnly(row.ngay_ket_thuc),
+
+			limit:
+				row.so_luong === null || row.so_luong === ""
+					? null
+					: Number(row.so_luong),
+
+			used: Number(row.da_su_dung || 0),
+			active: Number(row.trang_thai) === 1,
+		};
+	}
+
+	// =====================================================
+	// 4. LẤY DANH SÁCH TỪ DATABASE
+	// =====================================================
+
+	async function loadPromotions(showMessage = false) {
+		$("tbody").innerHTML = `
+            <tr>
+                <td colspan="9">
+                    <div class="empty">
+                        <div>⏳</div>
+                        <b>Đang tải dữ liệu...</b>
+                    </div>
+                </td>
+            </tr>
+        `;
+
+		try {
+			const result = await request("get-discounts.php");
+
+			promos = (result.discounts || []).map(normalizeDiscount);
+
+			render();
+
+			if (showMessage) {
+				showToast("Đã tải lại danh sách khuyến mãi.");
 			}
-		} catch (e) {}
+		} catch (error) {
+			$("tbody").innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        <div class="empty">
+                            <div>⚠️</div>
+                            <b>Không thể tải dữ liệu</b>
+                            <p>${esc(error.message)}</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
 
-		return sampleData();
-	}
-
-	function save() {
-		try {
-			localStorage.setItem(KEY, JSON.stringify(promos));
-		} catch (e) {}
-	}
-
-	var promos = load();
-	var page = 1;
-	var editingId = null;
-	var deletingId = null;
-
-	/* ---------- TÍNH TIỀN KHUYẾN MÃI ---------- */
-
-	function calcDiscount(p, price) {
-		var extra = Number(p.extraPercent) || 0;
-		var cap = Number(p.maxDiscount) || 0;
-		var pctPart = 0;
-		var fixed = 0;
-
-		if (p.type === "percent") {
-			pctPart = (price * (Number(p.value) || 0)) / 100;
-		} else if (p.type === "amount" || p.type === "trade") {
-			fixed = Number(p.value) || 0;
-			pctPart = (price * extra) / 100;
-		} else {
-			return 0;
+			showToast(error.message);
 		}
-
-		if (cap > 0 && pctPart > cap) {
-			pctPart = cap;
-		}
-
-		return Math.min(price, Math.round(fixed + pctPart));
 	}
 
-	/* ---------- XÁC ĐỊNH TRẠNG THÁI ---------- */
+	// =====================================================
+	// 5. TÍNH TRẠNG THÁI
+	// =====================================================
 
 	function statusOf(p) {
-		var t = today();
+		const current = today();
 
 		if (!p.active) return "paused";
-		if (t > p.end) return "expired";
-		if (p.limit > 0 && p.used >= p.limit) return "out";
-		if (t < p.start) return "upcoming";
+
+		if (p.end && current > p.end) {
+			return "expired";
+		}
+
+		if (p.limit !== null && p.used >= p.limit) {
+			return "out";
+		}
+
+		if (p.start && current < p.start) {
+			return "upcoming";
+		}
 
 		return "active";
 	}
 
 	function valueText(p) {
-		var ex = Number(p.extraPercent) > 0 ? " & -" + p.extraPercent + "%" : "";
-
-		switch (p.type) {
-			case "percent":
-				return "-" + p.value + "%";
-
-			case "amount":
-				return "-" + vnd(p.value) + ex;
-
-			case "trade":
-				return "Trợ giá " + vnd(p.value) + ex;
-
-			case "installment":
-				return "Lãi suất 0%";
-
-			case "ship":
-				return "Freeship";
+		if (p.type === "percent") {
+			return "-" + p.value + "%";
 		}
 
-		return "";
+		return "-" + vnd(p.value);
 	}
 
 	function valueHtml(p) {
-		var extra = Number(p.extraPercent) || 0;
-
-		if ((p.type === "amount" || p.type === "trade") && extra > 0) {
-			var head = (p.type === "trade" ? "Trợ giá " : "-") + vnd(p.value);
-
-			return (
-				'<span class="value">' +
-				head +
-				'</span><span class="pill">+ giảm ' +
-				extra +
-				"% giá sản phẩm</span>"
-			);
-		}
-
-		return '<span class="value">' + valueText(p) + "</span>";
+		return '<span class="value">' + esc(valueText(p)) + "</span>";
 	}
 
-	/* ---------- LỌC DỮ LIỆU ---------- */
+	// =====================================================
+	// 6. TÌM KIẾM VÀ LỌC
+	// =====================================================
 
 	function filtered() {
-		var q = $("fSearch").value.trim().toLowerCase();
-		var ft = $("fType").value;
-		var fs = $("fStatus").value;
+		const q = $("fSearch").value.trim().toLowerCase();
+		const type = $("fType").value;
+		const status = $("fStatus").value;
 
 		return promos.filter(function (p) {
-			if (
-				q &&
-				p.name.toLowerCase().indexOf(q) < 0 &&
-				p.code.toLowerCase().indexOf(q) < 0
-			) {
+			const searchText = (p.name + " " + p.code).toLowerCase();
+
+			if (q && !searchText.includes(q)) {
 				return false;
 			}
 
-			if (ft && p.type !== ft) return false;
-			if (fs && statusOf(p) !== fs) return false;
+			if (type && p.type !== type) {
+				return false;
+			}
+
+			if (status && statusOf(p) !== status) {
+				return false;
+			}
 
 			return true;
 		});
 	}
 
-	/* ---------- HIỂN THỊ THỐNG KÊ ---------- */
+	// =====================================================
+	// 7. THỐNG KÊ
+	// =====================================================
 
 	function renderStats() {
-		var a = 0;
-		var u = 0;
-		var used = 0;
+		let active = 0;
+		let upcoming = 0;
+		let used = 0;
 
 		promos.forEach(function (p) {
-			var s = statusOf(p);
+			const status = statusOf(p);
 
-			if (s === "active") a++;
-			if (s === "upcoming") u++;
+			if (status === "active") active++;
+			if (status === "upcoming") upcoming++;
 
-			used += Number(p.used) || 0;
+			used += p.used;
 		});
 
 		$("stTotal").textContent = promos.length;
-		$("stActive").textContent = a;
-		$("stUpcoming").textContent = u;
+		$("stActive").textContent = active;
+		$("stUpcoming").textContent = upcoming;
 		$("stUsed").textContent = used.toLocaleString("vi-VN");
 	}
 
-	/* ---------- HIỂN THỊ BẢNG ---------- */
+	// =====================================================
+	// 8. HIỂN THỊ BẢNG
+	// =====================================================
 
 	function renderTable() {
-		var list = filtered();
+		const list = filtered();
 
-		var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+		const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
 
 		if (page > pages) page = pages;
 
-		var slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-		var tb = $("tbody");
+		const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
 		if (!slice.length) {
-			tb.innerHTML =
-				'<tr><td colspan="9">' +
-				'<div class="empty">' +
-				"<div>🏷️</div>" +
-				"<b>Không có khuyến mãi nào</b>" +
-				"<p>Hãy thử đổi bộ lọc hoặc thêm khuyến mãi mới.</p>" +
-				"</div></td></tr>";
+			$("tbody").innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        <div class="empty">
+                            <div>🏷️</div>
+                            <b>Không có khuyến mãi nào</b>
+                            <p>Hãy thử đổi bộ lọc hoặc thêm khuyến mãi mới.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
 		} else {
-			tb.innerHTML = slice
+			$("tbody").innerHTML = slice
 				.map(function (p) {
-					var st = statusOf(p);
-					var sm = STATUS_META[st];
-					var tm = TYPE_META[p.type];
+					const status = statusOf(p);
+					const statusMeta = STATUS_META[status];
+					const typeMeta = TYPE_META[p.type] || TYPE_META.percent;
 
-					var pct =
-						p.limit > 0
-							? Math.min(100, Math.round((p.used / p.limit) * 100))
-							: 0;
+					const percent = p.limit
+						? Math.min(100, Math.round((p.used / p.limit) * 100))
+						: 0;
 
-					var cond =
+					let condition =
 						p.minOrder > 0 ? "Đơn từ " + vnd(p.minOrder) : "Không yêu cầu";
 
-					var hasPct =
-						p.type === "percent" ||
-						((p.type === "amount" || p.type === "trade") &&
-							Number(p.extraPercent) > 0);
-
-					if (hasPct && p.maxDiscount > 0) {
-						cond +=
-							'<span class="sub">Phần % giảm tối đa ' +
-							vnd(p.maxDiscount) +
-							"</span>";
+					if (p.type === "percent" && p.maxDiscount > 0) {
+						condition += `
+                        <span class="sub">
+                            Giảm tối đa ${vnd(p.maxDiscount)}
+                        </span>
+                    `;
 					}
 
-					return (
-						"<tr>" +
-						'<td><div class="promo">' +
-						'<div class="pic">' +
-						tm.icon +
-						"</div>" +
-						"<div><b>" +
-						esc(p.name) +
-						"</b>" +
-						'<span class="code">' +
-						esc(p.code) +
-						"</span></div>" +
-						"</div></td>" +
-						"<td>" +
-						tm.label +
-						"</td>" +
-						"<td>" +
-						valueHtml(p) +
-						"</td>" +
-						"<td>" +
-						cond +
-						"</td>" +
-						"<td>" +
-						(p.scope === "all" ? "Tất cả sản phẩm" : esc(p.scope)) +
-						"</td>" +
-						"<td>" +
-						dmy(p.start) +
-						'<span class="sub">đến ' +
-						dmy(p.end) +
-						"</span>" +
-						"</td>" +
-						'<td class="usage">' +
-						"<b>" +
-						(Number(p.used) || 0).toLocaleString("vi-VN") +
-						"</b> / " +
-						Number(p.limit).toLocaleString("vi-VN") +
-						'<div class="bar"><i class="' +
-						(pct >= 100 ? "full" : "") +
-						'" style="width:' +
-						pct +
-						'%"></i></div>' +
-						"</td>" +
-						'<td><span class="badge ' +
-						sm.cls +
-						'">' +
-						sm.label +
-						"</span></td>" +
-						'<td><div class="actions">' +
-						'<label class="switch" title="Bật / tắt">' +
-						'<input type="checkbox" data-act="toggle" data-id="' +
-						p.id +
-						'"' +
-						(p.active ? " checked" : "") +
-						">" +
-						"<span></span>" +
-						"</label>" +
-						'<button class="icon-btn" data-act="edit" data-id="' +
-						p.id +
-						'" title="Sửa">✏️</button>' +
-						'<button class="icon-btn del" data-act="del" data-id="' +
-						p.id +
-						'" title="Xóa">🗑️</button>' +
-						"</div></td>" +
-						"</tr>"
-					);
+					const usageText =
+						p.limit === null
+							? p.used.toLocaleString("vi-VN") + " / Không giới hạn"
+							: p.used.toLocaleString("vi-VN") +
+								" / " +
+								p.limit.toLocaleString("vi-VN");
+
+					return `
+                    <tr>
+                        <td>
+                            <div class="promo">
+                                <div class="pic">${typeMeta.icon}</div>
+                                <div>
+                                    <b>${esc(p.name)}</b>
+                                    <span class="code">${esc(p.code)}</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>${typeMeta.label}</td>
+
+                        <td>${valueHtml(p)}</td>
+
+                        <td>
+                            ${condition}
+                        </td>
+
+                        <td>Tất cả sản phẩm</td>
+
+                        <td>
+                            ${dmy(p.start)}
+                            <span class="sub">đến ${dmy(p.end)}</span>
+                        </td>
+
+                        <td class="usage">
+                            <b>${usageText}</b>
+                            ${
+															p.limit !== null
+																? `
+                                        <div class="bar">
+                                            <i
+                                                class="${percent >= 100 ? "full" : ""}"
+                                                style="width:${percent}%"
+                                            ></i>
+                                        </div>
+                                    `
+																: ""
+														}
+                        </td>
+
+                        <td>
+                            <span class="badge ${statusMeta.cls}">
+                                ${statusMeta.label}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <label class="switch" title="Bật / tắt">
+                                    <input
+                                        type="checkbox"
+                                        data-act="toggle"
+                                        data-id="${p.id}"
+                                        ${p.active ? "checked" : ""}
+                                    >
+                                    <span></span>
+                                </label>
+
+                                <button
+                                    class="icon-btn"
+                                    data-act="edit"
+                                    data-id="${p.id}"
+                                    title="Sửa"
+                                >✏️</button>
+
+                                <button
+                                    class="icon-btn del"
+                                    data-act="del"
+                                    data-id="${p.id}"
+                                    title="Xóa"
+                                >🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
 				})
 				.join("");
 		}
 
 		$("showCount").textContent = list.length;
 
-		// Phân trang
-		var html =
-			'<button data-pg="prev"' +
-			(page === 1 ? " disabled" : "") +
-			">‹</button>";
+		let pagination = `
+            <button data-pg="prev" ${page === 1 ? "disabled" : ""}>‹</button>
+        `;
 
-		for (var i = 1; i <= pages; i++) {
-			html +=
-				'<button data-pg="' +
-				i +
-				'"' +
-				(i === page ? ' class="on"' : "") +
-				">" +
-				i +
-				"</button>";
+		for (let i = 1; i <= pages; i++) {
+			pagination += `
+                <button data-pg="${i}" ${i === page ? 'class="on"' : ""}>
+                    ${i}
+                </button>
+            `;
 		}
 
-		html +=
-			'<button data-pg="next"' +
-			(page === pages ? " disabled" : "") +
-			">›</button>";
+		pagination += `
+            <button data-pg="next" ${page === pages ? "disabled" : ""}>›</button>
+        `;
 
-		$("pager").innerHTML = pages > 1 ? html : "";
+		$("pager").innerHTML = pages > 1 ? pagination : "";
 	}
 
 	function render() {
@@ -508,122 +467,206 @@
 		renderTable();
 	}
 
-	/* ---------- THÔNG BÁO ---------- */
+	// =====================================================
+	// 9. XEM TRƯỚC GIÁ
+	// =====================================================
 
-	var toastTimer;
+	function calcDiscount(p, price) {
+		let discount = 0;
 
-	function toast(msg) {
-		var t = $("toast");
+		if (p.type === "percent") {
+			discount = (price * p.value) / 100;
 
-		t.textContent = msg;
-		t.classList.add("show");
-
-		clearTimeout(toastTimer);
-
-		toastTimer = setTimeout(function () {
-			t.classList.remove("show");
-		}, 2400);
-	}
-
-	/* ---------- FORM THÊM / SỬA ---------- */
-
-	function syncTypeFields() {
-		var t = $("type").value;
-
-		var vf = $("valueField");
-		var mf = $("maxField");
-		var ef = $("extraField");
-
-		var noValue = t === "installment" || t === "ship";
-
-		vf.style.display = noValue ? "none" : "";
-		ef.style.display = t === "amount" || t === "trade" ? "" : "none";
-
-		mf.style.display = noValue ? "none" : "";
-		$("previewBox").style.display = noValue ? "none" : "";
-
-		$("maxLabel").textContent =
-			t === "percent" ? "Giảm tối đa (VNĐ)" : "Phần % giảm tối đa (VNĐ)";
-
-		var lbl = {
-			percent: "Phần trăm giảm (%)",
-			amount: "Số tiền giảm (VNĐ)",
-			trade: "Mức trợ giá (VNĐ)",
-		}[t];
-
-		if (lbl) {
-			$("valueLabel").innerHTML = lbl + " <em>*</em>";
+			if (p.maxDiscount > 0) {
+				discount = Math.min(discount, p.maxDiscount);
+			}
+		} else {
+			discount = p.value;
 		}
 
-		$("value").placeholder = t === "percent" ? "VD: 10" : "VD: 1000000";
+		return Math.min(price, Math.round(discount));
+	}
+
+	function updatePreview() {
+		const index = Number($("pvProduct").value) || 0;
+		const product = PRODUCTS[index];
+
+		if (!product) return;
+
+		const type = $("type").value;
+
+		const data = {
+			type: type,
+			value: Number($("value").value) || 0,
+			maxDiscount: Number($("maxDiscount").value) || 0,
+		};
+
+		const discount = calcDiscount(data, product.price);
+
+		$("pvOld").textContent = vnd(product.price);
+
+		$("pvCut").textContent =
+			discount > 0
+				? "-" +
+					vnd(discount) +
+					" (" +
+					((discount / product.price) * 100).toFixed(1).replace(".0", "") +
+					"%)"
+				: "0đ";
+
+		$("pvFinal").textContent = vnd(product.price - discount);
+	}
+
+	function syncTypeFields() {
+		const type = $("type").value;
+
+		$("valueField").style.display = "";
+		$("maxField").style.display = type === "percent" ? "" : "none";
+		$("previewBox").style.display = "";
+
+		$("maxLabel").textContent = "Giảm tối đa (VNĐ)";
+
+		$("valueLabel").innerHTML =
+			type === "percent"
+				? "Phần trăm giảm (%) <em>*</em>"
+				: "Số tiền giảm (VNĐ) <em>*</em>";
+
+		$("value").placeholder = type === "percent" ? "VD: 10" : "VD: 1000000";
 
 		updatePreview();
 	}
 
-	/* ---------- XEM TRƯỚC GIÁ SAU KHUYẾN MÃI ---------- */
-
-	function updatePreview() {
-		var sel = $("pvProduct");
-		var prod = PRODUCTS[Number(sel.value) || 0];
-
-		var tmp = {
-			type: $("type").value,
-			value: Number($("value").value) || 0,
-			extraPercent: Number($("extraPercent").value) || 0,
-			maxDiscount: Number($("maxDiscount").value) || 0,
-		};
-
-		var d = calcDiscount(tmp, prod.price);
-
-		$("pvOld").textContent = vnd(prod.price);
-
-		$("pvCut").textContent =
-			d > 0
-				? "-" +
-					vnd(d) +
-					" (" +
-					((d / prod.price) * 100).toFixed(1).replace(".0", "") +
-					"%)"
-				: "0đ";
-
-		$("pvFinal").textContent = vnd(prod.price - d);
-	}
-
-	/* ---------- KIỂM TRA LỖI FORM ---------- */
+	// =====================================================
+	// 10. KIỂM TRA FORM
+	// =====================================================
 
 	function clearErrors() {
-		document.querySelectorAll("#promoForm .field").forEach(function (f) {
-			f.classList.remove("err");
+		document.querySelectorAll("#promoForm .field").forEach(function (field) {
+			field.classList.remove("err");
 
-			var m = f.querySelector(".msg");
+			const message = field.querySelector(".msg");
 
-			if (m) m.textContent = "";
+			if (message) message.textContent = "";
 		});
 	}
 
-	function setError(key, text) {
-		var f = document.querySelector('#promoForm .field[data-f="' + key + '"]');
+	function setError(key, message) {
+		const field = document.querySelector(
+			'#promoForm .field[data-f="' + key + '"]',
+		);
 
-		if (!f) return;
+		if (!field) return;
 
-		f.classList.add("err");
+		field.classList.add("err");
 
-		var m = f.querySelector(".msg");
+		const msg = field.querySelector(".msg");
 
-		if (m) m.textContent = text;
+		if (msg) msg.textContent = message;
 	}
 
-	/* ---------- MỞ FORM ---------- */
+	function validateForm() {
+		clearErrors();
 
-	function openForm(id) {
-		editingId = id || null;
+		let valid = true;
+
+		const code = $("code").value.trim().toUpperCase();
+		const name = $("name").value.trim();
+		const type = $("type").value;
+		const value = Number($("value").value);
+
+		const limitText = $("limit").value.trim();
+		const limit = limitText === "" ? null : Number(limitText);
+
+		const start = $("start").value;
+		const end = $("end").value;
+
+		if (!code) {
+			setError("code", "Vui lòng nhập mã khuyến mãi.");
+			valid = false;
+		} else if (!/^[A-Z0-9_-]+$/.test(code)) {
+			setError("code", "Chỉ dùng chữ không dấu, số và gạch ngang.");
+			valid = false;
+		} else if (
+			promos.some(function (p) {
+				return p.code.toUpperCase() === code && p.id !== editingId;
+			})
+		) {
+			setError("code", "Mã khuyến mãi đã tồn tại.");
+			valid = false;
+		}
+
+		if (!name) {
+			setError("name", "Vui lòng nhập tên chương trình.");
+			valid = false;
+		}
+
+		if (type === "percent") {
+			if (!(value > 0 && value <= 100)) {
+				setError("value", "Nhập phần trăm từ 1 đến 100.");
+				valid = false;
+			}
+		} else if (type === "fixed") {
+			if (!(value > 0)) {
+				setError("value", "Số tiền giảm phải lớn hơn 0.");
+				valid = false;
+			}
+		} else {
+			setError("type", "Loại khuyến mãi không hợp lệ.");
+			valid = false;
+		}
+
+		const minOrder = Number($("minOrder").value);
+
+		if (minOrder < 0 || !Number.isFinite(minOrder)) {
+			setError("minOrder", "Đơn hàng tối thiểu không hợp lệ.");
+			valid = false;
+		}
+
+		const maxDiscount = Number($("maxDiscount").value);
+
+		if (
+			type === "percent" &&
+			$("maxDiscount").value.trim() !== "" &&
+			(!(maxDiscount > 0) || !Number.isFinite(maxDiscount))
+		) {
+			setError("maxDiscount", "Mức giảm tối đa phải lớn hơn 0.");
+			valid = false;
+		}
+
+		if (limit !== null && (!Number.isInteger(limit) || limit < 1)) {
+			setError("limit", "Số lượt phải là số nguyên dương hoặc để trống.");
+			valid = false;
+		}
+
+		if (!start) {
+			setError("start", "Chọn ngày bắt đầu.");
+			valid = false;
+		}
+
+		if (!end) {
+			setError("end", "Chọn ngày kết thúc.");
+			valid = false;
+		} else if (start && end <= start) {
+			setError("end", "Ngày kết thúc phải sau ngày bắt đầu.");
+			valid = false;
+		}
+
+		return valid;
+	}
+
+	// =====================================================
+	// 11. MỞ / ĐÓNG FORM
+	// =====================================================
+
+	function openForm(id = null) {
+		editingId = id;
 
 		clearErrors();
 
-		var p = id
-			? promos.filter(function (x) {
-					return x.id === id;
-				})[0]
+		const p = id
+			? promos.find(function (item) {
+					return item.id === id;
+				})
 			: null;
 
 		$("formTitle").textContent = p
@@ -635,14 +678,13 @@
 		$("type").value = p ? p.type : "percent";
 		$("value").value = p ? p.value : "";
 
-		$("extraPercent").value = p && p.extraPercent ? p.extraPercent : "";
+		$("maxDiscount").value = p && p.maxDiscount > 0 ? p.maxDiscount : "";
 
-		$("maxDiscount").value = p && p.maxDiscount ? p.maxDiscount : "";
+		$("minOrder").value = p ? p.minOrder : "";
 
-		$("minOrder").value = p && p.minOrder ? p.minOrder : "";
+		$("scope").value = "all";
 
-		$("scope").value = p ? p.scope : "all";
-		$("limit").value = p ? p.limit : "";
+		$("limit").value = p && p.limit !== null ? p.limit : "";
 
 		$("start").value = p ? p.start : today();
 		$("end").value = p ? p.end : offsetDay(30);
@@ -665,155 +707,95 @@
 		document.body.style.overflow = "";
 	}
 
-	/* ---------- LƯU FORM ---------- */
+	// =====================================================
+	// 12. THÊM / CẬP NHẬT KHUYẾN MÃI
+	// =====================================================
 
-	function submitForm(e) {
-		e.preventDefault();
+	async function submitForm(event) {
+		event.preventDefault();
 
-		clearErrors();
+		if (isSaving || !validateForm()) return;
 
-		var ok = true;
+		const code = $("code").value.trim().toUpperCase();
+		const type = $("type").value;
 
-		var code = $("code").value.trim().toUpperCase();
-		var name = $("name").value.trim();
-		var type = $("type").value;
+		const limitText = $("limit").value.trim();
 
-		var value = Number($("value").value);
-		var limit = Number($("limit").value);
+		const data = {
+			ma_code: code,
+			ten_khuyen_mai: $("name").value.trim(),
 
-		var start = $("start").value;
-		var end = $("end").value;
+			pham_vi_ap_dung: "all",
+			mo_ta: $("desc").value.trim(),
 
-		// Kiểm tra mã khuyến mãi
-		if (!code) {
-			setError("code", "Vui lòng nhập mã khuyến mãi.");
-			ok = false;
-		} else if (!/^[A-Z0-9_-]+$/.test(code)) {
-			setError("code", "Chỉ dùng chữ không dấu, số, gạch ngang.");
-			ok = false;
-		} else if (
-			promos.some(function (p) {
-				return p.code === code && p.id !== editingId;
-			})
-		) {
-			setError("code", "Mã này đã tồn tại.");
-			ok = false;
-		}
+			loai_giam_gia: type,
+			gia_tri_giam: Number($("value").value),
 
-		// Kiểm tra tên chương trình
-		if (!name) {
-			setError("name", "Vui lòng nhập tên chương trình.");
-			ok = false;
-		}
+			don_hang_toi_thieu: Number($("minOrder").value) || 0,
 
-		// Kiểm tra mức giảm
-		if (type === "percent") {
-			if (!(value > 0 && value <= 100)) {
-				setError("value", "Nhập phần trăm từ 1 đến 100.");
-				ok = false;
-			}
-		} else if (type === "amount" || type === "trade") {
-			if (!(value > 0)) {
-				setError("value", "Nhập số tiền lớn hơn 0.");
-				ok = false;
-			}
-		} else {
-			value = 0;
-		}
+			giam_toi_da:
+				type === "percent" && $("maxDiscount").value.trim()
+					? Number($("maxDiscount").value)
+					: null,
 
-		var extraPercent = Number($("extraPercent").value) || 0;
+			ngay_bat_dau: $("start").value + " 00:00:00",
+			ngay_ket_thuc: $("end").value + " 23:59:59",
 
-		if (
-			(type === "amount" || type === "trade") &&
-			(extraPercent < 0 || extraPercent > 100)
-		) {
-			setError("extraPercent", "Nhập phần trăm từ 0 đến 100.");
-			ok = false;
-		}
+			so_luong: limitText === "" ? null : Number(limitText),
 
-		// Kiểm tra số lượt
-		if (!(limit >= 1)) {
-			setError("limit", "Số lượt tối thiểu là 1.");
-			ok = false;
-		}
-
-		// Kiểm tra ngày
-		if (!start) {
-			setError("start", "Chọn ngày bắt đầu.");
-			ok = false;
-		}
-
-		if (!end) {
-			setError("end", "Chọn ngày kết thúc.");
-			ok = false;
-		} else if (start && end < start) {
-			setError("end", "Ngày kết thúc phải sau ngày bắt đầu.");
-			ok = false;
-		}
-
-		if (!ok) return;
-
-		var data = {
-			code: code,
-			name: name,
-			type: type,
-			value: value,
-
-			extraPercent: type === "amount" || type === "trade" ? extraPercent : 0,
-
-			maxDiscount:
-				type === "installment" || type === "ship"
-					? 0
-					: Number($("maxDiscount").value) || 0,
-
-			minOrder: Number($("minOrder").value) || 0,
-			scope: $("scope").value,
-			start: start,
-			end: end,
-			limit: limit,
-			active: $("active").checked,
-			desc: $("desc").value.trim(),
+			trang_thai: $("active").checked ? 1 : 0,
 		};
 
-		if (editingId) {
-			promos = promos.map(function (p) {
-				return p.id === editingId ? Object.assign({}, p, data) : p;
-			});
-
-			toast("Đã cập nhật khuyến mãi " + code);
-		} else {
-			var nextId =
-				promos.reduce(function (m, p) {
-					return Math.max(m, p.id);
-				}, 0) + 1;
-
-			data.id = nextId;
-			data.used = 0;
-
-			promos.unshift(data);
-			page = 1;
-
-			toast("Đã thêm khuyến mãi " + code);
+		if (editingId !== null) {
+			data.id = editingId;
 		}
 
-		save();
-		closeForm();
-		render();
+		isSaving = true;
+
+		const submitButton = $("promoForm").querySelector('button[type="submit"]');
+
+		submitButton.disabled = true;
+		submitButton.textContent = "Đang lưu...";
+
+		try {
+			const endpoint =
+				editingId !== null ? "update-discount.php" : "create-discount.php";
+
+			const result = await request(endpoint, {
+				method: "POST",
+				body: JSON.stringify(data),
+			});
+
+			closeForm();
+
+			await loadPromotions();
+
+			showToast(result.message || "Lưu khuyến mãi thành công.");
+		} catch (error) {
+			showToast(error.message);
+		} finally {
+			isSaving = false;
+
+			submitButton.disabled = false;
+			submitButton.textContent = "Lưu khuyến mãi";
+		}
 	}
 
-	/* ---------- XÓA KHUYẾN MÃI ---------- */
+	// =====================================================
+	// 13. XÓA KHUYẾN MÃI
+	// =====================================================
 
 	function askDelete(id) {
-		var p = promos.filter(function (x) {
-			return x.id === id;
-		})[0];
+		const p = promos.find(function (item) {
+			return item.id === id;
+		});
 
 		if (!p) return;
 
 		deletingId = id;
 
 		$("delText").textContent =
-			'Chương trình "' + p.name + '" (' + p.code + ") sẽ bị xóa vĩnh viễn.";
+			'Bạn có chắc muốn xóa chương trình "' + p.name + '" (' + p.code + ")?";
 
 		$("delOverlay").classList.add("show");
 	}
@@ -823,32 +805,96 @@
 		deletingId = null;
 	}
 
-	/* ---------- XUẤT FILE CSV ---------- */
+	async function confirmDelete() {
+		if (deletingId === null) return;
+
+		const button = $("delYes");
+		button.disabled = true;
+
+		try {
+			const result = await request("delete-discount.php", {
+				method: "POST",
+				body: JSON.stringify({
+					id: deletingId,
+				}),
+			});
+
+			closeDelete();
+
+			await loadPromotions();
+
+			if (result.action === "deleted") {
+				showToast("Đã xóa hẳn khuyến mãi khỏi database.");
+			} else if (result.action === "deactivated") {
+				showToast("Mã đã được sử dụng nên chỉ được tạm dừng.");
+			} else {
+				showToast(result.message || "Đã xử lý khuyến mãi.");
+			}
+		} catch (error) {
+			showToast(error.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+
+	// =====================================================
+	// 14. BẬT / TẮT KHUYẾN MÃI
+	// =====================================================
+
+	async function togglePromotion(input) {
+		const id = Number(input.dataset.id);
+		const newStatus = input.checked ? 1 : 0;
+
+		input.disabled = true;
+
+		try {
+			const result = await request("toggle-discount.php", {
+				method: "POST",
+				body: JSON.stringify({
+					id: id,
+					trang_thai: newStatus,
+				}),
+			});
+
+			await loadPromotions();
+
+			showToast(result.message);
+		} catch (error) {
+			input.checked = !input.checked;
+			input.disabled = false;
+
+			showToast(error.message);
+		}
+	}
+
+	// =====================================================
+	// 15. XUẤT CSV
+	// =====================================================
 
 	function exportCSV() {
-		var list = filtered();
+		const list = filtered();
 
 		if (!list.length) {
-			toast("Không có dữ liệu để xuất");
+			showToast("Không có dữ liệu để xuất.");
 			return;
 		}
 
-		var head = [
-			"Mã",
+		const head = [
+			"Mã khuyến mãi",
 			"Tên chương trình",
 			"Loại",
 			"Mức giảm",
 			"Giảm tối đa",
 			"Đơn tối thiểu",
 			"Áp dụng",
-			"Bắt đầu",
-			"Kết thúc",
-			"Đã dùng",
-			"Tối đa",
+			"Ngày bắt đầu",
+			"Ngày kết thúc",
+			"Đã sử dụng",
+			"Số lượt tối đa",
 			"Trạng thái",
 		];
 
-		var rows = list.map(function (p) {
+		const rows = list.map(function (p) {
 			return [
 				p.code,
 				p.name,
@@ -856,45 +902,48 @@
 				valueText(p),
 				p.maxDiscount,
 				p.minOrder,
-				p.scope === "all" ? "Tất cả sản phẩm" : p.scope,
+				"Tất cả sản phẩm",
 				dmy(p.start),
 				dmy(p.end),
 				p.used,
-				p.limit,
+				p.limit === null ? "Không giới hạn" : p.limit,
 				STATUS_META[statusOf(p)].label,
 			];
 		});
 
-		var csv = [head]
+		const csv = [head]
 			.concat(rows)
-			.map(function (r) {
-				return r
-					.map(function (c) {
-						return '"' + String(c).replace(/"/g, '""') + '"';
+			.map(function (row) {
+				return row
+					.map(function (value) {
+						return '"' + String(value ?? "").replace(/"/g, '""') + '"';
 					})
 					.join(",");
 			})
 			.join("\r\n");
 
-		var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+		const blob = new Blob(["\uFEFF" + csv], {
+			type: "text/csv;charset=utf-8;",
+		});
 
-		var a = document.createElement("a");
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
 
-		a.href = URL.createObjectURL(blob);
+		a.href = url;
 		a.download = "khuyen-mai-ihub.csv";
 
 		document.body.appendChild(a);
 		a.click();
 		document.body.removeChild(a);
 
-		setTimeout(function () {
-			URL.revokeObjectURL(a.href);
-		}, 500);
+		URL.revokeObjectURL(url);
 
-		toast("Đã xuất " + list.length + " khuyến mãi");
+		showToast("Đã xuất " + list.length + " khuyến mãi.");
 	}
 
-	/* ---------- GẮN SỰ KIỆN ---------- */
+	// =====================================================
+	// 16. GẮN SỰ KIỆN
+	// =====================================================
 
 	$("btnAdd").addEventListener("click", function () {
 		openForm();
@@ -906,47 +955,36 @@
 
 	$("type").addEventListener("change", syncTypeFields);
 
-	// Danh sách sản phẩm để xem trước
-	$("pvProduct").innerHTML = PRODUCTS.map(function (p, i) {
-		return (
-			'<option value="' + i + '">' + p.name + " - " + vnd(p.price) + "</option>"
-		);
+	// Danh sách sản phẩm xem trước
+	$("pvProduct").innerHTML = PRODUCTS.map(function (p, index) {
+		return `
+            <option value="${index}">
+                ${esc(p.name)} - ${vnd(p.price)}
+            </option>
+        `;
 	}).join("");
 
-	["pvProduct", "value", "extraPercent", "maxDiscount"].forEach(function (id) {
+	["pvProduct", "value", "maxDiscount"].forEach(function (id) {
 		$(id).addEventListener(
 			id === "pvProduct" ? "change" : "input",
 			updatePreview,
 		);
 	});
 
-	// Đóng form khi nhấn ra ngoài
-	$("formOverlay").addEventListener("mousedown", function (e) {
-		if (e.target === this) closeForm();
+	$("formOverlay").addEventListener("mousedown", function (event) {
+		if (event.target === this) closeForm();
 	});
 
-	$("delOverlay").addEventListener("mousedown", function (e) {
-		if (e.target === this) closeDelete();
+	$("delOverlay").addEventListener("mousedown", function (event) {
+		if (event.target === this) closeDelete();
 	});
 
 	$("delNo").addEventListener("click", closeDelete);
 
-	// Xác nhận xóa
-	$("delYes").addEventListener("click", function () {
-		promos = promos.filter(function (p) {
-			return p.id !== deletingId;
-		});
+	$("delYes").addEventListener("click", confirmDelete);
 
-		save();
-		closeDelete();
-		render();
-
-		toast("Đã xóa khuyến mãi");
-	});
-
-	// Đóng form bằng phím ESC
-	document.addEventListener("keydown", function (e) {
-		if (e.key === "Escape") {
+	document.addEventListener("keydown", function (event) {
+		if (event.key === "Escape") {
 			closeForm();
 			closeDelete();
 		}
@@ -970,71 +1008,58 @@
 		renderTable();
 	});
 
-	// Làm mới danh sách
-	$("btnRefresh").addEventListener("click", function (e) {
-		e.preventDefault();
-
-		render();
-		toast("Đã làm mới danh sách");
+	// Làm mới
+	$("btnRefresh").addEventListener("click", function (event) {
+		event.preventDefault();
+		loadPromotions(true);
 	});
 
 	// Xuất CSV
 	$("btnExport").addEventListener("click", exportCSV);
 
-	// Sửa và xóa khuyến mãi
-	$("tbody").addEventListener("click", function (e) {
-		var el = e.target.closest("[data-act]");
+	// Sửa / xóa
+	$("tbody").addEventListener("click", function (event) {
+		const element = event.target.closest("[data-act]");
 
-		if (!el) return;
+		if (!element) return;
 
-		var id = Number(el.getAttribute("data-id"));
-		var act = el.getAttribute("data-act");
+		const id = Number(element.dataset.id);
+		const action = element.dataset.act;
 
-		if (act === "edit") openForm(id);
-		if (act === "del") askDelete(id);
+		if (action === "edit") openForm(id);
+		if (action === "del") askDelete(id);
 	});
 
-	// Bật / tắt khuyến mãi
-	$("tbody").addEventListener("change", function (e) {
-		if (e.target.getAttribute("data-act") !== "toggle") {
-			return;
+	// Bật / tắt
+	$("tbody").addEventListener("change", function (event) {
+		if (event.target.dataset.act === "toggle") {
+			togglePromotion(event.target);
 		}
-
-		var id = Number(e.target.getAttribute("data-id"));
-
-		promos = promos.map(function (p) {
-			return p.id === id
-				? Object.assign({}, p, { active: e.target.checked })
-				: p;
-		});
-
-		save();
-		render();
-
-		toast(
-			e.target.checked ? "Đã kích hoạt khuyến mãi" : "Đã tạm dừng khuyến mãi",
-		);
 	});
 
-	// Chuyển trang
-	$("pager").addEventListener("click", function (e) {
-		var b = e.target.closest("button");
+	// Phân trang
+	$("pager").addEventListener("click", function (event) {
+		const button = event.target.closest("button");
 
-		if (!b || b.disabled) return;
+		if (!button || button.disabled) return;
 
-		var v = b.getAttribute("data-pg");
+		const value = button.dataset.pg;
 
-		if (v === "prev") {
+		if (value === "prev") {
 			page--;
-		} else if (v === "next") {
+		} else if (value === "next") {
 			page++;
 		} else {
-			page = Number(v);
+			page = Number(value);
 		}
 
 		renderTable();
 	});
 
-	// Hiển thị dữ liệu ban đầu
-	render();
+	// =====================================================
+	// 17. KHỞI TẠO
+	// =====================================================
+
+	syncTypeFields();
+	loadPromotions();
 })();

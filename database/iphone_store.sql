@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 12:29 PM
+-- Generation Time: Dec 06, 2026 at 03:44 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.3.37
 
@@ -65,6 +65,13 @@ CREATE TABLE `chi_tiet_gio_hang` (
   `thanh_tien` decimal(18,2) NOT NULL DEFAULT 0.00
 ) ;
 
+--
+-- Dumping data for table `chi_tiet_gio_hang`
+--
+
+INSERT INTO `chi_tiet_gio_hang` (`ma_gio_hang`, `ma_chi_tiet`, `so_luong`, `thanh_tien`) VALUES
+(1, 'CT001', 1, 4990000.00);
+
 -- --------------------------------------------------------
 
 --
@@ -85,7 +92,7 @@ CREATE TABLE `chi_tiet_san_pham` (
 --
 
 INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_luong`, `don_gia`, `so_luong_ton_kho`) VALUES
-('CT001', 'SP001', 'Đen', '128GB', 4990000.00, 19),
+('CT001', 'SP001', 'Đen', '128GB', 4990000.00, 16),
 ('CT002', 'SP001', 'Bạc', '128GB', 4990000.00, 15),
 ('CT003', 'SP001', 'Xanh', '256GB', 6990000.00, 10),
 ('CT004', 'SP001', 'Vàng', '256GB', 6990000.00, 9),
@@ -93,12 +100,12 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT006', 'SP002', 'Bạc', '128GB', 5990000.00, 15),
 ('CT007', 'SP002', 'Xanh', '256GB', 7990000.00, 10),
 ('CT008', 'SP002', 'Vàng', '256GB', 7990000.00, 10),
-('CT009', 'SP003', 'Đen', '128GB', 6490000.00, 20),
+('CT009', 'SP003', 'Đen', '128GB', 6490000.00, 19),
 ('CT010', 'SP003', 'Bạc', '128GB', 6490000.00, 15),
 ('CT011', 'SP003', 'Xanh', '256GB', 8490000.00, 10),
 ('CT012', 'SP003', 'Vàng', '256GB', 8490000.00, 10),
 ('CT013', 'SP004', 'Đen', '128GB', 7490000.00, 20),
-('CT014', 'SP004', 'Bạc', '128GB', 7490000.00, 15),
+('CT014', 'SP004', 'Bạc', '128GB', 7490000.00, 13),
 ('CT015', 'SP004', 'Xanh', '256GB', 9490000.00, 10),
 ('CT016', 'SP004', 'Vàng', '256GB', 9490000.00, 10),
 ('CT017', 'SP005', 'Đen', '128GB', 7990000.00, 20),
@@ -265,7 +272,10 @@ INSERT INTO `don_hang` (`ma_don_hang`, `ma_khach_hang`, `ma_giam_gia_id`, `ma_co
 (3, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:02:22'),
 (4, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 4990000.00, 0.00, 4990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:10:09'),
 (5, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:15:02'),
-(6, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'banking', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:46:40');
+(6, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'banking', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:46:40'),
+(7, 5, 1, 'IHUB10', 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 14970000.00, 1497000.00, 13473000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:25:13'),
+(8, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 14980000.00, 0.00, 14980000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:50:42'),
+(9, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 6490000.00, 0.00, 6490000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:51:07');
 
 -- --------------------------------------------------------
 
@@ -285,7 +295,7 @@ CREATE TABLE `gio_hang` (
 --
 
 INSERT INTO `gio_hang` (`ma_gio_hang`, `ma_khach_hang`, `tong_tien`, `ngay_cap_nhat`) VALUES
-(1, 5, 0.00, '2026-12-05 01:46:40');
+(1, 5, 4990000.00, '2026-12-06 20:02:24');
 
 -- --------------------------------------------------------
 
@@ -296,6 +306,9 @@ INSERT INTO `gio_hang` (`ma_gio_hang`, `ma_khach_hang`, `tong_tien`, `ngay_cap_n
 CREATE TABLE `ma_giam_gia` (
   `id` int(11) NOT NULL,
   `ma_code` varchar(50) NOT NULL,
+  `ten_khuyen_mai` varchar(150) DEFAULT NULL,
+  `pham_vi_ap_dung` varchar(30) NOT NULL DEFAULT 'all',
+  `mo_ta` text DEFAULT NULL,
   `loai_giam_gia` varchar(20) NOT NULL,
   `gia_tri_giam` decimal(18,2) NOT NULL,
   `don_hang_toi_thieu` decimal(18,2) NOT NULL DEFAULT 0.00,
@@ -312,10 +325,9 @@ CREATE TABLE `ma_giam_gia` (
 -- Dumping data for table `ma_giam_gia`
 --
 
-INSERT INTO `ma_giam_gia` (`id`, `ma_code`, `loai_giam_gia`, `gia_tri_giam`, `don_hang_toi_thieu`, `giam_toi_da`, `ngay_bat_dau`, `ngay_ket_thuc`, `so_luong`, `da_su_dung`, `trang_thai`, `ngay_tao`) VALUES
-(1, 'IHUB10', 'percent', 10.00, 5000000.00, 2000000.00, NULL, NULL, 100, 1, 1, '2026-12-05 00:34:05'),
-(2, 'IHUB500K', 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05'),
-(3, 'IHUB2026', 'fixed', 2000000.00, 10000000.00, NULL, NULL, NULL, 50, 0, 1, '2026-12-05 00:34:05');
+INSERT INTO `ma_giam_gia` (`id`, `ma_code`, `ten_khuyen_mai`, `pham_vi_ap_dung`, `mo_ta`, `loai_giam_gia`, `gia_tri_giam`, `don_hang_toi_thieu`, `giam_toi_da`, `ngay_bat_dau`, `ngay_ket_thuc`, `so_luong`, `da_su_dung`, `trang_thai`, `ngay_tao`) VALUES
+(1, 'IHUB10', NULL, 'all', NULL, 'percent', 10.00, 5000000.00, 2000000.00, NULL, NULL, 100, 2, 1, '2026-12-05 00:34:05'),
+(2, 'IHUB500K', NULL, 'all', NULL, 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05');
 
 -- --------------------------------------------------------
 
@@ -329,6 +341,8 @@ CREATE TABLE `nguoi_dung` (
   `email` varchar(150) NOT NULL,
   `mat_khau` varchar(255) NOT NULL,
   `so_dien_thoai` varchar(15) DEFAULT NULL,
+  `gioi_tinh` varchar(20) DEFAULT NULL,
+  `ngay_sinh` date DEFAULT NULL,
   `dia_chi` varchar(255) DEFAULT NULL,
   `vai_tro` enum('customer','admin') NOT NULL DEFAULT 'customer',
   `ngay_tao` timestamp NULL DEFAULT current_timestamp()
@@ -338,10 +352,9 @@ CREATE TABLE `nguoi_dung` (
 -- Dumping data for table `nguoi_dung`
 --
 
-INSERT INTO `nguoi_dung` (`id`, `ho_ten`, `email`, `mat_khau`, `so_dien_thoai`, `dia_chi`, `vai_tro`, `ngay_tao`) VALUES
-(4, 'Admin', 'admin@gmail.com', '$2y$10$77LYYeaJWvJ3BZbExRmWkeCkpXNfp0hmzm/Uu1QEtHe7xmBdnM7/i', '0987654321', NULL, 'admin', '2026-12-01 17:24:17'),
-(5, 'Nguyễn Đức Giang', 'giangka20061005@gmail.com', '$2y$10$JBcAWjxAZ0FnHz2IgZ7ISusDeWfwugIoM9T16HK0jQGK.gUTGfyI6', '0987654321', 'XW3F+F3', 'customer', '2026-12-01 17:26:06'),
-(6, 'Đào Ngọc Chiến', 'chiendao2710@gmail.com', '$2y$10$2hpO3CVkW7rtb3FZ7Owt0u4KVNwC5AzacDW743KtY/IUiUuhb/oX.', '0972127362', NULL, 'customer', '2026-12-01 18:27:31');
+INSERT INTO `nguoi_dung` (`id`, `ho_ten`, `email`, `mat_khau`, `so_dien_thoai`, `gioi_tinh`, `ngay_sinh`, `dia_chi`, `vai_tro`, `ngay_tao`) VALUES
+(4, 'Admin', 'admin@gmail.com', '$2y$10$77LYYeaJWvJ3BZbExRmWkeCkpXNfp0hmzm/Uu1QEtHe7xmBdnM7/i', '0987654321', NULL, NULL, NULL, 'admin', '2026-12-01 17:24:17'),
+(5, 'Đức Giang', 'giangka20061005@gmail.com', '$2y$10$Eckl/ehQvLBlCFyb1SSMter0w3ojIb5YkJ9O.3PXfWkAcpPwrNK1e', '0362611815', 'Nam', NULL, 'XW3F+F4', 'customer', '2026-12-01 17:26:06');
 
 -- --------------------------------------------------------
 
