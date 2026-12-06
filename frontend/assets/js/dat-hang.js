@@ -7,6 +7,8 @@ const CHECKOUT_USER_API = "/iPhone-Store/backend/api/user/get-user-info.php";
 const CHECKOUT_DISCOUNT_API =
 	"/iPhone-Store/backend/api/discount/check-discount.php";
 const CREATE_ORDER_API = "/iPhone-Store/backend/api/order/create-order.php";
+const CHECKOUT_PRODUCT_API =
+	"/iPhone-Store/backend/api/products/get-products.php";
 // =====================================================
 // 2. BIẾN TOÀN CỤC
 // =====================================================
@@ -14,7 +16,7 @@ const CREATE_ORDER_API = "/iPhone-Store/backend/api/order/create-order.php";
 let checkoutSubTotal = 0;
 let appliedDiscount = null;
 let checkoutTotalItems = 0;
-
+let checkoutBuyNow = null;
 // =====================================================
 // 3. ĐỊNH DẠNG TIỀN TỆ
 // =====================================================
@@ -105,15 +107,84 @@ async function loadCheckoutCart() {
 	const container = document.getElementById("checkoutItemsContainer");
 
 	try {
-		const response = await fetch(CHECKOUT_CART_API);
+		// Kiểm tra xem người dùng có đi từ nút Mua ngay không.
+		const savedBuyNow = sessionStorage.getItem("buyNowItem");
+
+		if (savedBuyNow) {
+			checkoutBuyNow = JSON.parse(savedBuyNow);
+
+			const response = await fetch(CHECKOUT_PRODUCT_API, {
+				credentials: "same-origin",
+			});
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error("Không thể tải thông tin sản phẩm.");
+			}
+
+			let foundProduct = null;
+			let foundVariant = null;
+
+			for (const product of result.items || []) {
+				const variant = (product.variants || []).find(
+					(item) =>
+						String(item.ma_chi_tiet) === String(checkoutBuyNow.ma_chi_tiet),
+				);
+
+				if (variant) {
+					foundProduct = product;
+					foundVariant = variant;
+					break;
+				}
+			}
+
+			if (!foundProduct || !foundVariant) {
+				throw new Error("Phiên bản sản phẩm không còn tồn tại.");
+			}
+
+			const quantity = Number(checkoutBuyNow.so_luong);
+			const stock = Number(foundVariant.so_luong_ton_kho);
+
+			if (!Number.isInteger(quantity) || quantity <= 0 || quantity > stock) {
+				throw new Error(
+					"Số lượng sản phẩm không hợp lệ hoặc không đủ tồn kho.",
+				);
+			}
+
+			const item = {
+				ma_chi_tiet: foundVariant.ma_chi_tiet,
+				ten_san_pham: foundProduct.ten_san_pham,
+				hinh_anh: foundProduct.hinh_anh,
+				mau_sac: foundVariant.mau_sac,
+				dung_luong: foundVariant.dung_luong,
+				so_luong: quantity,
+				thanh_tien: Number(foundVariant.don_gia) * quantity,
+			};
+
+			renderCheckoutItems([item]);
+
+			checkoutTotalItems = quantity;
+			checkoutSubTotal = Number(item.thanh_tien);
+			appliedDiscount = null;
+
+			updateCheckoutSummary();
+			return;
+		}
+
+		// Không phải Mua ngay: giữ nguyên luồng lấy giỏ hàng.
+		const response = await fetch(CHECKOUT_CART_API, {
+			credentials: "same-origin",
+		});
+
 		const result = await response.json();
 
 		if (!response.ok || !result.success) {
 			container.innerHTML = `
-                <p style="text-align:center;padding:25px">
-                    Không thể tải dữ liệu giỏ hàng.
-                </p>
-            `;
+				<p style="text-align:center;padding:25px">
+					Không thể tải dữ liệu giỏ hàng.
+				</p>
+			`;
 			return;
 		}
 
@@ -121,19 +192,18 @@ async function loadCheckoutCart() {
 
 		if (items.length === 0) {
 			container.innerHTML = `
-                <p style="text-align:center;padding:25px">
-                    Giỏ hàng của bạn đang trống.
-                    <br><br>
-                    <a href="gio-hang.html">Quay lại giỏ hàng</a>
-                </p>
-            `;
+				<p style="text-align:center;padding:25px">
+					Giỏ hàng của bạn đang trống.
+					<br><br>
+					<a href="gio-hang.html">Quay lại giỏ hàng</a>
+				</p>
+			`;
 
 			checkoutSubTotal = 0;
 			checkoutTotalItems = 0;
 			appliedDiscount = null;
 
 			updateCheckoutSummary();
-
 			return;
 		}
 
@@ -151,15 +221,24 @@ async function loadCheckoutCart() {
 
 		updateCheckoutSummary();
 	} catch (error) {
-		console.error("Lỗi tải giỏ hàng:", error);
+		console.error("Lỗi tải sản phẩm thanh toán:", error);
 
 		container.innerHTML = `
-            <p style="text-align:center;padding:25px">
-                Có lỗi xảy ra khi tải giỏ hàng.
-            </p>
-        `;
+			<p style="text-align:center;padding:25px">
+				${error.message || "Có lỗi xảy ra khi tải sản phẩm."}
+				<br><br>
+				<a href="index.html">Quay lại trang chủ</a>
+			</p>
+		`;
+
+		checkoutSubTotal = 0;
+		checkoutTotalItems = 0;
+		appliedDiscount = null;
+
+		updateCheckoutSummary();
 	}
 }
+
 
 // =====================================================
 // 7. HIỂN THỊ SẢN PHẨM
@@ -426,9 +505,15 @@ document.addEventListener("DOMContentLoaded", function () {
 					.value.trim(),
 				orderNote: document.getElementById("orderNote").value.trim(),
 				payment: paymentInput.value,
-
-				// Chỉ gửi mã đã được áp dụng thành công
 				ma_code: appliedDiscount ? appliedDiscount.ma_code : "",
+
+				// Có dữ liệu thì mua riêng sản phẩm, null thì đặt hàng từ giỏ.
+				buyNow: checkoutBuyNow
+					? {
+							ma_chi_tiet: checkoutBuyNow.ma_chi_tiet,
+							so_luong: checkoutBuyNow.so_luong,
+						}
+					: null,
 			};
 
 			// 4. Khóa nút đặt hàng tránh nhấn nhiều lần
@@ -466,7 +551,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 				// Xóa thông tin nhận hàng tạm thời
 				sessionStorage.removeItem("checkoutInfo");
-
+				sessionStorage.removeItem("buyNowItem");
 				// Chuyển sang trang đặt hàng thành công
 				window.location.href = "don-hang-thanh-cong.html";
 			} catch (error) {

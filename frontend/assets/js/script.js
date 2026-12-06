@@ -335,6 +335,25 @@ function renderProducts(products) {
 			`;
 		})
 		.join("");
+	// Bấm vào sản phẩm để chuyển sang trang chi tiết
+	productGrid.querySelectorAll(".product-card").forEach((card) => {
+		card.style.cursor = "pointer";
+
+		card.addEventListener("click", function (event) {
+			// Không chuyển trang khi bấm nút thêm giỏ hàng
+			// hoặc chọn màu sắc, dung lượng
+			if (event.target.closest("button") || event.target.closest("select")) {
+				return;
+			}
+
+			const addCartButton = card.querySelector(".btn-add-cart");
+			const productId = addCartButton?.dataset.product;
+
+			if (!productId) return;
+
+			window.location.href = `pages/chi-tiet-san-pham.html?id=${encodeURIComponent(productId)}`;
+		});
+	});
 	// Áp dụng lại bộ lọc đang chọn sau khi tải sản phẩm
 	applyProductFilter(activeProductFilter);
 	// Khởi tạo lại icon sau khi tạo HTML
