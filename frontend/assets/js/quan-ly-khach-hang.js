@@ -1,121 +1,36 @@
 (function () {
 	"use strict";
 
-	// Dữ liệu mẫu khách hàng iHub (sau này thay bằng fetch API từ backend)
-	const initialCustomers = [
-		{
-			code: "KH001",
-			name: "Nguyễn Văn An",
-			phone: "0912345678",
-			email: "an.nguyen@gmail.com",
-			gender: "Nam",
-			dob: "2000-05-12",
-			address: "Cầu Giấy, Hà Nội",
-			isNew: false,
-		},
-		{
-			code: "KH002",
-			name: "Trần Thị Bích",
-			phone: "0987654321",
-			email: "bich.tran@gmail.com",
-			gender: "Nữ",
-			dob: "1999-11-08",
-			address: "Ngô Quyền, Hải Phòng",
-			isNew: false,
-		},
-		{
-			code: "KH003",
-			name: "Lê Quang Huy",
-			phone: "0909123456",
-			email: "huy.le@gmail.com",
-			gender: "Nam",
-			dob: "2001-03-22",
-			address: "Hải Châu, Đà Nẵng",
-			isNew: false,
-		},
-		{
-			code: "KH004",
-			name: "Phạm Thị Lan",
-			phone: "0978123456",
-			email: "lan.pham@gmail.com",
-			gender: "Nữ",
-			dob: "2002-07-15",
-			address: "Quận 1, TP. Hồ Chí Minh",
-			isNew: true,
-		},
-		{
-			code: "KH005",
-			name: "Hoàng Văn Minh",
-			phone: "0934567890",
-			email: "minh.hoang@gmail.com",
-			gender: "Nam",
-			dob: "1998-09-30",
-			address: "Ninh Kiều, Cần Thơ",
-			isNew: false,
-		},
-		{
-			code: "KH006",
-			name: "Vũ Thuỳ Linh",
-			phone: "0965432198",
-			email: "linh.vu@gmail.com",
-			gender: "Nữ",
-			dob: "2001-12-04",
-			address: "Thanh Xuân, Hà Nội",
-			isNew: true,
-		},
-		{
-			code: "KH007",
-			name: "Đặng Quốc Bảo",
-			phone: "0941223344",
-			email: "bao.dang@gmail.com",
-			gender: "Nam",
-			dob: "1997-02-19",
-			address: "Thành phố Thanh Hóa, Thanh Hóa",
-			isNew: false,
-		},
-		{
-			code: "KH008",
-			name: "Ngô Khánh Vy",
-			phone: "0928776655",
-			email: "vy.ngo@gmail.com",
-			gender: "Nữ",
-			dob: "2003-06-27",
-			address: "Thủ Đức, TP. Hồ Chí Minh",
-			isNew: true,
-		},
-		{
-			code: "KH009",
-			name: "Bùi Đức Thành",
-			phone: "0919887766",
-			email: "thanh.bui@gmail.com",
-			gender: "Nam",
-			dob: "1996-10-11",
-			address: "TP. Vinh, Nghệ An",
-			isNew: false,
-		},
-		{
-			code: "KH010",
-			name: "Đỗ Minh Phương",
-			phone: "0983445566",
-			email: "phuong.do@gmail.com",
-			gender: "Nữ",
-			dob: "2000-01-25",
-			address: "Hoàn Kiếm, Hà Nội",
-			isNew: true,
-		},
-	];
+	const API_BASE = "../../../backend/api/customers";
 
-	let customers = [...initialCustomers];
-	let editingCode = null;
+	let customers = [];
+	let editingId = null;
 	let currentPage = 1;
 	const pageSize = 5;
 
 	const $ = (id) => document.getElementById(id);
 
-	function formatDateVN(isoDate) {
-		if (!isoDate) return "-";
-		const parts = isoDate.split("-");
-		return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+	function formatCode(id) {
+		return "KH" + String(id ?? "").padStart(3, "0");
+	}
+
+	function formatDateVN(val) {
+		if (!val) return "-";
+		const str = String(val).trim();
+		const datePart = str.includes(" ") ? str.split(" ")[0] : str.split("T")[0];
+		const parts = datePart.split("-");
+		if (parts.length === 3) {
+			return `${parts[2]}/${parts[1]}/${parts[0]}`;
+		}
+		const d = new Date(str.replace(" ", "T"));
+		return Number.isNaN(d.getTime()) ? str : d.toLocaleDateString("vi-VN");
+	}
+
+	function isRecentCustomer(ngayTao) {
+		if (!ngayTao) return false;
+		const d = new Date(String(ngayTao).replace(" ", "T"));
+		if (Number.isNaN(d.getTime())) return false;
+		return (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24) <= 7;
 	}
 
 	function escapeHTML(str) {
@@ -132,6 +47,36 @@
 		);
 	}
 
+	function mapCustomer(row) {
+		const id = Number(row.id);
+		return {
+			id,
+			code: formatCode(id),
+			name: row.ho_ten || "",
+			phone: row.so_dien_thoai || "",
+			email: row.email || "",
+			gender: row.gioi_tinh || "",
+			dob: row.ngay_sinh || "",
+			address: row.dia_chi || "",
+			createdAt: row.ngay_tao || "",
+			isNew: isRecentCustomer(row.ngay_tao),
+		};
+	}
+
+	async function fetchCustomers() {
+		try {
+			const res = await fetch(`${API_BASE}/get-customers.php`);
+			const data = await res.json();
+			if (!res.ok || !data.success) {
+				throw new Error(data.message || "Không tải được danh sách khách hàng.");
+			}
+			customers = (data.items || []).map(mapCustomer);
+			renderTable();
+		} catch (err) {
+			alert(err.message || "Lỗi kết nối tới máy chủ PHP.");
+		}
+	}
+
 	function getFilteredCustomers() {
 		const keyword = ($("khSearch")?.value || "").trim().toLowerCase();
 		const genderFilter = $("khGenderFilter")?.value || "";
@@ -140,6 +85,7 @@
 			const matchKeyword =
 				!keyword ||
 				c.code.toLowerCase().includes(keyword) ||
+				String(c.id).includes(keyword) ||
 				c.name.toLowerCase().includes(keyword) ||
 				c.phone.toLowerCase().includes(keyword) ||
 				c.email.toLowerCase().includes(keyword);
@@ -199,19 +145,19 @@
 
 					return `
 						<tr>
-							<td><input type="checkbox" class="kh-check" data-code="${escapeHTML(c.code)}"></td>
+							<td><input type="checkbox" class="kh-check" data-id="${c.id}"></td>
 							<td>${startIdx + idx + 1}</td>
 							<td><strong>${escapeHTML(c.code)}</strong></td>
 							<td>${escapeHTML(c.name)}</td>
-							<td>${escapeHTML(c.phone)}</td>
+							<td>${escapeHTML(c.phone) || "-"}</td>
 							<td>${escapeHTML(c.email) || "-"}</td>
 							<td>${genderBadge}</td>
-							<td>${formatDateVN(c.dob)}</td>
+							<td>${c.dob ? formatDateVN(c.dob) : formatDateVN(c.createdAt)}</td>
 							<td>${escapeHTML(c.address) || "-"}</td>
 							<td>
 								<div class="action-buttons">
-									<button type="button" class="btn-edit" data-act="edit" data-code="${escapeHTML(c.code)}">Sửa</button>
-									<button type="button" class="btn-delete" data-act="del" data-code="${escapeHTML(c.code)}">Xóa</button>
+									<button type="button" class="btn-edit" data-act="edit" data-id="${c.id}">Sửa</button>
+									<button type="button" class="btn-delete" data-act="del" data-id="${c.id}">Xóa</button>
 								</div>
 							</td>
 						</tr>
@@ -227,71 +173,104 @@
 
 	function getFormData() {
 		return {
-			code: ($("maKH")?.value || "").trim().toUpperCase(),
 			name: ($("hoTen")?.value || "").trim(),
 			phone: ($("soDienThoai")?.value || "").trim(),
 			email: ($("email")?.value || "").trim(),
 			gender: $("gioiTinh")?.value || "",
 			dob: $("ngaySinh")?.value || "",
 			address: ($("diaChi")?.value || "").trim(),
-			isNew: true,
 		};
 	}
 
 	function resetForm() {
 		$("customerForm")?.reset();
-		editingCode = null;
-		if ($("maKH")) $("maKH").disabled = false;
+		editingId = null;
+		if ($("maKH")) {
+			$("maKH").value = "";
+			$("maKH").disabled = false;
+		}
 	}
 
-	$("btnAddCustomer")?.addEventListener("click", () => {
+	$("btnAddCustomer")?.addEventListener("click", async () => {
 		const data = getFormData();
-		if (!data.code || !data.name || !data.phone) {
-			alert("Vui lòng nhập đầy đủ Mã khách hàng, Họ và tên và Số điện thoại.");
+		if (!data.name || !data.email) {
+			alert("Vui lòng nhập đầy đủ Họ và tên và Email.");
 			return;
 		}
-		if (customers.some((c) => c.code === data.code)) {
-			alert("Mã khách hàng đã tồn tại.");
-			return;
+
+		try {
+			const res = await fetch(`${API_BASE}/create-customer.php`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					ho_ten: data.name,
+					email: data.email,
+					so_dien_thoai: data.phone,
+					dia_chi: data.address,
+				}),
+			});
+			const result = await res.json();
+			if (!res.ok || !result.success) {
+				alert(result.message || "Thêm khách hàng thất bại.");
+				return;
+			}
+			currentPage = 1;
+			resetForm();
+			await fetchCustomers();
+		} catch (err) {
+			alert("Lỗi kết nối tới máy chủ PHP.");
 		}
-		customers.unshift(data);
-		currentPage = 1;
-		resetForm();
-		renderTable();
 	});
 
-	$("btnSaveCustomer")?.addEventListener("click", () => {
-		if (!editingCode) {
+	$("btnSaveCustomer")?.addEventListener("click", async () => {
+		if (!editingId) {
 			alert("Hãy bấm nút Sửa ở một dòng khách hàng trước khi lưu.");
 			return;
 		}
 		const data = getFormData();
-		if (!data.name || !data.phone) {
-			alert("Họ và tên và Số điện thoại không được để trống.");
+		if (!data.name || !data.email) {
+			alert("Họ và tên và Email không được để trống.");
 			return;
 		}
-		customers = customers.map((c) =>
-			c.code === editingCode ? { ...c, ...data, code: editingCode } : c,
-		);
-		resetForm();
-		renderTable();
+
+		try {
+			const res = await fetch(`${API_BASE}/update-customer.php`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					id: editingId,
+					ho_ten: data.name,
+					email: data.email,
+					so_dien_thoai: data.phone,
+					dia_chi: data.address,
+				}),
+			});
+			const result = await res.json();
+			if (!res.ok || !result.success) {
+				alert(result.message || "Cập nhật khách hàng thất bại.");
+				return;
+			}
+			resetForm();
+			await fetchCustomers();
+		} catch (err) {
+			alert("Lỗi kết nối tới máy chủ PHP.");
+		}
 	});
 
 	$("btnResetCustomer")?.addEventListener("click", () => {
-		editingCode = null;
-		if ($("maKH")) $("maKH").disabled = false;
+		resetForm();
 	});
 
-	$("khTableBody")?.addEventListener("click", (e) => {
+	$("khTableBody")?.addEventListener("click", async (e) => {
 		const btn = e.target.closest("button[data-act]");
 		if (!btn) return;
-		const code = btn.dataset.code;
+		const id = Number(btn.dataset.id);
 		const act = btn.dataset.act;
 
 		if (act === "edit") {
-			const target = customers.find((c) => c.code === code);
+			const target = customers.find((c) => c.id === id);
 			if (!target) return;
-			editingCode = target.code;
+			editingId = target.id;
 			if ($("maKH")) {
 				$("maKH").value = target.code;
 				$("maKH").disabled = true;
@@ -306,25 +285,54 @@
 		}
 
 		if (act === "del") {
-			if (confirm(`Xóa khách hàng ${code}?`)) {
-				customers = customers.filter((c) => c.code !== code);
-				renderTable();
+			const target = customers.find((c) => c.id === id);
+			if (!confirm(`Xóa khách hàng ${target?.code || id}?`)) return;
+			try {
+				const res = await fetch(`${API_BASE}/delete-customer.php`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ id }),
+				});
+				const result = await res.json();
+				if (!res.ok || !result.success) {
+					alert(result.message || "Xóa khách hàng thất bại.");
+					return;
+				}
+				if (editingId === id) resetForm();
+				await fetchCustomers();
+			} catch (err) {
+				alert("Lỗi kết nối tới máy chủ PHP.");
 			}
 		}
 	});
 
-	$("btnDeleteSelected")?.addEventListener("click", () => {
-		const checkedCodes = [
+	$("btnDeleteSelected")?.addEventListener("click", async () => {
+		const checkedIds = [
 			...document.querySelectorAll(".kh-check:checked"),
-		].map((el) => el.dataset.code);
-		if (!checkedCodes.length) {
+		].map((el) => Number(el.dataset.id));
+
+		if (!checkedIds.length) {
 			alert("Vui lòng chọn ít nhất một khách hàng để xóa.");
 			return;
 		}
-		if (confirm(`Xóa ${checkedCodes.length} khách hàng đã chọn?`)) {
-			customers = customers.filter((c) => !checkedCodes.includes(c.code));
+		if (!confirm(`Xóa ${checkedIds.length} khách hàng đã chọn?`)) return;
+
+		try {
+			const res = await fetch(`${API_BASE}/delete-customer.php`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: checkedIds }),
+			});
+			const result = await res.json();
+			if (!res.ok || !result.success) {
+				alert(result.message || "Xóa khách hàng thất bại.");
+				return;
+			}
+			if (checkedIds.includes(editingId)) resetForm();
 			if ($("khSelectAll")) $("khSelectAll").checked = false;
-			renderTable();
+			await fetchCustomers();
+		} catch (err) {
+			alert("Lỗi kết nối tới máy chủ PHP.");
 		}
 	});
 
@@ -360,5 +368,5 @@
 		renderTable();
 	});
 
-	renderTable();
+	fetchCustomers();
 })();
