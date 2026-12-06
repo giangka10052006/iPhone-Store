@@ -23,8 +23,12 @@ if (!isset($_SESSION["user_id"])) {
 }
 
 try {
-    // 2. Lấy thông tin người dùng từ database
-    $sql = "SELECT ho_ten, so_dien_thoai, dia_chi
+    // 2. Lấy thông tin người dùng
+    $sql = "SELECT
+                ho_ten,
+                email,
+                so_dien_thoai,
+                dia_chi
             FROM nguoi_dung
             WHERE id = :user_id
             LIMIT 1";
@@ -37,7 +41,7 @@ try {
 
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // 3. Kiểm tra người dùng tồn tại
+    // 3. Kiểm tra tài khoản
     if (!$user) {
         http_response_code(404);
 
@@ -49,9 +53,10 @@ try {
         exit;
     }
 
-    // 4. Trả về thông tin
+    // 4. Trả về dữ liệu
     echo json_encode([
         "success" => true,
+        "message" => "Lấy thông tin tài khoản thành công!",
         "user" => $user
     ], JSON_UNESCAPED_UNICODE);
 
