@@ -1,121 +1,550 @@
-// JavaScript tương tác phía giao diện cho trang tài khoản iHub.
-// Khi kết nối PHP/MySQL, thay phần mô phỏng thông báo bằng request tới backend.
-document.addEventListener("DOMContentLoaded", () => {
-  const toast = document.getElementById("toastMessage");
-  let toastTimer;
+// =====================================================
+// 1. CẤU HÌNH API
+// =====================================================
 
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
-  }
+const GET_USER_API = "/iPhone-Store/backend/api/user/get-user-info.php";
 
-  // Chuyển tab thông tin cá nhân / bảo mật.
-  const menuLinks = document.querySelectorAll(".account-menu-link[data-tab]");
-  const panels = document.querySelectorAll(".tab-panel");
+const UPDATE_USER_API = "/iPhone-Store/backend/api/user/update-user-info.php";
 
-  menuLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      const target = link.dataset.tab;
+// Lưu thông tin ban đầu để khôi phục khi nhấn Hủy
+let originalProfile = {};
 
-      menuLinks.forEach((item) => item.classList.toggle("active", item === link));
-      panels.forEach((panel) => panel.classList.toggle("active", panel.id === target));
-      history.replaceState(null, "", `#${target}`);
-    });
-  });
+// =====================================================
+// 2. HIỂN THỊ THÔNG BÁO
+// =====================================================
 
-  // Đồng bộ tab theo hash khi tải trang.
-  const initialTab = window.location.hash.replace("#", "");
-  if (initialTab === "security") {
-    document.querySelector('[data-tab="security"]')?.click();
-  }
+function showToast(message, type = "success") {
+	const toast = document.getElementById("toastMessage");
 
-  // Kiểm tra và mô phỏng lưu thông tin cá nhân trên giao diện.
-  const profileForm = document.getElementById("profileForm");
-  profileForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+	if (!toast) {
+		alert(message);
+		return;
+	}
 
-    const fullName = document.getElementById("fullName").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const address = document.getElementById("address").value.trim();
+	toast.textContent = message;
 
-    document.getElementById("nameError").textContent = "";
-    document.getElementById("phoneError").textContent = "";
+	toast.classList.remove("success", "error");
+	toast.classList.add(type, "show");
 
-    if (!fullName) {
-      document.getElementById("nameError").textContent = "Vui lòng nhập họ và tên.";
-      document.getElementById("fullName").focus();
-      return;
-    }
+	clearTimeout(window.toastTimeout);
 
-    if (phone && !/^[0-9+\s().-]{8,25}$/.test(phone)) {
-      document.getElementById("phoneError").textContent = "Số điện thoại chưa đúng định dạng.";
-      document.getElementById("phone").focus();
-      return;
-    }
+	window.toastTimeout = setTimeout(() => {
+		toast.classList.remove("show");
+	}, 3000);
+}
 
-    if (fullName.length > 100 || address.length > 255) {
-      showToast("Họ tên hoặc địa chỉ vượt quá độ dài cho phép.");
-      return;
-    }
+// =====================================================
+// 3. ĐỒNG BỘ TÊN NGƯỜI DÙNG
+// =====================================================
 
-    document.getElementById("sidebarName").textContent = fullName;
-    showToast("Thông tin đã được kiểm tra trên giao diện. Cần kết nối máy chủ để lưu vào CSDL.");
-  });
+function syncUserName(fullName) {
+	if (!fullName) return;
 
-  // Kiểm tra mật khẩu mới và xác nhận mật khẩu.
-  const passwordForm = document.getElementById("passwordForm");
-  passwordForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+	// Cập nhật localStorage
+	try {
+		const user = JSON.parse(localStorage.getItem("ihub_user") || "{}");
 
-    const current = document.getElementById("currentPassword").value;
-    const next = document.getElementById("newPassword").value;
-    const confirm = document.getElementById("confirmPassword").value;
-    const error = document.getElementById("passwordError");
-    error.textContent = "";
+		// Giữ nguyên role và các thông tin khác
+		user.full_name = fullName;
 
-    if (!current) {
-      showToast("Vui lòng nhập mật khẩu hiện tại.");
-      return;
-    }
-    if (next.length < 8) {
-      error.textContent = "Mật khẩu mới phải có ít nhất 8 ký tự.";
-      document.getElementById("newPassword").focus();
-      return;
-    }
-    if (next !== confirm) {
-      error.textContent = "Mật khẩu xác nhận không khớp.";
-      document.getElementById("confirmPassword").focus();
-      return;
-    }
+		localStorage.setItem("ihub_user", JSON.stringify(user));
+	} catch (error) {
+		console.error("Lỗi đồng bộ localStorage:", error);
+	}
 
-    showToast("Dữ liệu hợp lệ trên giao diện. Cần xác thực mật khẩu và cập nhật tại máy chủ.");
-    passwordForm.reset();
-  });
+	// Cập nhật tên trên giao diện
+	const userName = document.getElementById("userName");
+	const dropdownUserName = document.getElementById("dropdownUserName");
+	const sidebarName = document.getElementById("sidebarName");
 
-  // Nút hiện/ẩn mật khẩu.
-  document.querySelectorAll(".toggle-password").forEach((button) => {
-    button.addEventListener("click", () => {
-      const input = document.getElementById(button.dataset.target);
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      button.innerHTML = show
-        ? '<i data-lucide="eye-off"></i>'
-        : '<i data-lucide="eye"></i>';
-      if (window.lucide) lucide.createIcons();
-    });
-  });
+	if (userName) {
+		userName.textContent = fullName;
+	}
 
-  // Xóa thông báo lỗi khi người dùng nhập lại.
-  ["fullName", "phone", "newPassword", "confirmPassword"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", () => {
-      if (id === "fullName") document.getElementById("nameError").textContent = "";
-      if (id === "phone") document.getElementById("phoneError").textContent = "";
-      if (id === "newPassword" || id === "confirmPassword") {
-        document.getElementById("passwordError").textContent = "";
-      }
-    });
-  });
+	if (dropdownUserName) {
+		dropdownUserName.textContent = fullName;
+	}
+
+	if (sidebarName) {
+		sidebarName.textContent = fullName;
+	}
+}
+
+// =====================================================
+// 4. CHUYỂN TAB TÀI KHOẢN
+// =====================================================
+
+function setupAccountTabs() {
+	const menuLinks = document.querySelectorAll(".account-menu-link[data-tab]");
+
+	const tabPanels = document.querySelectorAll(".tab-panel");
+
+	function activateTab(tabName) {
+		menuLinks.forEach((link) => {
+			link.classList.toggle("active", link.dataset.tab === tabName);
+		});
+
+		tabPanels.forEach((panel) => {
+			panel.classList.toggle(
+				"active",
+				panel.id === tabName || panel.dataset.tab === tabName,
+			);
+		});
+	}
+
+	menuLinks.forEach((link) => {
+		link.addEventListener("click", function (event) {
+			event.preventDefault();
+
+			const tabName = this.dataset.tab;
+
+			if (!tabName) return;
+
+			activateTab(tabName);
+
+			// Cập nhật URL hash
+			history.replaceState(null, "", `#${tabName}`);
+		});
+	});
+
+	// Mở tab theo URL hash nếu có
+	const initialTab = window.location.hash.replace("#", "");
+
+	if (
+		initialTab &&
+		document.querySelector(`.account-menu-link[data-tab="${initialTab}"]`)
+	) {
+		activateTab(initialTab);
+	} else if (menuLinks.length > 0) {
+		activateTab(menuLinks[0].dataset.tab);
+	}
+}
+
+// =====================================================
+// 5. LẤY THÔNG TIN TÀI KHOẢN TỪ DATABASE
+// =====================================================
+
+async function loadUserInfo() {
+	try {
+		const response = await fetch(GET_USER_API, {
+			method: "GET",
+			credentials: "same-origin",
+			cache: "no-store",
+		});
+
+		const result = await response.json();
+
+		if (!response.ok || !result.success) {
+			throw new Error(result.message || "Không thể tải thông tin tài khoản.");
+		}
+
+		const user = result.user;
+
+		// Lấy các ô nhập thông tin
+		const emailInput = document.getElementById("email");
+		const fullNameInput = document.getElementById("fullName");
+		const phoneInput = document.getElementById("phone");
+		const addressInput = document.getElementById("address");
+
+		// Hiển thị thông tin
+		if (emailInput) {
+			emailInput.value = user.email || "";
+		}
+
+		if (fullNameInput) {
+			fullNameInput.value = user.ho_ten || "";
+		}
+
+		if (phoneInput) {
+			phoneInput.value = user.so_dien_thoai || "";
+		}
+
+		if (addressInput) {
+			addressInput.value = user.dia_chi || "";
+		}
+
+		// Lưu dữ liệu ban đầu
+		originalProfile = {
+			fullName: user.ho_ten || "",
+			phone: user.so_dien_thoai || "",
+			address: user.dia_chi || "",
+		};
+
+		// Đồng bộ tên mới nhất từ database
+		syncUserName(user.ho_ten);
+
+		// Cập nhật email trên sidebar
+		const sidebarEmail = document.getElementById("sidebarEmail");
+
+		if (sidebarEmail) {
+			sidebarEmail.textContent = user.email || "";
+		}
+	} catch (error) {
+		console.error("Lỗi tải thông tin tài khoản:", error);
+
+		showToast(error.message || "Không thể tải thông tin tài khoản!", "error");
+	}
+}
+
+// =====================================================
+// 6. XÓA THÔNG BÁO LỖI
+// =====================================================
+
+function clearProfileErrors() {
+	const nameError = document.getElementById("nameError");
+	const phoneError = document.getElementById("phoneError");
+
+	if (nameError) {
+		nameError.textContent = "";
+	}
+
+	if (phoneError) {
+		phoneError.textContent = "";
+	}
+}
+
+// =====================================================
+// 7. KIỂM TRA THÔNG TIN CÁ NHÂN
+// =====================================================
+
+function validateProfile(fullName, phone) {
+	clearProfileErrors();
+
+	let isValid = true;
+
+	const nameError = document.getElementById("nameError");
+	const phoneError = document.getElementById("phoneError");
+
+	if (!fullName) {
+		if (nameError) {
+			nameError.textContent = "Vui lòng nhập họ và tên.";
+		}
+
+		isValid = false;
+	} else if (fullName.length > 100) {
+		if (nameError) {
+			nameError.textContent = "Họ và tên không được vượt quá 100 ký tự.";
+		}
+
+		isValid = false;
+	}
+
+	if (phone && !/^[0-9+\s().-]{8,25}$/.test(phone)) {
+		if (phoneError) {
+			phoneError.textContent = "Số điện thoại không hợp lệ.";
+		}
+
+		isValid = false;
+	}
+
+	return isValid;
+}
+
+// =====================================================
+// 8. CẬP NHẬT THÔNG TIN CÁ NHÂN
+// =====================================================
+
+function setupProfileForm() {
+	const profileForm = document.getElementById("profileForm");
+
+	if (!profileForm) return;
+
+	profileForm.addEventListener("submit", async function (event) {
+		event.preventDefault();
+
+		const fullNameInput = document.getElementById("fullName");
+		const phoneInput = document.getElementById("phone");
+		const addressInput = document.getElementById("address");
+
+		if (!fullNameInput || !phoneInput || !addressInput) {
+			return;
+		}
+
+		const fullName = fullNameInput.value.trim();
+		const phone = phoneInput.value.trim();
+		const address = addressInput.value.trim();
+
+		// Kiểm tra dữ liệu
+		if (!validateProfile(fullName, phone)) {
+			return;
+		}
+
+		const submitButton = profileForm.querySelector(
+			'button[type="submit"], input[type="submit"]',
+		);
+
+		const originalButtonText = submitButton ? submitButton.textContent : "";
+
+		try {
+			if (submitButton) {
+				submitButton.disabled = true;
+				submitButton.textContent = "Đang lưu...";
+			}
+
+			const response = await fetch(UPDATE_USER_API, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				credentials: "same-origin",
+				body: JSON.stringify({
+					fullName: fullName,
+					phone: phone,
+					address: address,
+				}),
+			});
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(result.message || "Không thể cập nhật thông tin.");
+			}
+
+			// Cập nhật tên trên Header, Sidebar và localStorage
+			syncUserName(fullName);
+
+			// Lưu lại thông tin mới nhất
+			originalProfile = {
+				fullName: fullName,
+				phone: phone,
+				address: address,
+			};
+
+			showToast(result.message || "Cập nhật thông tin thành công!", "success");
+		} catch (error) {
+			console.error("Lỗi cập nhật thông tin:", error);
+
+			showToast(error.message || "Không thể cập nhật thông tin!", "error");
+		} finally {
+			if (submitButton) {
+				submitButton.disabled = false;
+				submitButton.textContent = originalButtonText;
+			}
+		}
+	});
+}
+
+// =====================================================
+// 9. KHÔI PHỤC THÔNG TIN BAN ĐẦU
+// =====================================================
+
+function setupResetProfile() {
+	const resetButton = document.getElementById("resetProfile");
+
+	if (!resetButton) return;
+
+	resetButton.addEventListener("click", function (event) {
+		event.preventDefault();
+
+		const fullNameInput = document.getElementById("fullName");
+		const phoneInput = document.getElementById("phone");
+		const addressInput = document.getElementById("address");
+
+		if (fullNameInput) {
+			fullNameInput.value = originalProfile.fullName || "";
+		}
+
+		if (phoneInput) {
+			phoneInput.value = originalProfile.phone || "";
+		}
+
+		if (addressInput) {
+			addressInput.value = originalProfile.address || "";
+		}
+
+		clearProfileErrors();
+	});
+}
+
+// =====================================================
+// 10. HIỆN / ẨN MẬT KHẨU
+// =====================================================
+
+function setupPasswordToggles() {
+	const toggleButtons = document.querySelectorAll(".toggle-password");
+
+	toggleButtons.forEach((button) => {
+		button.addEventListener("click", function () {
+			const input = this.parentElement.querySelector("input");
+
+			if (!input) return;
+
+			const isPassword = input.type === "password";
+
+			input.type = isPassword ? "text" : "password";
+
+			const icon = this.querySelector("i");
+
+			if (icon) {
+				icon.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+
+				if (typeof lucide !== "undefined") {
+					lucide.createIcons();
+				}
+			}
+		});
+	});
+}
+
+// =====================================================
+// 11. XÓA THÔNG BÁO LỖI MẬT KHẨU KHI NHẬP
+// =====================================================
+
+function setupPasswordValidationUI() {
+	const passwordInputs = document.querySelectorAll(
+		"#currentPassword, #newPassword, #confirmPassword",
+	);
+
+	const passwordError = document.getElementById("passwordError");
+
+	passwordInputs.forEach((input) => {
+		input.addEventListener("input", function () {
+			if (passwordError) {
+				passwordError.textContent = "";
+			}
+		});
+	});
+}
+
+
+// =====================================================
+// 12. XỬ LÝ ĐỔI MẬT KHẨU
+// =====================================================
+
+function setupPasswordForm() {
+	const passwordForm = document.getElementById("passwordForm");
+
+	if (!passwordForm) return;
+
+	passwordForm.addEventListener("submit", async function (event) {
+		event.preventDefault();
+
+		const currentPassword = document.getElementById("currentPassword");
+		const newPassword = document.getElementById("newPassword");
+		const confirmPassword = document.getElementById("confirmPassword");
+		const passwordError = document.getElementById("passwordError");
+
+		if (!currentPassword || !newPassword || !confirmPassword) {
+			return;
+		}
+
+		const currentValue = currentPassword.value;
+		const newValue = newPassword.value;
+		const confirmValue = confirmPassword.value;
+
+		if (passwordError) {
+			passwordError.textContent = "";
+		}
+
+		if (!currentValue || !newValue || !confirmValue) {
+			if (passwordError) {
+				passwordError.textContent = "Vui lòng nhập đầy đủ thông tin.";
+			}
+			return;
+		}
+
+		if (newValue.length < 8) {
+			if (passwordError) {
+				passwordError.textContent = "Mật khẩu mới phải có ít nhất 8 ký tự.";
+			}
+			return;
+		}
+
+		if (newValue !== confirmValue) {
+			if (passwordError) {
+				passwordError.textContent = "Mật khẩu xác nhận không khớp.";
+			}
+			return;
+		}
+
+		if (currentValue === newValue) {
+			if (passwordError) {
+				passwordError.textContent = "Mật khẩu mới phải khác mật khẩu hiện tại.";
+			}
+			return;
+		}
+
+		const submitButton = passwordForm.querySelector(
+			'button[type="submit"], input[type="submit"]'
+		);
+
+		const originalText = submitButton
+			? submitButton.textContent
+			: "";
+
+		try {
+			if (submitButton) {
+				submitButton.disabled = true;
+				submitButton.textContent = "Đang cập nhật...";
+			}
+
+			const response = await fetch(
+				"/iPhone-Store/backend/api/user/change-password.php",
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					credentials: "same-origin",
+					body: JSON.stringify({
+						currentPassword: currentValue,
+						newPassword: newValue,
+						confirmPassword: confirmValue,
+					}),
+				}
+			);
+
+			const result = await response.json();
+
+			if (!response.ok || !result.success) {
+				throw new Error(
+					result.message || "Không thể đổi mật khẩu."
+				);
+			}
+
+			// Xóa các ô mật khẩu sau khi đổi thành công
+			passwordForm.reset();
+
+			showToast(
+				result.message || "Đổi mật khẩu thành công!",
+				"success"
+			);
+
+		} catch (error) {
+			console.error("Lỗi đổi mật khẩu:", error);
+
+			if (passwordError) {
+				passwordError.textContent = error.message;
+			} else {
+				showToast(error.message, "error");
+			}
+
+		} finally {
+			if (submitButton) {
+				submitButton.disabled = false;
+				submitButton.textContent = originalText;
+			}
+		}
+	});
+}
+
+// =====================================================
+// 13. KHỞI TẠO TRANG TÀI KHOẢN
+// =====================================================
+
+document.addEventListener("DOMContentLoaded", function () {
+	// Khởi tạo icon
+	if (typeof lucide !== "undefined") {
+		lucide.createIcons();
+	}
+
+	// Khởi tạo các chức năng
+	setupAccountTabs();
+	setupProfileForm();
+	setupResetProfile();
+	setupPasswordToggles();
+	setupPasswordValidationUI();
+  setupPasswordForm();
+	// Tải thông tin mới nhất từ database
+	loadUserInfo();
 });
