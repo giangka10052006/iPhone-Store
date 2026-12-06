@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Đặt hàng thành công - iHub Apple Store</title>
+
+		<link rel="stylesheet" href="../assets/css/style.css" />
+
+		<style>
+			.success-page {
+				min-height: 80vh;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				padding: 40px 16px;
+			}
+
+			.success-card {
+				width: 100%;
+				max-width: 600px;
+				padding: 40px;
+				background: #fff;
+				border-radius: 16px;
+				box-shadow: 0 5px 30px rgba(0, 0, 0, 0.08);
+				text-align: center;
+			}
+
+			.success-icon {
+				width: 80px;
+				height: 80px;
+				margin: 0 auto 20px;
+				border-radius: 50%;
+				background: #e8f8ee;
+				color: #16a34a;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 42px;
+			}
+
+			.success-card h1 {
+				color: #16a34a;
+				margin-bottom: 12px;
+			}
+
+			.success-description {
+				color: #666;
+				line-height: 1.6;
+				margin-bottom: 25px;
+			}
+
+			.order-info {
+				background: #f7f8fa;
+				border-radius: 12px;
+				padding: 20px;
+				text-align: left;
+				margin-bottom: 25px;
+			}
+
+			.order-info h3 {
+				margin-bottom: 15px;
+			}
+
+			.order-row {
+				display: flex;
+				justify-content: space-between;
+				gap: 15px;
+				padding: 10px 0;
+				border-bottom: 1px solid #e5e7eb;
+			}
+
+			.order-row:last-child {
+				border-bottom: none;
+			}
+
+			.order-row span:first-child {
+				color: #666;
+			}
+
+			.order-row span:last-child {
+				font-weight: 600;
+				text-align: right;
+			}
+
+			.order-total {
+				color: #e11d48;
+				font-size: 20px;
+			}
+
+			.success-actions {
+				display: flex;
+				justify-content: center;
+				gap: 12px;
+				flex-wrap: wrap;
+			}
+
+			.success-actions a {
+				padding: 13px 22px;
+				border-radius: 8px;
+				text-decoration: none;
+				font-weight: 600;
+			}
+
+			.btn-home {
+				background: #111827;
+				color: white;
+			}
+
+			.btn-home:hover {
+				background: #374151;
+			}
+
+			@media (max-width: 480px) {
+				.success-card {
+					padding: 25px 18px;
+				}
+
+				.order-row {
+					font-size: 14px;
+				}
+			}
+
+			/* =====================================
+      MÀU CHỮ TRANG 
+      ===================================== */
+
+			/* Tiêu đề thông tin đơn hàng */
+			.order-info h3 {
+				color: #111827 !important;
+			}
+
+			/* Nội dung bên trái */
+			.order-row span:first-child {
+				color: #4b5563 !important;
+			}
+
+			/* Nội dung bên phải */
+			.order-row span:last-child {
+				color: #111827 !important;
+				font-weight: 600;
+			}
+
+			/* Tổng thanh toán */
+			.order-row .order-total,
+			#orderTotal {
+				color: #e11d48 !important;
+				font-size: 20px;
+				font-weight: 700;
+			}
+
+			/* Đường phân cách */
+			.order-row {
+				border-bottom-color: #e5e7eb;
+			}
+		</style>
+	</head>
+
+	<body>
+		<main class="success-page">
+			<div class="success-card">
+				<div class="success-icon">✓</div>
+
+				<h1>Đặt hàng thành công!</h1>
+
+				<p class="success-description">
+					Cảm ơn bạn đã mua sắm tại iHub Apple Store. Đơn hàng của bạn đã được
+					ghi nhận.
+				</p>
+
+				<div class="order-info">
+					<h3>Thông tin đơn hàng</h3>
+
+					<div class="order-row">
+						<span>Mã đơn hàng</span>
+						<span id="orderId">---</span>
+					</div>
+
+					<div class="order-row">
+						<span>Người nhận</span>
+						<span id="receiverName">---</span>
+					</div>
+
+					<div class="order-row">
+						<span>Số điện thoại</span>
+						<span id="receiverPhone">---</span>
+					</div>
+
+					<div class="order-row">
+						<span>Địa chỉ</span>
+						<span id="receiverAddress">---</span>
+					</div>
+
+					<div class="order-row">
+						<span>Phương thức thanh toán</span>
+						<span id="paymentMethod">---</span>
+					</div>
+
+					<div class="order-row">
+						<span>Tạm tính</span>
+						<span id="orderSubtotal">0đ</span>
+					</div>
+
+					<div class="order-row">
+						<span>Giảm giá</span>
+						<span id="orderDiscount">0đ</span>
+					</div>
+
+					<div class="order-row">
+						<span>Tổng thanh toán</span>
+						<span class="order-total" id="orderTotal">0đ</span>
+					</div>
+				</div>
+
+				<div class="success-actions">
+					<a href="../index.html" class="btn-home"> Tiếp tục mua sắm </a>
+				</div>
+			</div>
+		</main>
+
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
+				const savedOrder = sessionStorage.getItem("lastOrder");
+
+				if (!savedOrder) {
+					document.querySelector(".success-card").innerHTML = `
+                    <h1>Không tìm thấy thông tin đơn hàng</h1>
+                    <p>Vui lòng kiểm tra lại lịch sử đặt hàng.</p>
+                    <a href="../index.html" class="btn-home">
+                        Về trang chủ
+                    </a>
+                `;
+					return;
+				}
+
+				const order = JSON.parse(savedOrder);
+
+				function formatPrice(price) {
+					return Number(price || 0).toLocaleString("vi-VN") + "đ";
+				}
+
+				function setText(id, value) {
+					document.getElementById(id).textContent = value || "---";
+				}
+
+				setText("orderId", "#" + order.ma_don_hang);
+				setText("receiverName", order.ten_nguoi_nhan);
+				setText("receiverPhone", order.so_dien_thoai);
+				setText("receiverAddress", order.dia_chi_giao_hang);
+
+				setText(
+					"paymentMethod",
+					order.phuong_thuc_thanh_toan === "cod"
+						? "Thanh toán khi nhận hàng"
+						: "Chuyển khoản",
+				);
+
+				setText("orderSubtotal", formatPrice(order.tong_tien));
+				setText("orderDiscount", formatPrice(order.giam_gia));
+				setText("orderTotal", formatPrice(order.thanh_tien));
+			});
+		</script>
+	</body>
+</html>

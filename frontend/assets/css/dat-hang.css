@@ -271,3 +271,141 @@
 		text-align: right;
 	}
 }
+
+/* =========================================
+   MÃ GIẢM GIÁ
+========================================= */
+
+.discount-section {
+	margin: 18px 0 24px;
+	padding: 16px;
+	background: rgba(255, 255, 255, 0.025);
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	border-radius: 12px;
+}
+
+.discount-section label {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin-bottom: 12px;
+	color: #f5f5f7;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.discount-section label i {
+	width: 18px;
+	height: 18px;
+	color: #0a84ff;
+}
+
+.discount-input-group {
+	display: flex;
+	align-items: stretch;
+	gap: 10px;
+	width: 100%;
+}
+
+.discount-input-group input {
+	flex: 1;
+	min-width: 0;
+	height: 44px;
+	padding: 0 13px;
+	color: #f5f5f7;
+	background: #101318;
+	border: 1px solid #3a3f48;
+	border-radius: 8px;
+	outline: none;
+	font-family: inherit;
+	font-size: 13px;
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.discount-input-group input::placeholder {
+	color: #777f8b;
+}
+
+.discount-input-group input:focus {
+	border-color: #0a84ff;
+	box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12);
+}
+
+.discount-input-group button {
+	flex-shrink: 0;
+	min-width: 96px;
+	height: 44px;
+	padding: 0 15px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	line-height: 1;
+	text-align: center;
+
+	color: #fff;
+	background: #0071e3;
+	border: none;
+	border-radius: 8px;
+
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+
+	transition:
+		background 0.2s,
+		transform 0.2s;
+}
+
+.discount-input-group button:hover {
+	background: #1685f8;
+}
+
+.discount-input-group button:active {
+	transform: scale(0.97);
+}
+
+.discount-input-group button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.discount-message {
+	min-height: 0;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.discount-message:not(:empty) {
+	margin-top: 10px;
+}
+
+.discount-message.success {
+	color: #30d158;
+}
+
+.discount-message.error {
+	color: #ff453a;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+	.discount-section {
+		padding: 13px;
+	}
+
+	.discount-input-group {
+		gap: 7px;
+	}
+
+	.discount-input-group button {
+		min-width: 82px;
+		padding: 0 10px;
+		font-size: 12px;
+	}
+}

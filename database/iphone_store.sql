@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 03, 2026 at 07:31 PM
+-- Generation Time: Dec 06, 2026 at 12:29 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.3.37
 
@@ -24,6 +24,37 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `chi_tiet_don_hang`
+--
+
+CREATE TABLE `chi_tiet_don_hang` (
+  `ma_chi_tiet_don_hang` int(11) NOT NULL,
+  `ma_don_hang` int(11) NOT NULL,
+  `ma_chi_tiet` varchar(20) NOT NULL,
+  `ten_san_pham` varchar(100) NOT NULL,
+  `mau_sac` varchar(50) NOT NULL,
+  `dung_luong` varchar(20) NOT NULL,
+  `don_gia` decimal(18,2) NOT NULL,
+  `so_luong` int(11) NOT NULL,
+  `thanh_tien` decimal(18,2) NOT NULL
+) ;
+
+--
+-- Dumping data for table `chi_tiet_don_hang`
+--
+
+INSERT INTO `chi_tiet_don_hang` (`ma_chi_tiet_don_hang`, `ma_don_hang`, `ma_chi_tiet`, `ten_san_pham`, `mau_sac`, `dung_luong`, `don_gia`, `so_luong`, `thanh_tien`) VALUES
+(1, 1, 'CT004', 'iPhone X', 'Vàng', '256GB', 6990000.00, 1, 6990000.00),
+(2, 1, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00),
+(3, 2, 'CT021', 'iPhone 11 Pro', 'Đen', '128GB', 9990000.00, 1, 9990000.00),
+(4, 3, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00),
+(5, 4, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 1, 4990000.00),
+(6, 5, 'CT053', 'iPhone 13 Pro', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
+(7, 6, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `chi_tiet_gio_hang`
 --
 
@@ -33,14 +64,6 @@ CREATE TABLE `chi_tiet_gio_hang` (
   `so_luong` int(11) NOT NULL DEFAULT 1,
   `thanh_tien` decimal(18,2) NOT NULL DEFAULT 0.00
 ) ;
-
---
--- Dumping data for table `chi_tiet_gio_hang`
---
-
-INSERT INTO `chi_tiet_gio_hang` (`ma_gio_hang`, `ma_chi_tiet`, `so_luong`, `thanh_tien`) VALUES
-(1, 'CT001', 1, 4990000.00),
-(1, 'CT004', 1, 6990000.00);
 
 -- --------------------------------------------------------
 
@@ -62,11 +85,11 @@ CREATE TABLE `chi_tiet_san_pham` (
 --
 
 INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_luong`, `don_gia`, `so_luong_ton_kho`) VALUES
-('CT001', 'SP001', 'Đen', '128GB', 4990000.00, 20),
+('CT001', 'SP001', 'Đen', '128GB', 4990000.00, 19),
 ('CT002', 'SP001', 'Bạc', '128GB', 4990000.00, 15),
 ('CT003', 'SP001', 'Xanh', '256GB', 6990000.00, 10),
-('CT004', 'SP001', 'Vàng', '256GB', 6990000.00, 10),
-('CT005', 'SP002', 'Đen', '128GB', 5990000.00, 20),
+('CT004', 'SP001', 'Vàng', '256GB', 6990000.00, 9),
+('CT005', 'SP002', 'Đen', '128GB', 5990000.00, 17),
 ('CT006', 'SP002', 'Bạc', '128GB', 5990000.00, 15),
 ('CT007', 'SP002', 'Xanh', '256GB', 7990000.00, 10),
 ('CT008', 'SP002', 'Vàng', '256GB', 7990000.00, 10),
@@ -82,7 +105,7 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT018', 'SP005', 'Bạc', '128GB', 7990000.00, 15),
 ('CT019', 'SP005', 'Xanh', '256GB', 9990000.00, 10),
 ('CT020', 'SP005', 'Vàng', '256GB', 9990000.00, 10),
-('CT021', 'SP006', 'Đen', '128GB', 9990000.00, 20),
+('CT021', 'SP006', 'Đen', '128GB', 9990000.00, 19),
 ('CT022', 'SP006', 'Bạc', '128GB', 9990000.00, 15),
 ('CT023', 'SP006', 'Xanh', '256GB', 11990000.00, 10),
 ('CT024', 'SP006', 'Vàng', '256GB', 11990000.00, 10),
@@ -114,7 +137,7 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT050', 'SP013', 'Bạc', '128GB', 10990000.00, 15),
 ('CT051', 'SP013', 'Xanh', '256GB', 12990000.00, 10),
 ('CT052', 'SP013', 'Vàng', '256GB', 12990000.00, 10),
-('CT053', 'SP014', 'Đen', '128GB', 13990000.00, 20),
+('CT053', 'SP014', 'Đen', '128GB', 13990000.00, 19),
 ('CT054', 'SP014', 'Bạc', '128GB', 13990000.00, 15),
 ('CT055', 'SP014', 'Xanh', '256GB', 15990000.00, 10),
 ('CT056', 'SP014', 'Vàng', '256GB', 15990000.00, 10),
@@ -210,6 +233,43 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `don_hang`
+--
+
+CREATE TABLE `don_hang` (
+  `ma_don_hang` int(11) NOT NULL,
+  `ma_khach_hang` int(11) NOT NULL,
+  `ma_giam_gia_id` int(11) DEFAULT NULL,
+  `ma_code_giam_gia` varchar(50) DEFAULT NULL,
+  `ten_nguoi_nhan` varchar(100) NOT NULL,
+  `so_dien_thoai` varchar(15) NOT NULL,
+  `dia_chi_giao_hang` varchar(255) NOT NULL,
+  `ghi_chu` text DEFAULT NULL,
+  `phuong_thuc_thanh_toan` varchar(20) NOT NULL,
+  `tong_tien` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `giam_gia` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `thanh_tien` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `trang_thai` varchar(30) NOT NULL DEFAULT 'cho_xac_nhan',
+  `trang_thai_thanh_toan` varchar(30) NOT NULL DEFAULT 'chua_thanh_toan',
+  `thoi_gian_thanh_toan` datetime DEFAULT NULL,
+  `ngay_dat` datetime NOT NULL DEFAULT current_timestamp()
+) ;
+
+--
+-- Dumping data for table `don_hang`
+--
+
+INSERT INTO `don_hang` (`ma_don_hang`, `ma_khach_hang`, `ma_giam_gia_id`, `ma_code_giam_gia`, `ten_nguoi_nhan`, `so_dien_thoai`, `dia_chi_giao_hang`, `ghi_chu`, `phuong_thuc_thanh_toan`, `tong_tien`, `giam_gia`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `thoi_gian_thanh_toan`, `ngay_dat`) VALUES
+(1, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 12980000.00, 0.00, 12980000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 00:59:22'),
+(2, 5, 1, 'IHUB10', 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 9990000.00, 999000.00, 8991000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:01:34'),
+(3, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:02:22'),
+(4, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 4990000.00, 0.00, 4990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:10:09'),
+(5, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:15:02'),
+(6, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'banking', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:46:40');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `gio_hang`
 --
 
@@ -225,7 +285,37 @@ CREATE TABLE `gio_hang` (
 --
 
 INSERT INTO `gio_hang` (`ma_gio_hang`, `ma_khach_hang`, `tong_tien`, `ngay_cap_nhat`) VALUES
-(1, 5, 11980000.00, '2026-12-04 01:08:15');
+(1, 5, 0.00, '2026-12-05 01:46:40');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ma_giam_gia`
+--
+
+CREATE TABLE `ma_giam_gia` (
+  `id` int(11) NOT NULL,
+  `ma_code` varchar(50) NOT NULL,
+  `loai_giam_gia` varchar(20) NOT NULL,
+  `gia_tri_giam` decimal(18,2) NOT NULL,
+  `don_hang_toi_thieu` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `giam_toi_da` decimal(18,2) DEFAULT NULL,
+  `ngay_bat_dau` datetime DEFAULT NULL,
+  `ngay_ket_thuc` datetime DEFAULT NULL,
+  `so_luong` int(11) DEFAULT NULL,
+  `da_su_dung` int(11) NOT NULL DEFAULT 0,
+  `trang_thai` tinyint(1) NOT NULL DEFAULT 1,
+  `ngay_tao` datetime NOT NULL DEFAULT current_timestamp()
+) ;
+
+--
+-- Dumping data for table `ma_giam_gia`
+--
+
+INSERT INTO `ma_giam_gia` (`id`, `ma_code`, `loai_giam_gia`, `gia_tri_giam`, `don_hang_toi_thieu`, `giam_toi_da`, `ngay_bat_dau`, `ngay_ket_thuc`, `so_luong`, `da_su_dung`, `trang_thai`, `ngay_tao`) VALUES
+(1, 'IHUB10', 'percent', 10.00, 5000000.00, 2000000.00, NULL, NULL, 100, 1, 1, '2026-12-05 00:34:05'),
+(2, 'IHUB500K', 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05'),
+(3, 'IHUB2026', 'fixed', 2000000.00, 10000000.00, NULL, NULL, NULL, 50, 0, 1, '2026-12-05 00:34:05');
 
 -- --------------------------------------------------------
 
@@ -293,42 +383,50 @@ INSERT INTO `san_pham` (`ma_san_pham`, `ten_san_pham`, `hinh_anh`, `gia_co_ban`,
 ('SP002', 'iPhone XR', 'assets/images/products/SP002.jpg', 5990000.00, 1),
 ('SP003', 'iPhone XS', 'assets/images/products/SP003.jpg', 6490000.00, 1),
 ('SP004', 'iPhone XS Max', 'assets/images/products/SP004.jpg', 7490000.00, 1),
-('SP005', 'iPhone 11', NULL, 7990000.00, 1),
-('SP006', 'iPhone 11 Pro', NULL, 9990000.00, 1),
-('SP007', 'iPhone 11 Pro Max', NULL, 11990000.00, 1),
-('SP008', 'iPhone 12 mini', NULL, 7990000.00, 1),
-('SP009', 'iPhone 12', NULL, 8990000.00, 1),
-('SP010', 'iPhone 12 Pro', NULL, 11990000.00, 1),
-('SP011', 'iPhone 12 Pro Max', NULL, 13990000.00, 1),
-('SP012', 'iPhone 13 mini', NULL, 8990000.00, 1),
-('SP013', 'iPhone 13', NULL, 10990000.00, 1),
-('SP014', 'iPhone 13 Pro', NULL, 13990000.00, 1),
-('SP015', 'iPhone 13 Pro Max', NULL, 15990000.00, 1),
-('SP016', 'iPhone 14', NULL, 12990000.00, 1),
-('SP017', 'iPhone 14 Plus', NULL, 13990000.00, 1),
-('SP018', 'iPhone 14 Pro', NULL, 16990000.00, 1),
-('SP019', 'iPhone 14 Pro Max', NULL, 18990000.00, 1),
-('SP020', 'iPhone 15', NULL, 14990000.00, 1),
-('SP021', 'iPhone 15 Plus', NULL, 15990000.00, 1),
-('SP022', 'iPhone 15 Pro', NULL, 19990000.00, 1),
-('SP023', 'iPhone 15 Pro Max', NULL, 21990000.00, 1),
-('SP024', 'iPhone 16e', NULL, 14990000.00, 1),
-('SP025', 'iPhone 16', NULL, 16990000.00, 1),
-('SP026', 'iPhone 16 Plus', NULL, 18990000.00, 1),
-('SP027', 'iPhone 16 Pro', NULL, 21990000.00, 1),
-('SP028', 'iPhone 16 Pro Max', NULL, 24990000.00, 1),
-('SP029', 'iPhone 17e', NULL, 15990000.00, 1),
-('SP030', 'iPhone 17', NULL, 18990000.00, 1),
-('SP031', 'iPhone Air', NULL, 22990000.00, 1),
-('SP032', 'iPhone 17 Pro', NULL, 27990000.00, 1),
-('SP033', 'iPhone 17 Pro Max', NULL, 30990000.00, 1),
-('SP034', 'iPhone 18 Pro', NULL, 31990000.00, 1),
-('SP035', 'iPhone 18 Pro Max', NULL, 34990000.00, 1),
-('SP036', 'iPhone Duo', NULL, 49990000.00, 1);
+('SP005', 'iPhone 11', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXZp9DCDAveEzi-_Gf3ZTZn7JxQBU7tUth8WdAAY734Q&s=10', 7990000.00, 1),
+('SP006', 'iPhone 11 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbQ8tISpY66GQjucTkZwx75rqYKPISMBFtgnQionzWhA&s=10', 9990000.00, 1),
+('SP007', 'iPhone 11 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQESuUxkj02Nu4fgvZfEvrESGUWpd8tYIqTR5A7ehHTGQ&s=10', 11990000.00, 1),
+('SP008', 'iPhone 12 mini', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe5ryiliG-853EykJJpgl2hFx9H7M34AUCyCWic7TWMw&s=10', 7990000.00, 1),
+('SP009', 'iPhone 12', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6wCzejUn41ZGjNg9gGuVFfrjQTD6B8nl1stpOaQBE6A&s=10', 8990000.00, 1),
+('SP010', 'iPhone 12 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjSBtH1KemN-0b4dF4nTgOzsneyT0sADXJUE34bWWVWw&s=10', 11990000.00, 1),
+('SP011', 'iPhone 12 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjSBtH1KemN-0b4dF4nTgOzsneyT0sADXJUE34bWWVWw&s=10', 13990000.00, 1),
+('SP012', 'iPhone 13 mini', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8URqDymIy7Uob-gUVp41hcPsrp1NjRV36fx6Ii1HOlA&s=10', 8990000.00, 1),
+('SP013', 'iPhone 13', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGDHmn73fF3NZzqWNRrc_TODBzCoyP7zWM3VfwB3_HYA&s=10', 10990000.00, 1),
+('SP014', 'iPhone 13 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4OQYzoWW2lEnxgM7_UW4A03ddkPlqRoy7beSuIxsUzg&s=10', 13990000.00, 1),
+('SP015', 'iPhone 13 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBnHsdR5_AXu-fe5UFaLbsLcRvVzHyzxw0lx4azltI6Q&s=10', 15990000.00, 1),
+('SP016', 'iPhone 14', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9-VeekeS_pHHHQKXIXlTYk8lTsXzwfTVaqR_VwQlUVg&s=10', 12990000.00, 1),
+('SP017', 'iPhone 14 Plus', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsybKXvvoXuU3BpSOAWCCripgMhPPgPmrMBQazOJR50A&s=10', 13990000.00, 1),
+('SP018', 'iPhone 14 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5q6P2D_59-aRuGedENXneaFUIjXbQuesJ1EObif3vXg&s=10', 16990000.00, 1),
+('SP019', 'iPhone 14 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTX42tB43V4_PISCxS0U4MttOxdYFcNALMoP3W5nazXfQ&s=10', 18990000.00, 1),
+('SP020', 'iPhone 15', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwxaCDyPj3ZO80ePyYMtOwwrTSXR6wEtptUys_B4FocQ&s=10', 14990000.00, 1),
+('SP021', 'iPhone 15 Plus', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_lmmmrDcJX4ftL1BvPkkfS7R1wNLuOa9oH3qndfEa7w&s=10', 15990000.00, 1),
+('SP022', 'iPhone 15 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTexzcpZsND49tSHaMVh-7Qi2wJpxKAkC1OeoItC7l0_w&s=10', 19990000.00, 1),
+('SP023', 'iPhone 15 Pro Max', 'https://file.hstatic.net/1000359786/file/291703442_72b39a250c9c4bc5ae4f887fdf927cfb_grande.jpeg', 21990000.00, 1),
+('SP024', 'iPhone 16e', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQo1SZ86mSwxjmnoX5AeALV_5dnn3n91uvTGGwvHE4yUw&s=10', 14990000.00, 1),
+('SP025', 'iPhone 16', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQM0IN5CSpwXt1nIi-5X4_dcwC4QU7Ab-bQ9HrXEVH75Q&s=10', 16990000.00, 1),
+('SP026', 'iPhone 16 Plus', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDLWJR1XvHbFPk4f1UcpVc2aNaL7MkJ_7SefX_jgh9HQ&s', 18990000.00, 1),
+('SP027', 'iPhone 16 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwkEK7b6ZHi94jgdwfU5AvH3eTrGiQRPD51m1WpQqELg&s=10', 21990000.00, 1),
+('SP028', 'iPhone 16 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlApUE6y4eit75637FyRKMDa_eeEb2UCqaOxycnySflQ&s=10', 24990000.00, 1),
+('SP029', 'iPhone 17e', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuCbos4g5pBTRKXbqwChnyKvMNCEt_sOiFHThtswiWzQ&s=10', 15990000.00, 1),
+('SP030', 'iPhone 17', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-baLOMJ82jx90tDwJSWSFBTxAfqRCC7THZiIlqbFGGg&s=10', 18990000.00, 1),
+('SP031', 'iPhone Air', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5hO7a9PE611w5UpegBdWwI2WRBaXHUA-VOSp5Rq31Qg&s=10', 22990000.00, 1),
+('SP032', 'iPhone 17 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoIRpU3EahjFuTDVEd9RqpiEuCYkGTT4j0K8BCjKr_4Q&s=10', 27990000.00, 1),
+('SP033', 'iPhone 17 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRf-PcXbAUwUBWZeplvh_7cmCZUGJujxlDeR_406u5bg&s=10', 30990000.00, 1),
+('SP034', 'iPhone 18 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdpee4Stx0aMAuMG13HA0x7uMVS0eJbMLFvGbk2l6Ieg&s', 31990000.00, 1),
+('SP035', 'iPhone 18 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQvt-fmQGTp6qmng-bIxp7beimgwEOnkI7Q_u7c1NKDg&s=10', 34990000.00, 1),
+('SP036', 'iPhone Duo', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP0L-yoPNVevaeQKh4Fkrw-BsBUrX2Shgyhex1K32E0Q&s=10', 49990000.00, 1);
 
 --
 -- Indexes for dumped tables
 --
+
+--
+-- Indexes for table `chi_tiet_don_hang`
+--
+ALTER TABLE `chi_tiet_don_hang`
+  ADD PRIMARY KEY (`ma_chi_tiet_don_hang`),
+  ADD KEY `fk_ctdh_donhang` (`ma_don_hang`),
+  ADD KEY `fk_ctdh_chitietsanpham` (`ma_chi_tiet`);
 
 --
 -- Indexes for table `chi_tiet_gio_hang`
@@ -345,11 +443,26 @@ ALTER TABLE `chi_tiet_san_pham`
   ADD UNIQUE KEY `uk_phien_ban` (`ma_san_pham`,`mau_sac`,`dung_luong`);
 
 --
+-- Indexes for table `don_hang`
+--
+ALTER TABLE `don_hang`
+  ADD PRIMARY KEY (`ma_don_hang`),
+  ADD KEY `fk_donhang_nguoidung` (`ma_khach_hang`),
+  ADD KEY `fk_donhang_magiamgia` (`ma_giam_gia_id`);
+
+--
 -- Indexes for table `gio_hang`
 --
 ALTER TABLE `gio_hang`
   ADD PRIMARY KEY (`ma_gio_hang`),
   ADD UNIQUE KEY `uk_giohang_khachhang` (`ma_khach_hang`);
+
+--
+-- Indexes for table `ma_giam_gia`
+--
+ALTER TABLE `ma_giam_gia`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_ma_giam_gia_code` (`ma_code`);
 
 --
 -- Indexes for table `nguoi_dung`
@@ -375,10 +488,28 @@ ALTER TABLE `san_pham`
 --
 
 --
+-- AUTO_INCREMENT for table `chi_tiet_don_hang`
+--
+ALTER TABLE `chi_tiet_don_hang`
+  MODIFY `ma_chi_tiet_don_hang` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `don_hang`
+--
+ALTER TABLE `don_hang`
+  MODIFY `ma_don_hang` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `gio_hang`
 --
 ALTER TABLE `gio_hang`
   MODIFY `ma_gio_hang` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `ma_giam_gia`
+--
+ALTER TABLE `ma_giam_gia`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `nguoi_dung`
@@ -397,6 +528,13 @@ ALTER TABLE `password_reset_otps`
 --
 
 --
+-- Constraints for table `chi_tiet_don_hang`
+--
+ALTER TABLE `chi_tiet_don_hang`
+  ADD CONSTRAINT `fk_ctdh_chitietsanpham` FOREIGN KEY (`ma_chi_tiet`) REFERENCES `chi_tiet_san_pham` (`ma_chi_tiet`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_ctdh_donhang` FOREIGN KEY (`ma_don_hang`) REFERENCES `don_hang` (`ma_don_hang`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
 -- Constraints for table `chi_tiet_gio_hang`
 --
 ALTER TABLE `chi_tiet_gio_hang`
@@ -408,6 +546,13 @@ ALTER TABLE `chi_tiet_gio_hang`
 --
 ALTER TABLE `chi_tiet_san_pham`
   ADD CONSTRAINT `fk_ctsp_sanpham` FOREIGN KEY (`ma_san_pham`) REFERENCES `san_pham` (`ma_san_pham`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `don_hang`
+--
+ALTER TABLE `don_hang`
+  ADD CONSTRAINT `fk_donhang_magiamgia` FOREIGN KEY (`ma_giam_gia_id`) REFERENCES `ma_giam_gia` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_donhang_nguoidung` FOREIGN KEY (`ma_khach_hang`) REFERENCES `nguoi_dung` (`id`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `gio_hang`
