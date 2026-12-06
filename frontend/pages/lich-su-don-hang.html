@@ -1,0 +1,375 @@
+
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử đơn hàng | iHub</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/tai-khoan.css">
+    <link rel="stylesheet" href="../assets/css/lich-su-don-hang.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="top-header">
+    <div class="container">
+        <div class="inner-wrap">
+            <div class="inner-item">
+                <i class="fa-solid fa-phone"></i> 0123.456.789
+            </div>
+            <div class="inner-item">
+                <i class="fa-solid fa-envelope"></i> contact@28travel.com
+            </div>
+            <div class="inner-item">
+                <i class="fa-solid fa-building"></i>
+                Số 123, đường ABC, thành phố XYZ
+            </div>
+        </div>
+    </div>
+</div>
+
+<header class="header">
+    <div class="container header-container">
+
+        <a href="../index.html" class="logo">
+            <div class="logo-icon">
+                <i data-lucide="smartphone"></i>
+            </div>
+            <div class="logo-text">
+                <span class="brand-name">iHub</span>
+                <span class="brand-sub">Apple Authorised</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="../index.html#hero" class="nav-link">Trang chủ</a></li>
+                <li><a href="../index.html#products" class="nav-link">iPhone 18 Series</a></li>
+                <li><a href="../index.html#products" class="nav-link">Tất cả sản phẩm</a></li>
+                <li><a href="../index.html#promotions" class="nav-link">Ưu đãi</a></li>
+                <li><a href="#footer" class="nav-link">Liên hệ</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+
+            <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" placeholder="Tìm iPhone..." aria-label="Tìm iPhone">
+            </div>
+
+            <div class="account-area" id="accountArea">
+
+                <a href="auth/dang-nhap.html" class="auth-btn" id="loginBtn">
+                    <i data-lucide="user"></i>
+                    <span class="auth-text">Đăng nhập</span>
+                </a>
+
+                <div class="user-dropdown" id="userDropdown" style="display:none">
+
+                    <button class="auth-btn user-btn" id="userMenuBtn" type="button">
+                        <i data-lucide="user-circle"></i>
+                        <span class="user-name" id="userName">Tài khoản</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+
+                    <div class="dropdown-menu" id="dropdownMenu">
+
+                        <div class="dropdown-user-info">
+                            <strong id="dropdownUserName"></strong>
+                            <small id="dropdownUserRole"></small>
+                        </div>
+
+                        <a href="tai-khoan-ca-nhan.html">
+                            <i data-lucide="user"></i>
+                            Thông tin tài khoản
+                        </a>
+
+                        <a href="lich-su-don-hang.html">
+                            <i data-lucide="package"></i>
+                            Lịch sử đơn hàng
+                        </a>
+
+                        <a href="/iPhone-Store/backend/process/logout.php" id="logoutBtn">
+                            <i data-lucide="log-out"></i>
+                            Đăng xuất
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <a href="gio-hang.html" class="cart-btn" id="cartBtn" title="Giỏ hàng">
+                <i data-lucide="shopping-bag"></i>
+                <span class="cart-badge" id="cartCount">0</span>
+            </a>
+
+        </div>
+    </div>
+</header>
+
+<!-- MAIN -->
+<main class="account-main order-history-main">
+
+    <div class="container">
+
+        <div class="account-breadcrumb">
+            <a href="../index.html">Trang chủ</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a href="tai-khoan-ca-nhan.html">Tài khoản cá nhân</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span>Lịch sử đơn hàng</span>
+        </div>
+
+        <div class="account-page-heading">
+            <div>
+                <p class="account-kicker">IHUB MEMBER</p>
+                <h1>Lịch sử đơn hàng</h1>
+                <p class="account-subtitle">
+                    Theo dõi và quản lý những đơn hàng iPhone bạn đã đặt tại iHub.
+                </p>
+            </div>
+
+            <div class="heading-icon">
+                <i data-lucide="package-check"></i>
+            </div>
+        </div>
+
+        <div class="account-layout order-layout">
+
+            <!-- SIDEBAR -->
+            <aside class="account-sidebar">
+
+                <div class="profile-summary">
+                    <div class="profile-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <h2 id="sidebarName">Tài khoản của bạn</h2>
+                    <p id="sidebarEmail"></p>
+
+                    <span class="member-label">
+                        <i data-lucide="badge-check"></i>
+                        Thành viên iHub
+                    </span>
+                </div>
+
+                <nav class="account-menu">
+
+                    <a href="tai-khoan-ca-nhan.html#profile" class="account-menu-link">
+                        <i data-lucide="user-round"></i>
+                        <span>Thông tin cá nhân</span>
+                    </a>
+
+                    <a href="tai-khoan-ca-nhan.html#security" class="account-menu-link">
+                        <i data-lucide="shield-check"></i>
+                        <span>Bảo mật tài khoản</span>
+                    </a>
+
+                    <a href="lich-su-don-hang.html" class="account-menu-link active">
+                        <i data-lucide="package"></i>
+                        <span>Lịch sử đơn hàng</span>
+                    </a>
+
+                    <a href="/iPhone-Store/backend/process/logout.php"
+                       class="account-menu-link logout-link">
+                        <i data-lucide="log-out"></i>
+                        <span>Đăng xuất</span>
+                    </a>
+
+                </nav>
+            </aside>
+
+            <!-- ORDER CONTENT -->
+            <section class="account-content">
+
+                <div class="account-panel order-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Đơn hàng của tôi</h2>
+                            <p>Danh sách các đơn hàng bạn đã đặt tại iHub.</p>
+                        </div>
+
+                        <span class="panel-heading-icon">
+                            <i data-lucide="shopping-bag"></i>
+                        </span>
+                    </div>
+
+                    <!-- THỐNG KÊ -->
+                    <div class="order-statistics">
+
+                        <div class="order-stat-card">
+                            <div class="stat-icon">
+                                <i data-lucide="package"></i>
+                            </div>
+                            <div>
+                                <span>Tổng đơn hàng</span>
+                                <strong id="totalOrders">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="order-stat-card">
+                            <div class="stat-icon pending">
+                                <i data-lucide="clock"></i>
+                            </div>
+                            <div>
+                                <span>Chờ xác nhận</span>
+                                <strong id="pendingOrders">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="order-stat-card">
+                            <div class="stat-icon completed">
+                                <i data-lucide="check-circle"></i>
+                            </div>
+                            <div>
+                                <span>Đã giao</span>
+                                <strong id="completedOrders">0</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- BỘ LỌC -->
+                    <div class="order-toolbar">
+
+                        <div>
+                            <h3>Danh sách đơn hàng</h3>
+                            <p id="orderResultCount">Đang tải đơn hàng...</p>
+                        </div>
+
+                        <div class="order-filter">
+                            <label for="statusFilter">Trạng thái:</label>
+
+                            <select id="statusFilter">
+                                <option value="all">Tất cả đơn hàng</option>
+                                <option value="cho_xac_nhan">Chờ xác nhận</option>
+                                <option value="da_xac_nhan">Đã xác nhận</option>
+                                <option value="dang_giao">Đang giao</option>
+                                <option value="da_giao">Đã giao</option>
+                                <option value="da_huy">Đã hủy</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- DANH SÁCH ĐƠN -->
+                    <div id="orderList" class="order-list">
+
+                        <div class="order-loading">
+                            <i data-lucide="loader-circle"></i>
+                            <p>Đang tải lịch sử đơn hàng...</p>
+                        </div>
+
+                    </div>
+
+                    <!-- PHÂN TRANG -->
+                    <div id="orderPagination" class="order-pagination"></div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer id="footer" class="footer">
+    <div class="container footer-grid">
+
+        <div class="footer-col">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="smartphone"></i>
+                </div>
+                <span class="brand-name">iHub Store</span>
+            </div>
+
+            <p class="footer-desc">
+                Hệ thống bán lẻ iPhone chính hãng VN/A uy tín.
+                Cam kết chất lượng, bảo hành 1 đổi 1 chuẩn Apple.
+            </p>
+        </div>
+
+        <div class="footer-col">
+            <h4 class="footer-heading">Sản Phẩm</h4>
+            <ul class="footer-links">
+                <li><a href="../index.html#products">iPhone 18 Pro Max</a></li>
+                <li><a href="../index.html#products">iPhone 18 Pro</a></li>
+                <li><a href="../index.html#products">iPhone 18 Series</a></li>
+                <li><a href="../index.html#products">iPhone 17 Series</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4 class="footer-heading">Chính Sách</h4>
+            <ul class="footer-links">
+                <li><a href="#">Chính sách bảo hành</a></li>
+                <li><a href="#">Chính sách đổi trả</a></li>
+                <li><a href="#">Giao hàng & Thanh toán</a></li>
+                <li><a href="#">Trả góp 0%</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4 class="footer-heading">Tổng Đài Hỗ Trợ</h4>
+            <p class="contact-item">Gọi mua hàng: <strong>1800.6868</strong></p>
+            <p class="contact-item">Bảo hành: <strong>1800.6869</strong></p>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom border-top">
+        <p>© 2026 iHub Retailer. Tất cả quyền được bảo lưu.</p>
+    </div>
+</footer>
+
+<!-- MODAL CHI TIẾT ĐƠN HÀNG -->
+<div class="order-modal" id="orderModal" aria-hidden="true">
+
+    <div class="order-modal-overlay" data-close-modal></div>
+
+    <div class="order-modal-content">
+
+        <div class="order-modal-header">
+            <div>
+                <span>CHI TIẾT ĐƠN HÀNG</span>
+                <h2 id="modalOrderCode">Đơn hàng #---</h2>
+            </div>
+
+            <button type="button" class="modal-close" data-close-modal aria-label="Đóng">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <div class="order-modal-body" id="orderDetailContent">
+            <div class="order-loading">
+                <i data-lucide="loader-circle"></i>
+                <p>Đang tải chi tiết...</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="toast-message" id="toastMessage" role="status" aria-live="polite"></div>
+
+<script src="../assets/js/lich-su-don-hang.js"></script>
+<script src="../assets/js/script.js"></script>
+
+<script>
+    if (window.lucide) lucide.createIcons();
+</script>
+
+</body>
+</html>
