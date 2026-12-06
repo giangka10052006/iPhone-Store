@@ -1,168 +1,270 @@
+
 <!doctype html>
 <html lang="vi">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Tổng quan quản trị - iHub Admin</title>
-		<script src="https://unpkg.com/lucide@latest"></script>
-		<link rel="stylesheet" href="../../assets/css/admin-theme.css" />
-		<link rel="stylesheet" href="../../assets/css/dashboard.css" />
-	</head>
-	<body>
-		<div class="admin-layout">
-			<aside class="admin-sidebar">
-				<div class="sidebar-brand">
-					<div class="logo-icon">
-						<i data-lucide="smartphone"></i>
-					</div>
-					<div class="brand-info">
-						<span class="brand-name">iHub Admin</span>
-						<span class="brand-sub">APPLE AUTHORISED</span>
-					</div>
-				</div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan quản trị - iHub Admin</title>
 
-				<nav class="sidebar-nav">
-					<a href="dashboard.html" class="nav-item active">
-						<span class="nav-icon">📊</span>
-						<span>Tổng quan</span>
-					</a>
-					<a href="quan-ly-san-pham.html" class="nav-item">
-						<span class="nav-icon">📱</span>
-						<span>Quản lý sản phẩm</span>
-					</a>
-					<a href="quan-ly-khach-hang.html" class="nav-item">
-						<span class="nav-icon">👥</span>
-						<span>Quản lý khách hàng</span>
-					</a>
-					<a href="quan-ly-khuyen-mai.html" class="nav-item">
-						<span class="nav-icon">🏷️</span>
-						<span>Quản lý khuyến mãi</span>
-					</a>
-				</nav>
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-				<div class="sidebar-footer">
-					<a href="../../index.html" class="nav-item">
-						<span class="nav-icon">🏠</span>
-						<span>Về trang bán hàng</span>
-					</a>
-					<a href="../auth/dang-nhap.html" class="nav-item logout-btn" id="btnAdminLogout">
-						<span class="nav-icon">🚪</span>
-						<span>Đăng xuất</span>
-					</a>
-				</div>
-			</aside>
+    <link rel="stylesheet" href="../../assets/css/admin-theme.css">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+</head>
 
-			<main class="admin-main">
-				<header class="admin-topbar">
-					<div>
-						<span class="page-badge">IHUB ADMIN PANEL</span>
-						<h1 class="page-title">Tổng quan hệ thống</h1>
-						<p class="page-desc">Theo dõi tình hình kinh doanh, đơn hàng và sản phẩm trên website iHub.</p>
-					</div>
+<body>
+<div class="admin-layout">
 
-					<div class="admin-profile">
-						<div class="admin-avatar">AD</div>
-						<div class="admin-meta">
-							<strong id="adminName">Quản trị viên</strong>
-							<span>admin@ihub.vn</span>
-						</div>
-					</div>
-				</header>
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon">
+                <i data-lucide="smartphone"></i>
+            </div>
 
-				<section class="stats-grid">
-					<div class="stat-card">
-						<div class="stat-header">
-							<span class="stat-label">Doanh thu tháng này</span>
-							<span class="stat-icon-box">💰</span>
-						</div>
-						<div class="stat-value" id="statRevenue">489.500.000đ</div>
-						<div class="stat-trend positive">+12.5% so với tháng trước</div>
-					</div>
+            <div class="brand-info">
+                <span class="brand-name">iHub Admin</span>
+                <span class="brand-sub">APPLE AUTHORISED</span>
+            </div>
+        </div>
 
-					<div class="stat-card">
-						<div class="stat-header">
-							<span class="stat-label">Tổng đơn hàng</span>
-							<span class="stat-icon-box green">📦</span>
-						</div>
-						<div class="stat-value" id="statOrders">128</div>
-						<div class="stat-trend positive">14 đơn chờ xác nhận</div>
-					</div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span>Tổng quan</span>
+            </a>
 
-					<div class="stat-card">
-						<div class="stat-header">
-							<span class="stat-label">Sản phẩm đang bán</span>
-							<span class="stat-icon-box orange">📱</span>
-						</div>
-						<div class="stat-value" id="statProducts">36</div>
-						<div class="stat-trend neutral">3 sản phẩm sắp hết hàng</div>
-					</div>
+            <a href="quan-ly-san-pham.html" class="nav-item">
+                <span class="nav-icon">📱</span>
+                <span>Quản lý sản phẩm</span>
+            </a>
 
-					<div class="stat-card">
-						<div class="stat-header">
-							<span class="stat-label">Khách hàng thành viên</span>
-							<span class="stat-icon-box purple">👤</span>
-						</div>
-						<div class="stat-value" id="statCustomers">542</div>
-						<div class="stat-trend positive">+28 thành viên mới tuần này</div>
-					</div>
-				</section>
+            <a href="quan-ly-khach-hang.html" class="nav-item">
+                <span class="nav-icon">👥</span>
+                <span>Quản lý khách hàng</span>
+            </a>
 
-				<section class="dashboard-content-grid">
-					<div class="panel-card">
-						<div class="panel-header">
-							<div>
-								<h2>Đơn hàng gần đây</h2>
-								<p>Danh sách các đơn đặt hàng mới nhất cần theo dõi</p>
-							</div>
-							<button class="btn btn-outline" id="btnRefreshOrders">Làm mới</button>
-						</div>
+            <a href="quan-ly-khuyen-mai.html" class="nav-item">
+                <span class="nav-icon">🏷️</span>
+                <span>Quản lý khuyến mãi</span>
+            </a>
+        </nav>
 
-						<div class="table-wrapper">
-							<table class="admin-table">
-								<thead>
-									<tr>
-										<th>Mã đơn</th>
-										<th>Khách hàng</th>
-										<th>Sản phẩm</th>
-										<th>Tổng tiền</th>
-										<th>Trạng thái</th>
-									</tr>
-								</thead>
-								<tbody id="recentOrdersBody"></tbody>
-							</table>
-						</div>
-					</div>
+        <div class="sidebar-footer">
+            <a href="../../index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Về trang bán hàng</span>
+            </a>
 
-					<div class="side-panels">
-						<div class="panel-card">
-							<div class="panel-header">
-								<div>
-									<h2>Thao tác nhanh</h2>
-									<p>Chuyển nhanh đến các chức năng quản trị</p>
-								</div>
-							</div>
-							<div class="quick-actions">
-								<a href="quan-ly-san-pham.html" class="quick-btn">+ Thêm sản phẩm mới</a>
-								<a href="quan-ly-khuyen-mai.html" class="quick-btn">+ Tạo mã khuyến mãi</a>
-								<a href="quan-ly-khach-hang.html" class="quick-btn">Xem danh sách khách hàng</a>
-							</div>
-						</div>
+            <a href="../auth/dang-nhap.html"
+               class="nav-item logout-btn"
+               id="btnAdminLogout">
+                <span class="nav-icon">🚪</span>
+                <span>Đăng xuất</span>
+            </a>
+        </div>
+    </aside>
 
-						<div class="panel-card">
-							<div class="panel-header">
-								<div>
-									<h2>Cảnh báo tồn kho</h2>
-									<p>Các mẫu iPhone còn dưới 5 máy</p>
-								</div>
-							</div>
-							<ul class="low-stock-list" id="lowStockList"></ul>
-						</div>
-					</div>
-				</section>
-			</main>
-		</div>
+    <!-- MAIN -->
+    <main class="admin-main">
 
-		<script src="../../assets/js/dashboard.js"></script>
-		<script>lucide.createIcons();</script>
-	</body>
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+            <div>
+                <span class="page-badge">IHUB ADMIN PANEL</span>
+
+                <h1 class="page-title">Tổng quan hệ thống</h1>
+
+                <p class="page-desc">
+                    Theo dõi tình hình kinh doanh, đơn hàng và sản phẩm trên website iHub.
+                </p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar" id="adminAvatar">AD</div>
+
+                <div class="admin-meta">
+                    <strong id="adminName">Quản trị viên</strong>
+                    <span id="adminEmail">Đang tải thông tin...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- THỐNG KÊ -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Doanh thu tháng này</span>
+                    <span class="stat-icon-box">💰</span>
+                </div>
+
+                <div class="stat-value" id="statRevenue">--</div>
+
+                <div class="stat-trend neutral" id="revenueDescription">
+                    Đang cập nhật dữ liệu
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Tổng đơn hàng</span>
+                    <span class="stat-icon-box green">📦</span>
+                </div>
+
+                <div class="stat-value" id="statOrders">--</div>
+
+                <div class="stat-trend neutral" id="pendingOrders">
+                    Đang cập nhật dữ liệu
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Sản phẩm đang bán</span>
+                    <span class="stat-icon-box orange">📱</span>
+                </div>
+
+                <div class="stat-value" id="statProducts">--</div>
+
+                <div class="stat-trend neutral" id="lowStockCount">
+                    Đang cập nhật dữ liệu
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-label">Khách hàng thành viên</span>
+                    <span class="stat-icon-box purple">👤</span>
+                </div>
+
+                <div class="stat-value" id="statCustomers">--</div>
+
+                <div class="stat-trend neutral" id="newCustomers">
+                    Tổng tài khoản khách hàng
+                </div>
+            </div>
+
+        </section>
+
+        <!-- BIỂU ĐỒ -->
+        <section class="panel-card dashboard-chart-panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Doanh thu theo tháng</h2>
+                    <p>Thống kê doanh thu trong năm hiện tại</p>
+                </div>
+
+                <span class="page-badge" id="chartYear">Năm hiện tại</span>
+            </div>
+
+            <div class="chart-container" id="revenueChart">
+                <div class="dashboard-loading">
+                    Đang tải biểu đồ doanh thu...
+                </div>
+            </div>
+        </section>
+
+        <!-- NỘI DUNG DASHBOARD -->
+        <section class="dashboard-content-grid">
+
+            <!-- ĐƠN HÀNG -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Đơn hàng gần đây</h2>
+                        <p>Danh sách các đơn đặt hàng mới nhất</p>
+                    </div>
+
+                    <button class="btn btn-outline" id="btnRefreshOrders">
+                        <i data-lucide="refresh-cw"></i>
+                        Làm mới
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Sản phẩm</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentOrdersBody">
+                            <tr>
+                                <td colspan="5" class="text-center">
+                                    Đang tải đơn hàng...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SIDEBAR CONTENT -->
+            <div class="side-panels">
+
+                <!-- THAO TÁC NHANH -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Thao tác nhanh</h2>
+                            <p>Truy cập chức năng quản trị</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a href="quan-ly-san-pham.html" class="quick-btn">
+                            + Thêm sản phẩm mới
+                        </a>
+
+                        <a href="quan-ly-khuyen-mai.html" class="quick-btn">
+                            + Tạo mã khuyến mãi
+                        </a>
+
+                        <a href="quan-ly-khach-hang.html" class="quick-btn">
+                            Xem danh sách khách hàng
+                        </a>
+                    </div>
+                </div>
+
+                <!-- TỒN KHO -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Cảnh báo tồn kho</h2>
+                            <p>Các phiên bản iPhone còn dưới 5 máy</p>
+                        </div>
+                    </div>
+
+                    <ul class="low-stock-list" id="lowStockList">
+                        <li class="dashboard-loading">
+                            Đang kiểm tra tồn kho...
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="dashboard-footer">
+            <span>© iHub Admin Panel</span>
+            <span id="lastUpdated">Đang tải dữ liệu...</span>
+        </div>
+
+    </main>
+</div>
+
+<script src="../../assets/js/dashboard.js"></script>
+<script>
+    if (typeof lucide !== "undefined") {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
 </html>

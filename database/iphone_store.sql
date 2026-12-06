@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 03:44 PM
+-- Generation Time: Dec 06, 2026 at 04:48 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.3.37
 
@@ -50,7 +50,28 @@ INSERT INTO `chi_tiet_don_hang` (`ma_chi_tiet_don_hang`, `ma_don_hang`, `ma_chi_
 (4, 3, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00),
 (5, 4, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 1, 4990000.00),
 (6, 5, 'CT053', 'iPhone 13 Pro', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
-(7, 6, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00);
+(7, 6, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00),
+(11, 10, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 1, 4990000.00),
+(12, 11, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 1, 5990000.00),
+(13, 12, 'CT009', 'iPhone XS', 'Đen', '128GB', 6490000.00, 1, 6490000.00),
+(14, 13, 'CT013', 'iPhone XS Max', 'Đen', '128GB', 7490000.00, 1, 7490000.00),
+(18, 17, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 4, 19960000.00),
+(19, 18, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 5, 29950000.00),
+(20, 19, 'CT009', 'iPhone XS', 'Đen', '128GB', 6490000.00, 4, 25960000.00),
+(21, 20, 'CT013', 'iPhone XS Max', 'Đen', '128GB', 7490000.00, 5, 37450000.00),
+(22, 21, 'CT017', 'iPhone 11', 'Đen', '128GB', 7990000.00, 4, 31960000.00),
+(23, 22, 'CT019', 'iPhone 11', 'Xanh', '256GB', 9990000.00, 5, 49950000.00),
+(25, 14, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 4, 19960000.00),
+(26, 14, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 4, 23960000.00),
+(27, 14, 'CT009', 'iPhone XS', 'Đen', '128GB', 6490000.00, 2, 12980000.00),
+(28, 15, 'CT001', 'iPhone X', 'Đen', '128GB', 4990000.00, 5, 24950000.00),
+(29, 15, 'CT005', 'iPhone XR', 'Đen', '128GB', 5990000.00, 4, 23960000.00),
+(30, 15, 'CT009', 'iPhone XS', 'Đen', '128GB', 6490000.00, 3, 19470000.00),
+(32, 24, 'CT141', 'iPhone Duo', 'Đen', '128GB', 64990000.00, 1, 64990000.00),
+(33, 25, 'CT142', 'iPhone Duo', 'Bạc', '128GB', 64990000.00, 1, 64990000.00),
+(34, 26, 'CT143', 'iPhone Duo', 'Xanh', '256GB', 69990000.00, 1, 69990000.00),
+(35, 27, 'CT144', 'iPhone Duo', 'Vàng', '256GB', 69990000.00, 1, 69990000.00),
+(36, 28, 'CT143', 'iPhone Duo', 'Xanh', '256GB', 69990000.00, 1, 69990000.00);
 
 -- --------------------------------------------------------
 
@@ -232,10 +253,10 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT138', 'SP035', 'Bạc', '128GB', 34990000.00, 15),
 ('CT139', 'SP035', 'Xanh', '256GB', 36990000.00, 10),
 ('CT140', 'SP035', 'Vàng', '256GB', 36990000.00, 10),
-('CT141', 'SP036', 'Đen', '128GB', 49990000.00, 20),
-('CT142', 'SP036', 'Bạc', '128GB', 49990000.00, 15),
-('CT143', 'SP036', 'Xanh', '256GB', 51990000.00, 10),
-('CT144', 'SP036', 'Vàng', '256GB', 51990000.00, 10);
+('CT141', 'SP036', 'Đen', '128GB', 64990000.00, 20),
+('CT142', 'SP036', 'Bạc', '128GB', 64990000.00, 15),
+('CT143', 'SP036', 'Xanh', '256GB', 69990000.00, 10),
+('CT144', 'SP036', 'Vàng', '256GB', 69990000.00, 10);
 
 -- --------------------------------------------------------
 
@@ -273,9 +294,23 @@ INSERT INTO `don_hang` (`ma_don_hang`, `ma_khach_hang`, `ma_giam_gia_id`, `ma_co
 (4, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 4990000.00, 0.00, 4990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:10:09'),
 (5, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:15:02'),
 (6, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'banking', 5990000.00, 0.00, 5990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-05 01:46:40'),
-(7, 5, 1, 'IHUB10', 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 14970000.00, 1497000.00, 13473000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:25:13'),
-(8, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 14980000.00, 0.00, 14980000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:50:42'),
-(9, 5, NULL, NULL, 'Nguyễn Đức Giang', '0987654321', 'XW3F+F3', NULL, 'cod', 6490000.00, 0.00, 6490000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-06 19:51:07');
+(10, 5, NULL, NULL, 'Khách hàng mẫu Dashboard', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T07_2026', 'banking', 4990000.00, 0.00, 4990000.00, 'da_giao', 'da_thanh_toan', '2026-07-15 10:00:00', '2026-07-15 10:00:00'),
+(11, 5, NULL, NULL, 'Khách hàng mẫu Dashboard', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T08_2026', 'banking', 5990000.00, 0.00, 5990000.00, 'da_giao', 'da_thanh_toan', '2026-08-15 10:00:00', '2026-08-15 10:00:00'),
+(12, 5, NULL, NULL, 'Khách hàng mẫu Dashboard', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T09_2026', 'banking', 6490000.00, 0.00, 6490000.00, 'da_giao', 'da_thanh_toan', '2026-09-15 10:00:00', '2026-09-15 10:00:00'),
+(13, 5, NULL, NULL, 'Khách hàng mẫu Dashboard', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T10_2026', 'banking', 7490000.00, 0.00, 7490000.00, 'da_giao', 'da_thanh_toan', '2026-10-15 10:00:00', '2026-10-15 10:00:00'),
+(14, 5, NULL, NULL, 'Nguyễn Minh Anh', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T11_2026', 'banking', 56900000.00, 0.00, 56900000.00, 'da_giao', 'da_thanh_toan', '2026-11-15 10:00:00', '2026-11-15 10:00:00'),
+(15, 5, NULL, NULL, 'Nguyễn Minh Anh', '0900000001', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T12_2026', 'banking', 68380000.00, 0.00, 68380000.00, 'da_giao', 'da_thanh_toan', '2026-12-05 10:00:00', '2026-12-05 10:00:00'),
+(17, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T01_2026', 'banking', 19960000.00, 0.00, 19960000.00, 'da_giao', 'da_thanh_toan', '2026-01-15 10:00:00', '2026-01-15 10:00:00'),
+(18, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T02_2026', 'banking', 29950000.00, 0.00, 29950000.00, 'da_giao', 'da_thanh_toan', '2026-02-15 10:00:00', '2026-02-15 10:00:00'),
+(19, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T03_2026', 'banking', 25960000.00, 0.00, 25960000.00, 'da_giao', 'da_thanh_toan', '2026-03-15 10:00:00', '2026-03-15 10:00:00'),
+(20, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T04_2026', 'banking', 37450000.00, 0.00, 37450000.00, 'da_giao', 'da_thanh_toan', '2026-04-15 10:00:00', '2026-04-15 10:00:00'),
+(21, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T05_2026', 'banking', 31960000.00, 0.00, 31960000.00, 'da_giao', 'da_thanh_toan', '2026-05-15 10:00:00', '2026-05-15 10:00:00'),
+(22, 5, NULL, NULL, 'Khách hàng kiểm thử Dashboard', '0987654321', 'Đơn hàng kiểm thử Dashboard', 'DASHBOARD_DEMO_T06_2026', 'banking', 49950000.00, 0.00, 49950000.00, 'da_giao', 'da_thanh_toan', '2026-06-15 10:00:00', '2026-06-15 10:00:00'),
+(24, 5, NULL, NULL, 'Trần Minh Hoàng', '0912345601', 'Số 12 Nguyễn Trãi, Thanh Xuân, Hà Nội', 'DASHBOARD_DUO_01_2026', 'banking', 64990000.00, 0.00, 64990000.00, 'da_giao', 'da_thanh_toan', '2026-11-08 09:30:00', '2026-11-08 09:30:00'),
+(25, 5, NULL, NULL, 'Nguyễn Thu Hà', '0912345602', 'Số 25 Cầu Giấy, Hà Nội', 'DASHBOARD_DUO_02_2026', 'banking', 64990000.00, 0.00, 64990000.00, 'da_giao', 'da_thanh_toan', '2026-11-22 14:15:00', '2026-11-22 14:15:00'),
+(26, 5, NULL, NULL, 'Lê Đức Anh', '0912345603', 'Số 18 Lê Lợi, Thanh Hóa', 'DASHBOARD_DUO_03_2026', 'banking', 69990000.00, 0.00, 69990000.00, 'da_giao', 'da_thanh_toan', '2026-12-02 10:20:00', '2026-12-02 10:20:00'),
+(27, 5, NULL, NULL, 'Phạm Quỳnh Trang', '0912345604', 'Số 36 Trần Phú, Hà Đông, Hà Nội', 'DASHBOARD_DUO_04_2026', 'banking', 69990000.00, 0.00, 69990000.00, 'da_giao', 'da_thanh_toan', '2026-12-04 15:40:00', '2026-12-04 15:40:00'),
+(28, 5, NULL, NULL, 'Hoàng Tuấn Kiệt', '0912345605', 'Số 50 Nguyễn Huệ, Hà Nội', 'DASHBOARD_DUO_05_2026', 'banking', 69990000.00, 0.00, 69990000.00, 'da_giao', 'da_thanh_toan', '2026-12-06 11:10:00', '2026-12-06 11:10:00');
 
 -- --------------------------------------------------------
 
@@ -327,7 +362,14 @@ CREATE TABLE `ma_giam_gia` (
 
 INSERT INTO `ma_giam_gia` (`id`, `ma_code`, `ten_khuyen_mai`, `pham_vi_ap_dung`, `mo_ta`, `loai_giam_gia`, `gia_tri_giam`, `don_hang_toi_thieu`, `giam_toi_da`, `ngay_bat_dau`, `ngay_ket_thuc`, `so_luong`, `da_su_dung`, `trang_thai`, `ngay_tao`) VALUES
 (1, 'IHUB10', NULL, 'all', NULL, 'percent', 10.00, 5000000.00, 2000000.00, NULL, NULL, 100, 2, 1, '2026-12-05 00:34:05'),
-(2, 'IHUB500K', NULL, 'all', NULL, 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05');
+(2, 'IHUB500K', NULL, 'all', NULL, 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05'),
+(4, 'IHUB15', 'Ưu đãi thành viên 15%', 'all', 'Giảm 15% cho đơn hàng từ 8 triệu đồng', 'percent', 15.00, 8000000.00, 3000000.00, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 100, 12, 1, '2026-12-06 22:13:53'),
+(5, 'IPHONE1M', 'Ưu đãi iPhone giảm 1 triệu', 'all', 'Giảm trực tiếp 1 triệu cho đơn từ 15 triệu đồng', 'fixed', 1000000.00, 15000000.00, NULL, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 50, 5, 1, '2026-12-06 22:13:53'),
+(6, 'FLASH300', 'Flash Sale cuối năm', 'all', 'Giảm 300 nghìn cho đơn hàng từ 4 triệu đồng', 'fixed', 300000.00, 4000000.00, NULL, '2026-12-01 00:00:00', '2026-12-10 23:59:59', 30, 8, 1, '2026-12-06 22:13:53'),
+(7, 'VIP20', 'Đặc quyền khách hàng VIP', 'all', 'Giảm 20% cho đơn hàng từ 20 triệu đồng', 'percent', 20.00, 20000000.00, 5000000.00, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 20, 3, 1, '2026-12-06 22:13:54'),
+(8, 'NEWYEAR10', 'Chào năm mới 2027', 'all', 'Ưu đãi năm mới giảm 10% cho đơn từ 5 triệu đồng', 'percent', 10.00, 5000000.00, 1500000.00, '2026-12-20 00:00:00', '2027-01-10 23:59:59', 200, 0, 1, '2026-12-06 22:13:54'),
+(9, 'WELCOME5', 'Chào mừng khách hàng mới', 'all', 'Giảm 5% cho đơn từ 3 triệu đồng', 'percent', 5.00, 3000000.00, 500000.00, '2026-11-01 00:00:00', '2026-11-30 23:59:59', 100, 25, 1, '2026-12-06 22:13:54'),
+(10, 'SUMMER500', 'Ưu đãi mùa hè', 'all', 'Giảm 500 nghìn cho đơn từ 5 triệu đồng', 'fixed', 500000.00, 5000000.00, NULL, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 50, 0, 0, '2026-12-06 22:13:54');
 
 -- --------------------------------------------------------
 
@@ -354,7 +396,19 @@ CREATE TABLE `nguoi_dung` (
 
 INSERT INTO `nguoi_dung` (`id`, `ho_ten`, `email`, `mat_khau`, `so_dien_thoai`, `gioi_tinh`, `ngay_sinh`, `dia_chi`, `vai_tro`, `ngay_tao`) VALUES
 (4, 'Admin', 'admin@gmail.com', '$2y$10$77LYYeaJWvJ3BZbExRmWkeCkpXNfp0hmzm/Uu1QEtHe7xmBdnM7/i', '0987654321', NULL, NULL, NULL, 'admin', '2026-12-01 17:24:17'),
-(5, 'Đức Giang', 'giangka20061005@gmail.com', '$2y$10$Eckl/ehQvLBlCFyb1SSMter0w3ojIb5YkJ9O.3PXfWkAcpPwrNK1e', '0362611815', 'Nam', NULL, 'XW3F+F4', 'customer', '2026-12-01 17:26:06');
+(5, 'Đức Giang', 'giangka20061005@gmail.com', '$2y$10$Eckl/ehQvLBlCFyb1SSMter0w3ojIb5YkJ9O.3PXfWkAcpPwrNK1e', '0362611815', 'Nam', NULL, 'XW3F+F4', 'customer', '2026-12-01 17:26:06'),
+(7, 'Nguyễn Minh Anh', 'minhanh.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345001', 'Nam', '2003-04-12', 'Hà Nội', 'customer', '2026-12-05 02:15:00'),
+(8, 'Trần Thu Hà', 'thuha.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345002', 'Nữ', '2004-08-20', 'Hà Nam', 'customer', '2026-12-04 03:20:00'),
+(9, 'Lê Hoàng Nam', 'hoangnam.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345003', 'Nam', '2002-02-15', 'Thanh Hóa', 'customer', '2026-12-03 04:30:00'),
+(10, 'Phạm Ngọc Lan', 'ngoclan.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345004', 'Nữ', '2003-11-09', 'Ninh Bình', 'customer', '2026-12-02 01:30:00'),
+(11, 'Đỗ Đức Anh', 'ducanh.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345005', 'Nam', '2001-06-17', 'Hải Phòng', 'customer', '2026-12-01 07:00:00'),
+(12, 'Vũ Khánh Linh', 'khanhlinh.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345006', 'Nữ', '2004-03-22', 'Hà Nội', 'customer', '2026-11-28 02:00:00'),
+(13, 'Ngô Quang Huy', 'quanghuy.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345007', 'Nam', '2002-09-11', 'Bắc Ninh', 'customer', '2026-11-25 03:00:00'),
+(14, 'Bùi Phương Thảo', 'phuongthao.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345008', 'Nữ', '2003-07-05', 'Nam Định', 'customer', '2026-11-22 08:00:00'),
+(15, 'Đặng Tuấn Kiệt', 'tuankiet.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345009', 'Nam', '2001-12-19', 'Hưng Yên', 'customer', '2026-11-18 01:00:00'),
+(16, 'Hoàng Mai Chi', 'maichi.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345010', 'Nữ', '2004-01-30', 'Hà Nội', 'customer', '2026-11-15 06:00:00'),
+(17, 'Phan Thành Đạt', 'thanhdat.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345011', 'Nam', '2002-05-14', 'Thanh Hóa', 'customer', '2026-11-10 02:30:00'),
+(18, 'Đinh Ngọc Mai', 'ngocmai.demo@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0912345012', 'Nữ', '2003-10-08', 'Hà Nam', 'customer', '2026-11-05 09:00:00');
 
 -- --------------------------------------------------------
 
@@ -427,7 +481,7 @@ INSERT INTO `san_pham` (`ma_san_pham`, `ten_san_pham`, `hinh_anh`, `gia_co_ban`,
 ('SP033', 'iPhone 17 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRf-PcXbAUwUBWZeplvh_7cmCZUGJujxlDeR_406u5bg&s=10', 30990000.00, 1),
 ('SP034', 'iPhone 18 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdpee4Stx0aMAuMG13HA0x7uMVS0eJbMLFvGbk2l6Ieg&s', 31990000.00, 1),
 ('SP035', 'iPhone 18 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQvt-fmQGTp6qmng-bIxp7beimgwEOnkI7Q_u7c1NKDg&s=10', 34990000.00, 1),
-('SP036', 'iPhone Duo', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP0L-yoPNVevaeQKh4Fkrw-BsBUrX2Shgyhex1K32E0Q&s=10', 49990000.00, 1);
+('SP036', 'iPhone Duo', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP0L-yoPNVevaeQKh4Fkrw-BsBUrX2Shgyhex1K32E0Q&s=10', 64990000.00, 1);
 
 --
 -- Indexes for dumped tables
@@ -528,7 +582,7 @@ ALTER TABLE `ma_giam_gia`
 -- AUTO_INCREMENT for table `nguoi_dung`
 --
 ALTER TABLE `nguoi_dung`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT for table `password_reset_otps`
