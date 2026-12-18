@@ -1,13 +1,113 @@
 const API_BASE = "../../../backend/api/products";
-const CATEGORIES = [
+const CATEGORY_STORAGE_KEY = "ihub_admin_categories_v1";
+const PRODUCT_CATEGORY_MAP_KEY = "ihub_admin_product_categories_v1";
+const INACTIVE_PRODUCTS_KEY = "ihub_admin_inactive_products_v1";
+const STATE_PREFIX = "IHUB_STATE:";
+const DEFAULT_CATEGORIES = [
 	"iPhone 15 Series",
 	"iPhone 16 Series",
 	"iPhone 17 Series",
 	"iPhone khác",
 ];
 
+function readFallbackState() {
+	try {
+		if (window.name && window.name.startsWith(STATE_PREFIX)) {
+			return JSON.parse(window.name.slice(STATE_PREFIX.length)) || {};
+		}
+	} catch (_) {}
+	return window.__ihubMemoryState || {};
+}
+
+function writeFallbackState(patch) {
+	const next = { ...readFallbackState(), ...patch };
+	window.__ihubMemoryState = next;
+	try {
+		window.name = STATE_PREFIX + JSON.stringify(next);
+	} catch (_) {}
+}
+
+function loadCategories() {
+	try {
+		const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
+		const parsed = raw ? JSON.parse(raw) : null;
+		if (Array.isArray(parsed) && parsed.length) {
+			return parsed.map((x) => String(x).trim()).filter(Boolean);
+		}
+	} catch (_) {}
+
+	const fallback = readFallbackState();
+	if (Array.isArray(fallback.categories) && fallback.categories.length) {
+		return fallback.categories.map((x) => String(x).trim()).filter(Boolean);
+	}
+	if (Array.isArray(fallback.categoriesMeta) && fallback.categoriesMeta.length) {
+		const activeNames = fallback.categoriesMeta
+			.filter((x) => x && x.status === "active" && x.name)
+			.map((x) => String(x.name).trim());
+		if (activeNames.length) return activeNames;
+	}
+
+	return [...DEFAULT_CATEGORIES];
+}
+
+function getCategories() {
+	return loadCategories();
+}
+
+function loadProductCategoryMap() {
+	try {
+		const raw = localStorage.getItem(PRODUCT_CATEGORY_MAP_KEY);
+		const parsed = raw ? JSON.parse(raw) : null;
+		if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+			return parsed;
+		}
+	} catch (_) {}
+
+	const fallback = readFallbackState();
+	if (
+		fallback.productCategories &&
+		typeof fallback.productCategories === "object"
+	) {
+		return fallback.productCategories;
+	}
+	return {};
+}
+
+function saveProductCategory(code, category) {
+	if (!code || !category) return;
+	const map = loadProductCategoryMap();
+	map[code] = category;
+	try {
+		localStorage.setItem(PRODUCT_CATEGORY_MAP_KEY, JSON.stringify(map));
+	} catch (_) {}
+	writeFallbackState({ productCategories: map });
+}
+
+function loadInactiveProducts() {
+	try {
+		const raw = localStorage.getItem(INACTIVE_PRODUCTS_KEY);
+		const parsed = raw ? JSON.parse(raw) : null;
+		if (Array.isArray(parsed)) return parsed;
+	} catch (_) {}
+
+	const fallback = readFallbackState();
+	if (Array.isArray(fallback.inactiveProducts)) {
+		return fallback.inactiveProducts;
+	}
+	return [];
+}
+
+function saveInactiveProducts(list) {
+	const clean = Array.isArray(list) ? list : [];
+	inactiveProducts = clean;
+	try {
+		localStorage.setItem(INACTIVE_PRODUCTS_KEY, JSON.stringify(clean));
+	} catch (_) {}
+	writeFallbackState({ inactiveProducts: clean });
+}
+
 let products = [];
-let inactiveProducts = [];
+let inactiveProducts = loadInactiveProducts();
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
@@ -21,18 +121,37 @@ const escapeHTML = (s) =>
 	);
 
 function inferCategory(name) {
-	const s = String(name || "").toLowerCase();
-	if (s.includes("iphone 15")) return "iPhone 15 Series";
-	if (s.includes("iphone 16")) return "iPhone 16 Series";
-	if (s.includes("iphone 17")) return "iPhone 17 Series";
-	return "iPhone khác";
+	const categories = getCategories();
+	const s = String(name || "").trim().toLowerCase();
+	const customMatch = categories.find((cat) => {
+		const lower = cat.toLowerCase();
+		if (lower === "iphone khác") return false;
+		const key = lower
+			.replace(/^iphone\s+/i, "")
+			.replace(/\s*series$/i, "")
+			.trim();
+		return key && s.includes(key);
+	});
+	if (customMatch) return customMatch;
+
+	if (s.includes("iphone 15") && categories.includes("iPhone 15 Series"))
+		return "iPhone 15 Series";
+	if (s.includes("iphone 16") && categories.includes("iPhone 16 Series"))
+		return "iPhone 16 Series";
+	if (s.includes("iphone 17") && categories.includes("iPhone 17 Series"))
+		return "iPhone 17 Series";
+
+	return categories.includes("iPhone khác")
+		? "iPhone khác"
+		: categories[0] || "iPhone khác";
 }
 
 function resolveImageUrl(src) {
 	const val = String(src || "").trim();
 	if (!val) return "https://placehold.co/100x100/f5f5f7/333333?text=iPhone";
 	if (/^(https?:\/\/|data:|\/)/i.test(val)) return val;
-	if (val.startsWith("frontend/")) return `../../${val.replace(/^frontend\//, "")}`;
+	if (val.startsWith("frontend/"))
+		return `../../${val.replace(/^frontend\//, "")}`;
 	if (val.startsWith("assets/")) return `../../${val}`;
 	return val;
 }
@@ -46,31 +165,60 @@ function toast(msg) {
 }
 
 function refreshCategories() {
-	const old = $("categoryFilter")?.value || "";
+	const categories = getCategories();
+	const oldFilter = $("categoryFilter")?.value || "";
+	const oldModal = $("category")?.value || "";
 	const defaultOption = '<option value="">Tất cả danh mục</option>';
-	const extraOptions = CATEGORIES.map(
-		(c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`,
-	).join("");
+	const extraOptions = categories
+		.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`)
+		.join("");
 
 	if ($("categoryFilter")) {
 		$("categoryFilter").innerHTML = defaultOption + extraOptions;
-		$("categoryFilter").value = CATEGORIES.includes(old) ? old : "";
+		$("categoryFilter").value = categories.includes(oldFilter) ? oldFilter : "";
 	}
 	if ($("category")) {
 		$("category").innerHTML =
 			'<option value="">Chọn danh mục</option>' + extraOptions;
+		if (oldModal && categories.includes(oldModal)) {
+			$("category").value = oldModal;
+		}
 	}
 }
 
+window.addEventListener("storage", (e) => {
+	if (
+		e.key === CATEGORY_STORAGE_KEY ||
+		e.key === PRODUCT_CATEGORY_MAP_KEY ||
+		e.key === INACTIVE_PRODUCTS_KEY
+	) {
+		if (e.key === INACTIVE_PRODUCTS_KEY) {
+			inactiveProducts = loadInactiveProducts();
+		}
+		refreshCategories();
+		render();
+	}
+});
+
+document.addEventListener("visibilitychange", () => {
+	if (document.visibilityState === "visible") {
+		inactiveProducts = loadInactiveProducts();
+		refreshCategories();
+		render();
+	}
+});
+
 function flattenProducts(items) {
+	const categoryMap = loadProductCategoryMap();
 	return items.map((sp) => {
 		const v = (sp.variants && sp.variants[0]) || {};
+		const mappedCat = categoryMap[sp.ma_san_pham];
 		return {
 			ma_san_pham: sp.ma_san_pham,
 			ma_chi_tiet: v.ma_chi_tiet || "",
 			code: sp.ma_san_pham,
 			name: sp.ten_san_pham,
-			category: inferCategory(sp.ten_san_pham),
+			category: mappedCat || inferCategory(sp.ten_san_pham),
 			image: sp.hinh_anh || "",
 			color: v.mau_sac || "Mặc định",
 			storage: v.dung_luong || "128GB",
@@ -87,9 +235,10 @@ function flattenProducts(items) {
 
 function syncInactiveInProducts(activeList) {
 	const activeIds = new Set(activeList.map((item) => item.ma_san_pham));
-	inactiveProducts = inactiveProducts.filter(
+	const persistedInactive = loadInactiveProducts().filter(
 		(item) => !activeIds.has(item.ma_san_pham),
 	);
+	saveInactiveProducts(persistedInactive);
 	return [...activeList, ...inactiveProducts];
 }
 
@@ -184,6 +333,7 @@ function render() {
 }
 
 function openModal(product) {
+	refreshCategories();
 	if ($("productForm")) $("productForm").reset();
 	if ($("formError")) $("formError").textContent = "";
 	if ($("originalCode")) {
@@ -297,17 +447,17 @@ if ($("productRows")) {
 
 				if (nextStatus === 0) {
 					const updatedInactive = { ...p, status: "Ngừng kinh doanh" };
-					inactiveProducts = [
+					saveInactiveProducts([
 						...inactiveProducts.filter((x) => x.ma_san_pham !== p.ma_san_pham),
 						updatedInactive,
-					];
+					]);
 					products = products.map((x) =>
 						x.ma_san_pham === p.ma_san_pham ? updatedInactive : x,
 					);
 					render();
 				} else {
-					inactiveProducts = inactiveProducts.filter(
-						(x) => x.ma_san_pham !== p.ma_san_pham,
+					saveInactiveProducts(
+						inactiveProducts.filter((x) => x.ma_san_pham !== p.ma_san_pham),
 					);
 					await fetchProducts();
 				}
@@ -329,8 +479,8 @@ if ($("productRows")) {
 				const data = await res.json();
 				if (!res.ok || !data.success) throw new Error(data.message);
 
-				inactiveProducts = inactiveProducts.filter(
-					(x) => x.ma_san_pham !== p.ma_san_pham,
+				saveInactiveProducts(
+					inactiveProducts.filter((x) => x.ma_san_pham !== p.ma_san_pham),
 				);
 				await fetchProducts();
 				toast("Đã xóa sản phẩm.");
@@ -414,22 +564,29 @@ if ($("productForm")) {
 				status: selectedStatusLabel,
 			};
 
+			saveProductCategory(savedItem.ma_san_pham, savedItem.category);
+
 			if (statusInt === 0) {
-				inactiveProducts = [
+				saveInactiveProducts([
 					...inactiveProducts.filter(
 						(x) => x.ma_san_pham !== savedItem.ma_san_pham,
 					),
 					savedItem,
-				];
+				]);
 			} else {
-				inactiveProducts = inactiveProducts.filter(
-					(x) => x.ma_san_pham !== savedItem.ma_san_pham,
+				saveInactiveProducts(
+					inactiveProducts.filter(
+						(x) => x.ma_san_pham !== savedItem.ma_san_pham,
+					),
 				);
 			}
 
 			closeModal();
 			await fetchProducts();
-			if (statusInt === 0 && !products.some((x) => x.ma_san_pham === savedItem.ma_san_pham)) {
+			if (
+				statusInt === 0 &&
+				!products.some((x) => x.ma_san_pham === savedItem.ma_san_pham)
+			) {
 				products = [...products, savedItem];
 				render();
 			}
