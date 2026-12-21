@@ -9,6 +9,7 @@ const ORDER_HISTORY_API =
 const ORDER_DETAIL_API = "/iPhone-Store/backend/api/order/get-order-detail.php";
 
 const USER_INFO_API = "/iPhone-Store/backend/api/user/get-user-info.php";
+const CANCEL_ORDER_API = "/iPhone-Store/backend/api/order/cancel-order.php";
 
 // 2. BIẾN TOÀN CỤC
 let allOrders = [];
@@ -438,13 +439,28 @@ function renderOrderList() {
 
                 <div class="order-card-actions">
                     <button
-                        type="button"
-                        class="btn-order-detail"
-                        data-order-id="${orderId}"
-                    >
-                        <i data-lucide="eye"></i>
-                        Xem chi tiết
-                    </button>
+												type="button"
+												class="btn-order-detail"
+												data-order-id="${orderId}"
+										>
+												<i data-lucide="eye"></i>
+												Xem chi tiết
+										</button>
+
+										${
+											order.trang_thai === "cho_xac_nhan"
+												? `
+												<button
+														type="button"
+														class="btn-cancel-order"
+														data-cancel-id="${orderId}"
+												>
+														<i data-lucide="x-circle"></i>
+														Hủy đơn hàng
+												</button>
+												`
+												: ""
+										}
                 </div>
 
             </article>
@@ -458,6 +474,15 @@ function renderOrderList() {
 			const orderId = this.dataset.orderId;
 
 			loadOrderDetail(orderId);
+		});
+	});
+
+	// Gắn sự kiện hủy đơn hàng
+	document.querySelectorAll("[data-cancel-id]").forEach((button) => {
+		button.addEventListener("click", function () {
+			const orderId = this.dataset.cancelId;
+
+			cancelOrder(orderId);
 		});
 	});
 
@@ -855,4 +880,66 @@ function closeOrderModal() {
 	modal.setAttribute("aria-hidden", "true");
 
 	document.body.style.overflow = "";
+}
+
+
+// =====================================================
+// 19. HỦY ĐƠN HÀNG
+// =====================================================
+
+async function cancelOrder(orderId) {
+
+    // 1. Xác nhận trước khi hủy
+    const confirmed = confirm(
+        `Bạn có chắc chắn muốn hủy đơn hàng #${orderId}?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        // 2. Gửi yêu cầu đến API
+        const response = await fetch(CANCEL_ORDER_API, {
+            method: "POST",
+
+            credentials: "same-origin",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                order_id: Number(orderId)
+            })
+        });
+
+        // 3. Nhận kết quả từ API
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Không thể hủy đơn hàng!"
+            );
+        }
+
+        // 4. Thông báo thành công
+        showOrderToast(
+            "Hủy đơn hàng thành công!",
+            "success"
+        );
+
+        // 5. Tải lại danh sách đơn hàng
+        await loadOrderHistory();
+
+    } catch (error) {
+
+        console.error("Lỗi hủy đơn hàng:", error);
+
+        showOrderToast(
+            error.message,
+            "error"
+        );
+    }
 }
