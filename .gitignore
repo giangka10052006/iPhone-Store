@@ -1,2 +1,4 @@
 # Bảo mật thông tin Gmail SMTP
 backend/mail/mail-config.php
+# Bảo mật thông tin VNPay
+backend/config/vnpay.php
