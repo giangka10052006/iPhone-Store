@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 21, 2026 at 01:12 PM
+-- Generation Time: Dec 21, 2026 at 04:49 PM
 -- Server version: 10.11.19-MariaDB
 -- PHP Version: 8.3.37
 
@@ -45,7 +45,15 @@ CREATE TABLE `chi_tiet_don_hang` (
 
 INSERT INTO `chi_tiet_don_hang` (`ma_chi_tiet_don_hang`, `ma_don_hang`, `ma_chi_tiet`, `ten_san_pham`, `mau_sac`, `dung_luong`, `don_gia`, `so_luong`, `thanh_tien`) VALUES
 (1, 1, 'CT033', 'iPhone 12', 'Đen', '128GB', 8990000.00, 1, 8990000.00),
-(2, 2, 'CT053', 'iPhone 13 Pro', 'Đen', '128GB', 13990000.00, 1, 13990000.00);
+(2, 2, 'CT053', 'iPhone 13 Pro', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
+(3, 3, 'CT041', 'iPhone 12 Pro Max', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
+(4, 4, 'CT041', 'iPhone 12 Pro Max', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
+(5, 5, 'CT049', 'iPhone 13', 'Đen', '128GB', 10990000.00, 1, 10990000.00),
+(6, 6, 'CT045', 'iPhone 13 mini', 'Đen', '128GB', 8990000.00, 1, 8990000.00),
+(7, 7, 'CT077', 'iPhone 15', 'Đen', '128GB', 14990000.00, 1, 14990000.00),
+(8, 8, 'CT053', 'iPhone 13 Pro', 'Đen', '128GB', 13990000.00, 1, 13990000.00),
+(9, 9, 'CT069', 'iPhone 14 Pro', 'Đen', '128GB', 16990000.00, 1, 16990000.00),
+(10, 10, 'CT069', 'iPhone 14 Pro', 'Đen', '128GB', 16990000.00, 1, 16990000.00);
 
 -- --------------------------------------------------------
 
@@ -120,15 +128,15 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT038', 'SP010', 'Bạc', '128GB', 11990000.00, 15),
 ('CT039', 'SP010', 'Xanh', '256GB', 13990000.00, 10),
 ('CT040', 'SP010', 'Vàng', '256GB', 13990000.00, 10),
-('CT041', 'SP011', 'Đen', '128GB', 13990000.00, 20),
+('CT041', 'SP011', 'Đen', '128GB', 13990000.00, 18),
 ('CT042', 'SP011', 'Bạc', '128GB', 13990000.00, 15),
 ('CT043', 'SP011', 'Xanh', '256GB', 15990000.00, 10),
 ('CT044', 'SP011', 'Vàng', '256GB', 15990000.00, 10),
-('CT045', 'SP012', 'Đen', '128GB', 8990000.00, 20),
+('CT045', 'SP012', 'Đen', '128GB', 8990000.00, 19),
 ('CT046', 'SP012', 'Bạc', '128GB', 8990000.00, 15),
 ('CT047', 'SP012', 'Xanh', '256GB', 10990000.00, 10),
 ('CT048', 'SP012', 'Vàng', '256GB', 10990000.00, 10),
-('CT049', 'SP013', 'Đen', '128GB', 10990000.00, 20),
+('CT049', 'SP013', 'Đen', '128GB', 10990000.00, 19),
 ('CT050', 'SP013', 'Bạc', '128GB', 10990000.00, 15),
 ('CT051', 'SP013', 'Xanh', '256GB', 12990000.00, 10),
 ('CT052', 'SP013', 'Vàng', '256GB', 12990000.00, 10),
@@ -148,7 +156,7 @@ INSERT INTO `chi_tiet_san_pham` (`ma_chi_tiet`, `ma_san_pham`, `mau_sac`, `dung_
 ('CT066', 'SP017', 'Bạc', '128GB', 13990000.00, 15),
 ('CT067', 'SP017', 'Xanh', '256GB', 15990000.00, 10),
 ('CT068', 'SP017', 'Vàng', '256GB', 15990000.00, 10),
-('CT069', 'SP018', 'Đen', '128GB', 16990000.00, 20),
+('CT069', 'SP018', 'Đen', '128GB', 16990000.00, 18),
 ('CT070', 'SP018', 'Bạc', '128GB', 16990000.00, 15),
 ('CT071', 'SP018', 'Xanh', '256GB', 18990000.00, 10),
 ('CT072', 'SP018', 'Vàng', '256GB', 18990000.00, 10),
@@ -247,16 +255,26 @@ CREATE TABLE `don_hang` (
   `trang_thai` varchar(30) NOT NULL DEFAULT 'cho_xac_nhan',
   `trang_thai_thanh_toan` varchar(30) NOT NULL DEFAULT 'chua_thanh_toan',
   `thoi_gian_thanh_toan` datetime DEFAULT NULL,
-  `ngay_dat` datetime NOT NULL DEFAULT current_timestamp()
+  `ngay_dat` datetime NOT NULL DEFAULT current_timestamp(),
+  `ma_giao_dich_vnpay` varchar(100) DEFAULT NULL COMMENT 'Mã giao dịch do VNPay cung cấp',
+  `ma_phan_hoi_vnpay` varchar(20) DEFAULT NULL COMMENT 'Mã phản hồi thanh toán từ VNPay'
 ) ;
 
 --
 -- Dumping data for table `don_hang`
 --
 
-INSERT INTO `don_hang` (`ma_don_hang`, `ma_khach_hang`, `ma_giam_gia_id`, `ma_code_giam_gia`, `ten_nguoi_nhan`, `so_dien_thoai`, `dia_chi_giao_hang`, `ghi_chu`, `phuong_thuc_thanh_toan`, `tong_tien`, `giam_gia`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `thoi_gian_thanh_toan`, `ngay_dat`) VALUES
-(1, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'cod', 8990000.00, 0.00, 8990000.00, 'da_huy', 'chua_thanh_toan', NULL, '2026-12-21 17:49:16'),
-(2, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'da_giao', 'chua_thanh_toan', NULL, '2026-12-21 17:52:43');
+INSERT INTO `don_hang` (`ma_don_hang`, `ma_khach_hang`, `ma_giam_gia_id`, `ma_code_giam_gia`, `ten_nguoi_nhan`, `so_dien_thoai`, `dia_chi_giao_hang`, `ghi_chu`, `phuong_thuc_thanh_toan`, `tong_tien`, `giam_gia`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `thoi_gian_thanh_toan`, `ngay_dat`, `ma_giao_dich_vnpay`, `ma_phan_hoi_vnpay`) VALUES
+(1, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'cod', 8990000.00, 0.00, 8990000.00, 'da_huy', 'chua_thanh_toan', NULL, '2026-12-21 17:49:16', NULL, NULL),
+(2, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'da_giao', 'chua_thanh_toan', NULL, '2026-12-21 17:52:43', NULL, NULL),
+(3, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'cod', 13990000.00, 0.00, 13990000.00, 'da_giao', 'da_thanh_toan', '2026-12-21 19:48:45', '2026-12-21 19:41:46', NULL, NULL),
+(4, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 13990000.00, 0.00, 13990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-21 21:50:49', NULL, NULL),
+(5, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 10990000.00, 0.00, 10990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-21 21:51:35', NULL, NULL),
+(6, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 8990000.00, 0.00, 8990000.00, 'da_xac_nhan', 'da_thanh_toan', '2026-12-21 22:36:38', '2026-12-21 22:34:05', '15776366', '00'),
+(7, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 14990000.00, 0.00, 14990000.00, 'da_huy', 'chua_thanh_toan', NULL, '2026-12-21 22:37:13', NULL, NULL),
+(8, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 13990000.00, 0.00, 13990000.00, 'da_huy', 'chua_thanh_toan', NULL, '2026-12-21 22:37:55', NULL, NULL),
+(9, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 16990000.00, 0.00, 16990000.00, 'cho_xac_nhan', 'da_thanh_toan', '2026-12-21 22:38:57', '2026-12-21 22:38:17', '15776368', '00'),
+(10, 5, NULL, NULL, 'Đức Giang', '0362611815', 'XW3F+F4', NULL, 'vnpay', 16990000.00, 0.00, 16990000.00, 'cho_xac_nhan', 'chua_thanh_toan', NULL, '2026-12-21 22:42:03', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -276,7 +294,7 @@ CREATE TABLE `gio_hang` (
 --
 
 INSERT INTO `gio_hang` (`ma_gio_hang`, `ma_khach_hang`, `tong_tien`, `ngay_cap_nhat`) VALUES
-(1, 5, 0.00, '2026-12-21 17:52:43'),
+(1, 5, 0.00, '2026-12-21 22:42:03'),
 (2, 19, 0.00, '2026-12-08 12:56:16');
 
 -- --------------------------------------------------------
@@ -402,8 +420,8 @@ INSERT INTO `san_pham` (`ma_san_pham`, `ten_san_pham`, `hinh_anh`, `gia_co_ban`,
 ('SP006', 'iPhone 11 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbQ8tISpY66GQjucTkZwx75rqYKPISMBFtgnQionzWhA&s=10', 9990000.00, 0),
 ('SP007', 'iPhone 11 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQESuUxkj02Nu4fgvZfEvrESGUWpd8tYIqTR5A7ehHTGQ&s=10', 11990000.00, 0),
 ('SP008', 'iPhone 12 mini', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe5ryiliG-853EykJJpgl2hFx9H7M34AUCyCWic7TWMw&s=10', 7990000.00, 0),
-('SP009', 'iPhone 12', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6wCzejUn41ZGjNg9gGuVFfrjQTD6B8nl1stpOaQBE6A&s=10', 8990000.00, 1),
-('SP010', 'iPhone 12 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjSBtH1KemN-0b4dF4nTgOzsneyT0sADXJUE34bWWVWw&s=10', 11990000.00, 1),
+('SP009', 'iPhone 12', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6wCzejUn41ZGjNg9gGuVFfrjQTD6B8nl1stpOaQBE6A&s=10', 8990000.00, 0),
+('SP010', 'iPhone 12 Pro', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjSBtH1KemN-0b4dF4nTgOzsneyT0sADXJUE34bWWVWw&s=10', 11990000.00, 0),
 ('SP011', 'iPhone 12 Pro Max', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjSBtH1KemN-0b4dF4nTgOzsneyT0sADXJUE34bWWVWw&s=10', 13990000.00, 1),
 ('SP012', 'iPhone 13 mini', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8URqDymIy7Uob-gUVp41hcPsrp1NjRV36fx6Ii1HOlA&s=10', 8990000.00, 1),
 ('SP013', 'iPhone 13', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGDHmn73fF3NZzqWNRrc_TODBzCoyP7zWM3VfwB3_HYA&s=10', 10990000.00, 1),
