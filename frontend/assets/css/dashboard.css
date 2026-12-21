@@ -136,16 +136,17 @@
 }
 
 .revenue-chart-value {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	min-height: 35px;
-	color: var(--text-secondary, #94a3b8);
-	font-size: 10px;
-	font-weight: 600;
-	text-align: center;
-	white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 35px;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .revenue-chart-bar-wrapper {
@@ -207,4 +208,48 @@
 	.revenue-chart-bar-wrapper {
 		min-height: 150px;
 	}
+}
+
+/* =====================================================
+   BỘ CHUYỂN ĐỔI THỐNG KÊ TUẦN / THÁNG
+===================================================== */
+
+.chart-period-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chart-period-btn {
+    padding: 8px 16px;
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chart-period-btn:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.chart-period-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+@media (max-width: 576px) {
+    .chart-period-switch {
+        flex-wrap: wrap;
+    }
+
+    .chart-period-btn {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
 }

@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // API ADMIN CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
@@ -55,6 +54,7 @@ $data = json_decode(file_get_contents("php://input"), true);
 $orderId = $data["order_id"] ?? $_POST["order_id"] ?? null;
 $newStatus = $data["trang_thai"] ?? $_POST["trang_thai"] ?? null;
 
+// Kiểm tra mã đơn hàng
 if (
     !$orderId ||
     !filter_var($orderId, FILTER_VALIDATE_INT) ||
@@ -69,6 +69,8 @@ if (
 
     exit;
 }
+
+$orderId = (int)$orderId;
 
 // 5. Danh sách trạng thái hợp lệ
 $allowedStatuses = [
@@ -92,9 +94,13 @@ if (!in_array($newStatus, $allowedStatuses, true)) {
 try {
     $conn->beginTransaction();
 
-    // 6. Khóa và lấy đơn hàng
+    // 6. Lấy và khóa đơn hàng
     $stmt = $conn->prepare("
-        SELECT ma_don_hang, trang_thai
+        SELECT
+            ma_don_hang,
+            trang_thai,
+            trang_thai_thanh_toan,
+            thoi_gian_thanh_toan
         FROM don_hang
         WHERE ma_don_hang = :order_id
         FOR UPDATE
@@ -107,16 +113,7 @@ try {
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$order) {
-        $conn->rollBack();
-
-        http_response_code(404);
-
-        echo json_encode([
-            "success" => false,
-            "message" => "Không tìm thấy đơn hàng."
-        ], JSON_UNESCAPED_UNICODE);
-
-        exit;
+        throw new Exception("Không tìm thấy đơn hàng.");
     }
 
     $currentStatus = $order["trang_thai"];
@@ -127,10 +124,12 @@ try {
             "da_xac_nhan",
             "da_huy"
         ],
+
         "da_xac_nhan" => [
             "dang_giao",
             "da_huy"
         ],
+
         "dang_giao" => [
             "da_giao"
         ]
@@ -140,20 +139,15 @@ try {
         !isset($transitions[$currentStatus]) ||
         !in_array($newStatus, $transitions[$currentStatus], true)
     ) {
-        $conn->rollBack();
-
-        http_response_code(400);
-
-        echo json_encode([
-            "success" => false,
-            "message" => "Không thể chuyển từ trạng thái "
-                . $currentStatus . " sang " . $newStatus . "."
-        ], JSON_UNESCAPED_UNICODE);
-
-        exit;
+        throw new Exception(
+            "Không thể chuyển từ trạng thái "
+            . $currentStatus
+            . " sang "
+            . $newStatus . "."
+        );
     }
 
-    // 8. Nếu admin hủy đơn thì hoàn trả tồn kho
+    // 8. Nếu hủy đơn thì hoàn trả tồn kho
     if ($newStatus === "da_huy") {
 
         $detailStmt = $conn->prepare("
@@ -179,6 +173,7 @@ try {
         ");
 
         foreach ($details as $item) {
+
             $stockStmt->execute([
                 ":quantity" => $item["so_luong"],
                 ":product_id" => $item["ma_chi_tiet"]
@@ -193,27 +188,66 @@ try {
         }
     }
 
-    // 9. Cập nhật trạng thái
-    $updateStmt = $conn->prepare("
-        UPDATE don_hang
-        SET trang_thai = :status
-        WHERE ma_don_hang = :order_id
-    ");
+    // 9. Cập nhật trạng thái đơn hàng và thanh toán
+    if ($newStatus === "da_giao") {
+
+        // Đơn hàng giao thành công:
+        // Tự động chuyển trạng thái thanh toán.
+        // Giữ nguyên thời gian nếu đã thanh toán trước đó.
+        $updateStmt = $conn->prepare("
+            UPDATE don_hang
+            SET
+                trang_thai = :status,
+                trang_thai_thanh_toan = 'da_thanh_toan',
+                thoi_gian_thanh_toan = COALESCE(
+                    thoi_gian_thanh_toan,
+                    NOW()
+                )
+            WHERE ma_don_hang = :order_id
+        ");
+
+    } else {
+
+        // Các trạng thái khác chỉ cập nhật trạng thái đơn hàng.
+        $updateStmt = $conn->prepare("
+            UPDATE don_hang
+            SET trang_thai = :status
+            WHERE ma_don_hang = :order_id
+        ");
+    }
 
     $updateStmt->execute([
         ":status" => $newStatus,
         ":order_id" => $orderId
     ]);
 
-    // 10. Hoàn tất
+    // 10. Lấy trạng thái sau khi cập nhật
+    $resultStmt = $conn->prepare("
+        SELECT
+            trang_thai,
+            trang_thai_thanh_toan,
+            thoi_gian_thanh_toan
+        FROM don_hang
+        WHERE ma_don_hang = :order_id
+    ");
+
+    $resultStmt->execute([
+        ":order_id" => $orderId
+    ]);
+
+    $updatedOrder = $resultStmt->fetch(PDO::FETCH_ASSOC);
+
+    // 11. Hoàn tất giao dịch
     $conn->commit();
 
     echo json_encode([
         "success" => true,
         "message" => "Cập nhật trạng thái đơn hàng thành công.",
-        "order_id" => (int)$orderId,
+        "order_id" => $orderId,
         "trang_thai_cu" => $currentStatus,
-        "trang_thai_moi" => $newStatus
+        "trang_thai_moi" => $updatedOrder["trang_thai"],
+        "trang_thai_thanh_toan" => $updatedOrder["trang_thai_thanh_toan"],
+        "thoi_gian_thanh_toan" => $updatedOrder["thoi_gian_thanh_toan"]
     ], JSON_UNESCAPED_UNICODE);
 
 } catch (Exception $e) {
@@ -222,12 +256,19 @@ try {
         $conn->rollBack();
     }
 
-    error_log("Admin update order error: " . $e->getMessage());
+    error_log(
+        "Admin update order error: " . $e->getMessage()
+    );
 
-    http_response_code(500);
+    http_response_code(
+        strpos($e->getMessage(), "Không tìm thấy") !== false
+        || strpos($e->getMessage(), "Không thể chuyển") !== false
+        ? 400
+        : 500
+    );
 
     echo json_encode([
         "success" => false,
-        "message" => "Đã xảy ra lỗi khi cập nhật đơn hàng."
+        "message" => $e->getMessage()
     ], JSON_UNESCAPED_UNICODE);
 }
