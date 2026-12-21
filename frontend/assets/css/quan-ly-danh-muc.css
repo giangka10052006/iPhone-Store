@@ -1,0 +1,162 @@
+.breadcrumb-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--text-muted, #64748b);
+	margin-bottom: 12px;
+}
+
+.breadcrumb-bar .current {
+	color: var(--text-body, #0f172a);
+	font-weight: 600;
+}
+
+.cat-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 16px;
+}
+
+.cat-search-wrap {
+	position: relative;
+	flex: 1;
+	min-width: 240px;
+}
+
+.cat-search-wrap input {
+	width: 100%;
+	padding: 9px 12px 9px 36px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.cat-search-icon {
+	position: absolute;
+	left: 11px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 16px;
+	height: 16px;
+	color: #64748b;
+}
+
+.cat-select {
+	padding: 9px 12px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background: #fff;
+	min-width: 170px;
+}
+
+.cat-thumb {
+	width: 44px;
+	height: 36px;
+	object-fit: contain;
+	border-radius: 6px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	padding: 2px;
+}
+
+.cat-status-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	border: 1px solid transparent;
+}
+
+.cat-status-badge.active {
+	background: #dcfce7;
+	color: #15803d;
+}
+
+.cat-status-badge.inactive {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+.cat-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.cat-icon-btn {
+	width: 34px;
+	height: 32px;
+	border-radius: 7px;
+	border: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	cursor: pointer;
+}
+
+.cat-icon-btn.edit {
+	background: #2563eb;
+}
+
+.cat-icon-btn.delete {
+	background: #dc2626;
+}
+
+.cat-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.cat-page-size {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--text-muted, #64748b);
+}
+
+.cat-page-size select {
+	padding: 6px 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 7px;
+	background: #fff;
+}
+
+.cat-pagination {
+	display: flex;
+	gap: 6px;
+}
+
+.cat-pagination button {
+	min-width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	border: 1px solid #cbd5e1;
+	background: #fff;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.cat-pagination button.active {
+	background: #2563eb;
+	border-color: #2563eb;
+	color: #fff;
+}
+
+.cat-pagination button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
