@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<title>Quản lý đơn hàng - iHub Admin</title>
+
+		<script src="https://unpkg.com/lucide@latest"></script>
+
+		<link rel="stylesheet" href="../../assets/css/admin-theme.css" />
+		<link rel="stylesheet" href="../../assets/css/quan-ly-don-hang.css" />
+	</head>
+
+	<body>
+		<div class="admin-layout">
+			<!-- SIDEBAR -->
+			<aside class="admin-sidebar">
+				<div class="sidebar-brand">
+					<div class="logo-icon">
+						<i data-lucide="smartphone"></i>
+					</div>
+
+					<div class="brand-info">
+						<span class="brand-name">iHub Admin</span>
+						<span class="brand-sub">APPLE AUTHORISED</span>
+					</div>
+				</div>
+
+				<nav class="sidebar-nav">
+					<a href="dashboard.html" class="nav-item">
+						<span class="nav-icon">📊</span>
+						<span>Tổng quan</span>
+					</a>
+
+					<a href="quan-ly-san-pham.html" class="nav-item">
+						<span class="nav-icon">📱</span>
+						<span>Quản lý sản phẩm</span>
+					</a>
+
+					<a href="quan-ly-khach-hang.html" class="nav-item">
+						<span class="nav-icon">👥</span>
+						<span>Quản lý khách hàng</span>
+					</a>
+
+					<a href="quan-ly-don-hang.html" class="nav-item active">
+						<span class="nav-icon">📦</span>
+						<span>Quản lý đơn hàng</span>
+					</a>
+
+					<a href="quan-ly-khuyen-mai.html" class="nav-item">
+						<span class="nav-icon">🏷️</span>
+						<span>Quản lý khuyến mãi</span>
+					</a>
+				</nav>
+
+				<div class="sidebar-footer">
+					<a href="../../index.html" class="nav-item">
+						<span class="nav-icon">🏠</span>
+						<span>Về trang bán hàng</span>
+					</a>
+
+					<a
+						href="../auth/dang-nhap.html"
+						class="nav-item logout-btn"
+						id="btnAdminLogout"
+					>
+						<span class="nav-icon">🚪</span>
+						<span>Đăng xuất</span>
+					</a>
+				</div>
+			</aside>
+
+			<!-- MAIN -->
+			<main class="admin-main">
+				<!-- TOPBAR -->
+				<header class="admin-topbar">
+					<div>
+						<span class="page-badge">IHUB ADMIN PANEL</span>
+
+						<h1 class="page-title">Quản lý đơn hàng</h1>
+
+						<p class="page-desc">
+							Theo dõi, xác nhận và cập nhật trạng thái đơn hàng.
+						</p>
+					</div>
+
+					<div class="admin-profile">
+						<div class="admin-avatar" id="adminAvatar">AD</div>
+
+						<div class="admin-meta">
+							<strong id="adminName">Quản trị viên</strong>
+							<span id="adminEmail">Đang tải thông tin...</span>
+						</div>
+					</div>
+				</header>
+
+				<!-- THỐNG KÊ -->
+				<section class="order-stats">
+					<div class="order-stat-card">
+						<span>Tổng đơn hàng</span>
+						<strong id="totalOrders">0</strong>
+					</div>
+
+					<div class="order-stat-card">
+						<span>Chờ xác nhận</span>
+						<strong id="pendingOrders">0</strong>
+					</div>
+
+					<div class="order-stat-card">
+						<span>Đã xác nhận</span>
+						<strong id="confirmedOrders">0</strong>
+					</div>
+
+					<div class="order-stat-card">
+						<span>Đang giao</span>
+						<strong id="shippingOrders">0</strong>
+					</div>
+
+					<div class="order-stat-card">
+						<span>Đã giao</span>
+						<strong id="deliveredOrders">0</strong>
+					</div>
+				</section>
+
+				<!-- DANH SÁCH ĐƠN HÀNG -->
+				<section class="panel-card">
+					<div class="panel-header">
+						<div>
+							<h2>Danh sách đơn hàng</h2>
+							<p>Quản lý tất cả đơn hàng của khách hàng</p>
+						</div>
+
+						<button class="btn btn-outline" id="btnRefreshOrders">
+							<i data-lucide="refresh-cw"></i>
+							Làm mới
+						</button>
+					</div>
+
+					<!-- TÌM KIẾM VÀ LỌC -->
+					<div class="order-toolbar">
+						<div class="order-filters">
+							<input
+								type="text"
+								id="searchOrder"
+								placeholder="Tìm mã đơn hoặc tên khách hàng..."
+							/>
+
+							<select id="filterStatus">
+								<option value="">Tất cả trạng thái</option>
+
+								<option value="cho_xac_nhan">Chờ xác nhận</option>
+
+								<option value="da_xac_nhan">Đã xác nhận</option>
+
+								<option value="dang_giao">Đang giao</option>
+
+								<option value="da_giao">Đã giao</option>
+
+								<option value="da_huy">Đã hủy</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="order-message" id="orderMessage">
+						Đang tải danh sách đơn hàng...
+					</div>
+
+					<!-- BẢNG ĐƠN HÀNG -->
+					<div class="order-table-wrapper">
+						<table class="order-table">
+							<thead>
+								<tr>
+									<th>Mã đơn</th>
+									<th>Khách hàng</th>
+									<th>Người nhận</th>
+									<th>Ngày đặt</th>
+									<th>Số lượng</th>
+									<th>Tổng tiền</th>
+									<th>Thanh toán</th>
+									<th>Trạng thái</th>
+									<th>Thao tác</th>
+								</tr>
+							</thead>
+
+							<tbody id="ordersTableBody">
+								<tr>
+									<td colspan="9" class="empty-message">Đang tải dữ liệu...</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+
+				<!-- FOOTER -->
+				<div class="dashboard-footer">
+					<span>© iHub Admin Panel</span>
+					<span id="lastUpdated">Đang tải dữ liệu...</span>
+				</div>
+			</main>
+		</div>
+
+		<!-- MODAL CHI TIẾT ĐƠN HÀNG -->
+		<div class="order-modal" id="orderDetailModal">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h2>Chi tiết đơn hàng</h2>
+
+					<button class="modal-close" id="btnCloseModal">&times;</button>
+				</div>
+
+				<div id="orderDetailContent">
+					<div class="dashboard-loading">Đang tải thông tin đơn hàng...</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- JAVASCRIPT -->
+		<script src="../../assets/js/quan-ly-don-hang.js"></script>
+	</body>
+</html>

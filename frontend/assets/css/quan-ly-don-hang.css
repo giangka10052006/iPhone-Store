@@ -1,0 +1,370 @@
+/* =====================================================
+   THIẾT LẬP CHUNG
+===================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   THANH TÌM KIẾM VÀ BỘ LỌC
+===================================================== */
+
+.order-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.order-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.order-filters input,
+.order-filters select {
+    min-height: 42px;
+    padding: 0 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    outline: none;
+}
+
+.order-filters input {
+    min-width: 250px;
+}
+
+.order-filters input:focus,
+.order-filters select:focus {
+    border-color: #2563eb;
+}
+
+
+/* =====================================================
+   THỐNG KÊ ĐƠN HÀNG
+===================================================== */
+
+.order-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(130px, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.order-stat-card {
+    padding: 18px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #eee;
+}
+
+.order-stat-card span {
+    display: block;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.order-stat-card strong {
+    font-size: 25px;
+    color: #222;
+}
+
+
+/* =====================================================
+   BẢNG ĐƠN HÀNG
+===================================================== */
+
+.order-table-wrapper {
+    overflow-x: auto;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.order-table th,
+.order-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 13px;
+}
+
+.order-table th {
+    background: #f8f9fb;
+    color: #555;
+    font-weight: 600;
+}
+
+.order-table tbody tr:hover {
+    background: #fafafa;
+}
+
+
+/* =====================================================
+   TRẠNG THÁI ĐƠN HÀNG
+===================================================== */
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-cho_xac_nhan {
+    background: #fff4d6;
+    color: #a66a00;
+}
+
+.status-da_xac_nhan {
+    background: #e0edff;
+    color: #1755a5;
+}
+
+.status-dang_giao {
+    background: #e8e1ff;
+    color: #6540a8;
+}
+
+.status-da_giao {
+    background: #dff5e7;
+    color: #188044;
+}
+
+.status-da_huy {
+    background: #ffe3e3;
+    color: #c0392b;
+}
+
+
+/* =====================================================
+   TRẠNG THÁI THANH TOÁN
+===================================================== */
+
+.payment-paid {
+    color: #188044;
+    font-weight: 600;
+}
+
+.payment-unpaid {
+    color: #c07800;
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   CÁC NÚT THAO TÁC
+===================================================== */
+
+.action-group {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    border: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-detail {
+    background: #e8efff;
+    color: #2457a6;
+}
+
+.btn-update {
+    background: #e2f5e9;
+    color: #187a43;
+}
+
+.btn-cancel {
+    background: #ffe8e8;
+    color: #c0392b;
+}
+
+.action-btn:hover {
+    opacity: .8;
+}
+
+
+/* =====================================================
+   THÔNG BÁO
+===================================================== */
+
+.empty-message {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #888;
+}
+
+.order-message {
+    margin-bottom: 15px;
+    font-size: 13px;
+    color: #555;
+}
+
+.dashboard-loading {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+
+/* =====================================================
+   MODAL CHI TIẾT ĐƠN HÀNG
+===================================================== */
+
+.order-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(0, 0, 0, .55);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.order-modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.modal-close {
+    border: none;
+    background: none;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   THÔNG TIN CHI TIẾT
+===================================================== */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    padding: 12px;
+    background: #f8f9fb;
+    border-radius: 8px;
+}
+
+.detail-item span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.detail-item strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================
+   BẢNG SẢN PHẨM TRONG ĐƠN HÀNG
+===================================================== */
+
+.modal-products {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+.modal-products th,
+.modal-products td {
+    border-bottom: 1px solid #eee;
+    padding: 10px 7px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.modal-total {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 18px;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .order-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .order-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-filters {
+        width: 100%;
+    }
+
+    .order-filters input,
+    .order-filters select {
+        width: 100%;
+    }
+
+    .modal-content {
+        padding: 17px;
+    }
+
+}

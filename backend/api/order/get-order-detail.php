@@ -51,7 +51,11 @@ if (!$orderId || $orderId <= 0) {
 $userId = (int) $_SESSION["user_id"];
 
 try {
-    // 4. Lấy thông tin đơn hàng
+    // 4. Kiểm tra quyền quản trị viên
+    $isAdmin = isset($_SESSION["user_role"])
+        && $_SESSION["user_role"] === "admin";
+
+    // 5. Lấy thông tin đơn hàng
     $sqlOrder = "
         SELECT
             ma_don_hang,
@@ -68,21 +72,24 @@ try {
             trang_thai_thanh_toan,
             thoi_gian_thanh_toan,
             ngay_dat
-
         FROM don_hang
-
         WHERE ma_don_hang = :order_id
-          AND ma_khach_hang = :user_id
-
-        LIMIT 1
     ";
 
-    $stmtOrder = $conn->prepare($sqlOrder);
+    $params = [
+        ":order_id" => $orderId
+    ];
 
-    $stmtOrder->execute([
-        ":order_id" => $orderId,
-        ":user_id" => $userId
-    ]);
+    // Khách hàng chỉ được xem đơn hàng của mình
+    if (!$isAdmin) {
+        $sqlOrder .= " AND ma_khach_hang = :user_id";
+        $params[":user_id"] = $userId;
+    }
+
+    $sqlOrder .= " LIMIT 1";
+
+    $stmtOrder = $conn->prepare($sqlOrder);
+    $stmtOrder->execute($params);
 
     $order = $stmtOrder->fetch(PDO::FETCH_ASSOC);
 
@@ -97,7 +104,7 @@ try {
         exit;
     }
 
-    // 5. Lấy danh sách sản phẩm trong đơn hàng
+    // 6. Lấy danh sách sản phẩm trong đơn hàng
     $sqlDetails = "
         SELECT
             ma_chi_tiet_don_hang,
@@ -108,11 +115,8 @@ try {
             don_gia,
             so_luong,
             thanh_tien
-
         FROM chi_tiet_don_hang
-
         WHERE ma_don_hang = :order_id
-
         ORDER BY ma_chi_tiet_don_hang ASC
     ";
 
@@ -124,7 +128,7 @@ try {
 
     $details = $stmtDetails->fetchAll(PDO::FETCH_ASSOC);
 
-    // 6. Trả kết quả
+    // 7. Trả kết quả
     echo json_encode([
         "success" => true,
         "message" => "Lấy chi tiết đơn hàng thành công!",
