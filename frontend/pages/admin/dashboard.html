@@ -152,20 +152,36 @@
 
         </section>
 
-        <!-- BIỂU ĐỒ -->
+        <!-- BIỂU ĐỒ THỐNG KÊ ĐƠN HÀNG -->
         <section class="panel-card dashboard-chart-panel">
             <div class="panel-header">
                 <div>
-                    <h2>Doanh thu theo tháng</h2>
-                    <p>Thống kê doanh thu trong năm hiện tại</p>
+                    <h2>Thống kê đơn hàng theo thời gian</h2>
+                    <p id="orderChartDescription">
+                        Số lượng đơn hàng trong tuần hiện tại
+                    </p>
                 </div>
 
-                <span class="page-badge" id="chartYear">Năm hiện tại</span>
+                <div class="chart-period-switch">
+                    <button
+                        type="button"
+                        class="chart-period-btn active"
+                        id="btnWeek">
+                        Theo tuần
+                    </button>
+
+                    <button
+                        type="button"
+                        class="chart-period-btn"
+                        id="btnMonth">
+                        Theo tháng
+                    </button>
+                </div>
             </div>
 
             <div class="chart-container" id="revenueChart">
                 <div class="dashboard-loading">
-                    Đang tải biểu đồ doanh thu...
+                    Đang tải thống kê đơn hàng...
                 </div>
             </div>
         </section>
