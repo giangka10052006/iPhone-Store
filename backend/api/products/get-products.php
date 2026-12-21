@@ -1,26 +1,34 @@
-
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . "/../../config/database.php";
 
 try {
-    // 1. Lấy danh sách sản phẩm đang kinh doanh
+    $activeOnly = isset($_GET["active_only"]) && (string) $_GET["active_only"] === "1";
+    $whereSql = $activeOnly ? "WHERE sp.trang_thai_kinh_doanh = 1" : "WHERE 1=1";
+
+    // 1. Lấy danh sách sản phẩm kèm thông tin danh mục
     $sql = "
         SELECT
             sp.ma_san_pham,
             sp.ten_san_pham,
+            sp.danh_muc_id,
+            dm.ma_danh_muc,
+            dm.ten_danh_muc,
             sp.hinh_anh,
             sp.gia_co_ban,
+            sp.trang_thai_kinh_doanh,
             ct.ma_chi_tiet,
             ct.mau_sac,
             ct.dung_luong,
             ct.don_gia,
             ct.so_luong_ton_kho
         FROM san_pham sp
+        LEFT JOIN danh_muc dm
+            ON sp.danh_muc_id = dm.id
         LEFT JOIN chi_tiet_san_pham ct
             ON sp.ma_san_pham = ct.ma_san_pham
-        WHERE sp.trang_thai_kinh_doanh = 1
+        {$whereSql}
         ORDER BY sp.ma_san_pham ASC, ct.ma_chi_tiet ASC
     ";
 
@@ -39,8 +47,12 @@ try {
             $products[$id] = [
                 "ma_san_pham" => $id,
                 "ten_san_pham" => $row["ten_san_pham"],
+                "danh_muc_id" => $row["danh_muc_id"] !== null ? (int) $row["danh_muc_id"] : null,
+                "ma_danh_muc" => $row["ma_danh_muc"],
+                "ten_danh_muc" => $row["ten_danh_muc"],
                 "hinh_anh" => $row["hinh_anh"],
                 "gia_co_ban" => (float) $row["gia_co_ban"],
+                "trang_thai_kinh_doanh" => (int) $row["trang_thai_kinh_doanh"],
                 "variants" => []
             ];
         }

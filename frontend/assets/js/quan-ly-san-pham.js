@@ -1,5 +1,7 @@
 const API_BASE = "../../../backend/api/products";
+const CATEGORY_API = "../../../backend/api/categories/get-categories.php";
 const CATEGORY_STORAGE_KEY = "ihub_admin_categories_v1";
+const CATEGORY_META_KEY = "ihub_admin_categories_meta_v1";
 const PRODUCT_CATEGORY_MAP_KEY = "ihub_admin_product_categories_v1";
 const INACTIVE_PRODUCTS_KEY = "ihub_admin_inactive_products_v1";
 const STATE_PREFIX = "IHUB_STATE:";
@@ -7,6 +9,7 @@ const DEFAULT_CATEGORIES = [
 	"iPhone 15 Series",
 	"iPhone 16 Series",
 	"iPhone 17 Series",
+	"iPhone Duo",
 	"iPhone khác",
 ];
 
@@ -27,27 +30,81 @@ function writeFallbackState(patch) {
 	} catch (_) {}
 }
 
-function loadCategories() {
+let categoryRecords = [];
+
+function normalizeCategoryRecord(raw) {
+	const id = Number(raw?.db_id ?? raw?.id ?? 0);
+	return {
+		id: Number.isInteger(id) && id > 0 ? id : null,
+		code: String(raw?.code || raw?.ma_danh_muc || "").trim(),
+		name: String(raw?.name || raw?.ten_danh_muc || "").trim(),
+		status:
+			raw?.status === "inactive" ||
+			raw?.trang_thai === 0 ||
+			raw?.trang_thai === "0"
+				? "inactive"
+				: "active",
+	};
+}
+
+function loadCategoriesFromCache() {
+	try {
+		const rawMeta = localStorage.getItem(CATEGORY_META_KEY);
+		const parsedMeta = rawMeta ? JSON.parse(rawMeta) : null;
+		if (Array.isArray(parsedMeta) && parsedMeta.length) {
+			return parsedMeta
+				.map(normalizeCategoryRecord)
+				.filter((x) => x.status === "active" && x.name);
+		}
+	} catch (_) {}
+
 	try {
 		const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
 		const parsed = raw ? JSON.parse(raw) : null;
 		if (Array.isArray(parsed) && parsed.length) {
-			return parsed.map((x) => String(x).trim()).filter(Boolean);
+			return parsed
+				.map((name, idx) => ({
+					id: idx + 1,
+					code: "",
+					name: String(name).trim(),
+					status: "active",
+				}))
+				.filter((x) => x.name);
 		}
 	} catch (_) {}
 
 	const fallback = readFallbackState();
-	if (Array.isArray(fallback.categories) && fallback.categories.length) {
-		return fallback.categories.map((x) => String(x).trim()).filter(Boolean);
-	}
 	if (Array.isArray(fallback.categoriesMeta) && fallback.categoriesMeta.length) {
-		const activeNames = fallback.categoriesMeta
-			.filter((x) => x && x.status === "active" && x.name)
-			.map((x) => String(x.name).trim());
-		if (activeNames.length) return activeNames;
+		return fallback.categoriesMeta
+			.map(normalizeCategoryRecord)
+			.filter((x) => x.status === "active" && x.name);
+	}
+	if (Array.isArray(fallback.categories) && fallback.categories.length) {
+		return fallback.categories
+			.map((name, idx) => ({
+				id: idx + 1,
+				code: "",
+				name: String(name).trim(),
+				status: "active",
+			}))
+			.filter((x) => x.name);
 	}
 
-	return [...DEFAULT_CATEGORIES];
+	return DEFAULT_CATEGORIES.map((name, idx) => ({
+		id: idx + 1,
+		code: "",
+		name,
+		status: "active",
+	}));
+}
+
+function loadCategories() {
+	if (categoryRecords.length) {
+		return categoryRecords
+			.filter((x) => x.status === "active" && x.name)
+			.map((x) => x.name);
+	}
+	return loadCategoriesFromCache().map((x) => x.name);
 }
 
 function getCategories() {
@@ -120,30 +177,49 @@ const escapeHTML = (s) =>
 			],
 	);
 
+function matchesSeriesToken(productName, categoryName) {
+	const p = String(productName || "").trim().toLowerCase();
+	const c = String(categoryName || "").trim().toLowerCase();
+	if (!p || !c || c === "iphone khác") return false;
+
+	const m = c.match(/iphone\s+(pro\s*max|pro|plus|mini|air|duo|se|xr|xs|\d+)\b/i);
+	if (m) {
+		const token = m[1].toLowerCase().replace(/\s+/g, "\\s+");
+		if (/^\d+$/.test(token)) {
+			return new RegExp(`\\biphone\\s+${token}(?!\\d)`, "i").test(p);
+		}
+		return new RegExp(`\\biphone\\s+${token}\\b`, "i").test(p);
+	}
+
+	const key = c.replace(/^iphone\s+/i, "").replace(/\s*series$/i, "").trim();
+	if (!key) return false;
+	if (/^\d+$/.test(key)) {
+		return new RegExp(`\\biphone\\s+${key}(?!\\d)`, "i").test(p);
+	}
+	return new RegExp(`\\b${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(p);
+}
+
+function inferCategoryRecord(name, dbCategoryId = null) {
+	const records = (categoryRecords.length ? categoryRecords : loadCategoriesFromCache())
+		.filter((x) => x.status === "active");
+
+	const numericId = Number(dbCategoryId);
+	if (Number.isInteger(numericId) && numericId > 0) {
+		const byId = records.find((x) => x.id === numericId);
+		if (byId) return byId;
+	}
+
+	const matched = records.find((cat) => matchesSeriesToken(name, cat.name));
+	if (matched) return matched;
+
+	return (
+		records.find((x) => x.name.toLowerCase() === "iphone khác") ||
+		records[0] || { id: null, name: "iPhone khác" }
+	);
+}
+
 function inferCategory(name) {
-	const categories = getCategories();
-	const s = String(name || "").trim().toLowerCase();
-	const customMatch = categories.find((cat) => {
-		const lower = cat.toLowerCase();
-		if (lower === "iphone khác") return false;
-		const key = lower
-			.replace(/^iphone\s+/i, "")
-			.replace(/\s*series$/i, "")
-			.trim();
-		return key && s.includes(key);
-	});
-	if (customMatch) return customMatch;
-
-	if (s.includes("iphone 15") && categories.includes("iPhone 15 Series"))
-		return "iPhone 15 Series";
-	if (s.includes("iphone 16") && categories.includes("iPhone 16 Series"))
-		return "iPhone 16 Series";
-	if (s.includes("iphone 17") && categories.includes("iPhone 17 Series"))
-		return "iPhone 17 Series";
-
-	return categories.includes("iPhone khác")
-		? "iPhone khác"
-		: categories[0] || "iPhone khác";
+	return inferCategoryRecord(name).name;
 }
 
 function resolveImageUrl(src) {
@@ -165,37 +241,83 @@ function toast(msg) {
 }
 
 function refreshCategories() {
-	const categories = getCategories();
-	const oldFilter = $("categoryFilter")?.value || "";
-	const oldModal = $("category")?.value || "";
-	const defaultOption = '<option value="">Tất cả danh mục</option>';
-	const extraOptions = categories
-		.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`)
+	const records = (categoryRecords.length ? categoryRecords : loadCategoriesFromCache())
+		.filter((x) => x.status === "active");
+	const categories = records.map((x) => x.name);
+
+	const filterEl = $("categoryFilter");
+	const modalEl = $("category");
+	const oldFilter = filterEl?.value || "";
+	const oldModal = modalEl?.value || "";
+
+	const extraOptions = records
+		.map(
+			(c) =>
+				`<option value="${escapeHTML(c.name)}" data-id="${c.id ?? ""}">${escapeHTML(c.name)}</option>`,
+		)
 		.join("");
 
-	if ($("categoryFilter")) {
-		$("categoryFilter").innerHTML = defaultOption + extraOptions;
-		$("categoryFilter").value = categories.includes(oldFilter) ? oldFilter : "";
+	if (filterEl) {
+		filterEl.innerHTML = '<option value="">Tất cả danh mục</option>' + extraOptions;
+		filterEl.value = categories.includes(oldFilter) ? oldFilter : "";
 	}
-	if ($("category")) {
-		$("category").innerHTML =
-			'<option value="">Chọn danh mục</option>' + extraOptions;
+	if (modalEl) {
+		modalEl.innerHTML = '<option value="">Chọn danh mục</option>' + extraOptions;
 		if (oldModal && categories.includes(oldModal)) {
-			$("category").value = oldModal;
+			modalEl.value = oldModal;
 		}
+	}
+}
+
+async function fetchCategoriesFromDB() {
+	try {
+		const res = await fetch(CATEGORY_API, { cache: "no-store" });
+		const data = await res.json();
+		if (res.ok && data.success && Array.isArray(data.items)) {
+			categoryRecords = data.items.map(normalizeCategoryRecord);
+			const activeNames = categoryRecords
+				.filter((x) => x.status === "active" && x.name)
+				.map((x) => x.name);
+			try {
+				localStorage.setItem(CATEGORY_META_KEY, JSON.stringify(categoryRecords));
+				localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(activeNames));
+			} catch (_) {}
+			writeFallbackState({
+				categoriesMeta: categoryRecords,
+				categories: activeNames,
+			});
+			refreshCategories();
+			if (products.length) {
+				products = products.map((p) => {
+					const rec = inferCategoryRecord(p.name, p.categoryId);
+					return {
+						...p,
+						categoryId: rec.id,
+						category: p.categoryId ? rec.name : inferCategory(p.name),
+					};
+				});
+				render();
+			}
+		}
+	} catch (_) {
+		categoryRecords = loadCategoriesFromCache();
+		refreshCategories();
 	}
 }
 
 window.addEventListener("storage", (e) => {
 	if (
 		e.key === CATEGORY_STORAGE_KEY ||
+		e.key === CATEGORY_META_KEY ||
 		e.key === PRODUCT_CATEGORY_MAP_KEY ||
 		e.key === INACTIVE_PRODUCTS_KEY
 	) {
 		if (e.key === INACTIVE_PRODUCTS_KEY) {
 			inactiveProducts = loadInactiveProducts();
 		}
+		categoryRecords = loadCategoriesFromCache();
 		refreshCategories();
+		fetchCategoriesFromDB();
 		render();
 	}
 });
@@ -203,8 +325,8 @@ window.addEventListener("storage", (e) => {
 document.addEventListener("visibilitychange", () => {
 	if (document.visibilityState === "visible") {
 		inactiveProducts = loadInactiveProducts();
-		refreshCategories();
-		render();
+		fetchCategoriesFromDB();
+		fetchProducts();
 	}
 });
 
@@ -212,47 +334,66 @@ function flattenProducts(items) {
 	const categoryMap = loadProductCategoryMap();
 	return items.map((sp) => {
 		const v = (sp.variants && sp.variants[0]) || {};
-		const mappedCat = categoryMap[sp.ma_san_pham];
+		const rawCatId = Number(sp.danh_muc_id ?? sp.category_id ?? 0);
+		const dbRec =
+			Number.isInteger(rawCatId) && rawCatId > 0
+				? categoryRecords.find((c) => c.id === rawCatId)
+				: null;
+
+		const inferred = inferCategoryRecord(sp.ten_san_pham, rawCatId);
+		const mappedName = categoryMap[sp.ma_san_pham];
+		const isMappedValid =
+			mappedName &&
+			!matchesSeriesToken(sp.ten_san_pham, "iPhone 4") &&
+			!(mappedName === "iPhone 4" && !/iphone\s+4(?!\d)/i.test(sp.ten_san_pham || ""));
+
+		const resolvedCategory = dbRec
+			? dbRec.name
+			: sp.ten_danh_muc
+				? String(sp.ten_danh_muc).trim()
+				: isMappedValid
+					? mappedName
+					: inferred.name;
+
+		const statusNum =
+			sp.trang_thai_kinh_doanh === undefined
+				? 1
+				: Number(sp.trang_thai_kinh_doanh);
+
 		return {
 			ma_san_pham: sp.ma_san_pham,
 			ma_chi_tiet: v.ma_chi_tiet || "",
 			code: sp.ma_san_pham,
 			name: sp.ten_san_pham,
-			category: mappedCat || inferCategory(sp.ten_san_pham),
+			categoryId: dbRec ? dbRec.id : Number.isInteger(rawCatId) && rawCatId > 0 ? rawCatId : inferred.id,
+			category: resolvedCategory,
 			image: sp.hinh_anh || "",
 			color: v.mau_sac || "Mặc định",
 			storage: v.dung_luong || "128GB",
 			price: Number(v.don_gia ?? sp.gia_co_ban ?? 0),
 			stock: Number(v.so_luong_ton_kho ?? 0),
-			status:
-				sp.trang_thai_kinh_doanh === undefined ||
-				Number(sp.trang_thai_kinh_doanh) === 1
-					? "Đang kinh doanh"
-					: "Ngừng kinh doanh",
+			status: statusNum === 1 ? "Đang kinh doanh" : "Ngừng kinh doanh",
 		};
 	});
 }
 
 function syncInactiveInProducts(activeList) {
 	const activeIds = new Set(activeList.map((item) => item.ma_san_pham));
-	const persistedInactive = loadInactiveProducts().filter(
-		(item) => !activeIds.has(item.ma_san_pham),
-	);
+	const persistedInactive = loadInactiveProducts()
+		.filter((item) => !activeIds.has(item.ma_san_pham))
+		.map((item) => ({ ...item, status: "Ngừng kinh doanh" }));
 	saveInactiveProducts(persistedInactive);
-	return [...activeList, ...inactiveProducts];
+	return [...activeList, ...persistedInactive];
 }
 
 async function fetchProducts(showToast = false) {
 	try {
-		const res = await fetch(`${API_BASE}/get-products.php`);
+		const res = await fetch(`${API_BASE}/get-products.php`, { cache: "no-store" });
 		const data = await res.json();
 		if (!res.ok || !data.success) {
 			throw new Error(data.message || "Không tải được danh sách sản phẩm.");
 		}
-		const activeList = flattenProducts(data.items || []).map((item) => ({
-			...item,
-			status: "Đang kinh doanh",
-		}));
+		const activeList = flattenProducts(data.items || []);
 		products = syncInactiveInProducts(activeList);
 		render();
 		if (showToast) toast("Đã làm mới danh sách sản phẩm.");
@@ -265,15 +406,21 @@ function render() {
 	const q = ($("tableSearch")?.value || $("searchInput")?.value || "")
 		.trim()
 		.toLowerCase();
-	const cat = $("categoryFilter")?.value || "";
+	const catEl = $("categoryFilter");
+	const cat = catEl?.value || "";
+	const catId = Number(catEl?.selectedOptions?.[0]?.dataset?.id || 0);
 	const status = $("statusFilter")?.value || "";
 
-	const shown = products.filter(
-		(p) =>
-			(!q || (p.code + " " + p.name).toLowerCase().includes(q)) &&
-			(!cat || p.category === cat) &&
-			(!status || p.status === status),
-	);
+	const shown = products.filter((p) => {
+		const matchSearch = !q || (p.code + " " + p.name).toLowerCase().includes(q);
+		const matchCat =
+			!cat ||
+			(Number.isInteger(catId) && catId > 0 && Number(p.categoryId) > 0
+				? Number(p.categoryId) === catId
+				: p.category === cat);
+		const matchStatus = !status || p.status === status;
+		return matchSearch && matchCat && matchStatus;
+	});
 
 	if ($("productRows")) {
 		$("productRows").innerHTML = shown.length
@@ -499,11 +646,17 @@ if ($("productForm")) {
 		const inputCode = $("code")?.value.trim() || "";
 		const selectedStatusLabel = $("status")?.value || "Đang kinh doanh";
 		const statusInt = selectedStatusLabel === "Đang kinh doanh" ? 1 : 0;
+		const selectedCatOption = $("category")?.selectedOptions?.[0];
+		const selectedCatId = Number(selectedCatOption?.dataset?.id || 0);
 
 		const payload = {
 			ma_san_pham: editingId || inputCode,
 			ma_chi_tiet: ctId || undefined,
 			name: $("name")?.value.trim() || "",
+			danh_muc_id:
+				Number.isInteger(selectedCatId) && selectedCatId > 0
+					? selectedCatId
+					: undefined,
 			image: $("image")?.value.trim() || "",
 			color: $("color")?.value || "",
 			storage: $("storage")?.value || "",
@@ -550,12 +703,17 @@ if ($("productForm")) {
 				return;
 			}
 
+			const savedCategory = $("category")?.value || inferCategory(payload.name);
 			const savedItem = {
 				ma_san_pham: payload.ma_san_pham,
 				ma_chi_tiet: ctId || "",
 				code: payload.ma_san_pham,
 				name: payload.name,
-				category: $("category")?.value || inferCategory(payload.name),
+				categoryId:
+					Number.isInteger(selectedCatId) && selectedCatId > 0
+						? selectedCatId
+						: inferCategoryRecord(payload.name).id,
+				category: savedCategory,
 				image: payload.image,
 				color: payload.color,
 				storage: payload.storage,
@@ -664,4 +822,7 @@ if ($("logoutBtn")) {
 }
 
 refreshCategories();
-fetchProducts();
+(async () => {
+	await fetchCategoriesFromDB();
+	await fetchProducts();
+})();

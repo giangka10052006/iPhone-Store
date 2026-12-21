@@ -20,6 +20,11 @@ $price     = isset($data["price"]) ? (float) $data["price"] : -1;
 $stock     = isset($data["stock"]) ? (int) $data["stock"] : -1;
 $status    = isset($data["status"]) ? ((int) $data["status"] ? 1 : 0) : 1;
 
+$danhMucId = null;
+if (isset($data["danh_muc_id"]) && is_numeric($data["danh_muc_id"]) && (int) $data["danh_muc_id"] > 0) {
+    $danhMucId = (int) $data["danh_muc_id"];
+}
+
 if ($maSanPham === "" || $name === "" || $color === "" || $storage === "" || $price < 0 || $stock < 0) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "Vui lòng nhập đầy đủ thông tin bắt buộc."], JSON_UNESCAPED_UNICODE);
@@ -39,6 +44,27 @@ try {
         exit;
     }
 
+    if ($danhMucId !== null) {
+        $checkDm = $conn->prepare("SELECT id FROM danh_muc WHERE id = :dm_id LIMIT 1");
+        $checkDm->execute([":dm_id" => $danhMucId]);
+        if (!$checkDm->fetchColumn()) {
+            $danhMucId = null;
+        }
+    }
+
+    if ($danhMucId === null && !empty($data["category"])) {
+        $checkDmName = $conn->prepare("
+            SELECT id FROM danh_muc
+            WHERE LOWER(TRIM(ten_danh_muc)) = LOWER(TRIM(:ten))
+            LIMIT 1
+        ");
+        $checkDmName->execute([":ten" => (string) $data["category"]]);
+        $foundId = $checkDmName->fetchColumn();
+        if ($foundId) {
+            $danhMucId = (int) $foundId;
+        }
+    }
+
     $checkCt = $conn->prepare("SELECT COUNT(*) FROM chi_tiet_san_pham WHERE ma_chi_tiet = :ct_id");
     $checkCt->execute([":ct_id" => $maChiTiet]);
     if ((int) $checkCt->fetchColumn() > 0) {
@@ -48,15 +74,16 @@ try {
     $conn->beginTransaction();
 
     $stmtSp = $conn->prepare("
-        INSERT INTO san_pham (ma_san_pham, ten_san_pham, hinh_anh, gia_co_ban, trang_thai_kinh_doanh)
-        VALUES (:id, :name, :image, :price, :status)
+        INSERT INTO san_pham (ma_san_pham, ten_san_pham, danh_muc_id, hinh_anh, gia_co_ban, trang_thai_kinh_doanh)
+        VALUES (:id, :name, :danh_muc_id, :image, :price, :status)
     ");
     $stmtSp->execute([
-        ":id"     => $maSanPham,
-        ":name"   => $name,
-        ":image"  => $image !== "" ? $image : null,
-        ":price"  => $price,
-        ":status" => $status
+        ":id"          => $maSanPham,
+        ":name"        => $name,
+        ":danh_muc_id" => $danhMucId,
+        ":image"       => $image !== "" ? $image : null,
+        ":price"       => $price,
+        ":status"      => $status
     ]);
 
     $stmtCt = $conn->prepare("
@@ -78,7 +105,8 @@ try {
         "success"     => true,
         "message"     => "Thêm sản phẩm thành công.",
         "ma_san_pham" => $maSanPham,
-        "ma_chi_tiet" => $maChiTiet
+        "ma_chi_tiet" => $maChiTiet,
+        "danh_muc_id" => $danhMucId
     ], JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $e) {
