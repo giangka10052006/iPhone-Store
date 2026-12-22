@@ -135,10 +135,29 @@
 	}
 
 	// =====================================================
-	// 3. CHUYỂN DỮ LIỆU DATABASE SANG JAVASCRIPT
+	// 3. CHUẨN HÓA DỮ LIỆU DATABASE
 	// =====================================================
 
 	function normalizeDiscount(row) {
+		// Tổng số lượng mã giảm giá
+		const total =
+			row.so_luong === null || row.so_luong === ""
+				? null
+				: Number(row.so_luong);
+
+		// Số lượt đã sử dụng
+		const used = Number(row.da_su_dung || 0);
+
+		// Số lượng còn lại
+		const remaining =
+			total === null
+				? null
+				: row.so_luong_con_lai !== null &&
+					  row.so_luong_con_lai !== undefined &&
+					  row.so_luong_con_lai !== ""
+					? Number(row.so_luong_con_lai)
+					: Math.max(total - used, 0);
+
 		return {
 			id: Number(row.id),
 
@@ -164,12 +183,15 @@
 			start: dateOnly(row.ngay_bat_dau),
 			end: dateOnly(row.ngay_ket_thuc),
 
-			limit:
-				row.so_luong === null || row.so_luong === ""
-					? null
-					: Number(row.so_luong),
+			// Tổng số lượng được phát hành
+			limit: total,
 
-			used: Number(row.da_su_dung || 0),
+			// Số lượt đã sử dụng
+			used: used,
+
+			// Số lượng còn lại
+			remaining: remaining,
+
 			active: Number(row.trang_thai) === 1,
 		};
 	}
@@ -337,106 +359,109 @@
 					const statusMeta = STATUS_META[status];
 					const typeMeta = TYPE_META[p.type] || TYPE_META.percent;
 
-					const percent = p.limit
-						? Math.min(100, Math.round((p.used / p.limit) * 100))
-						: 0;
+					const percent =
+						p.limit !== null && p.limit > 0
+							? Math.min(100, Math.round((p.used / p.limit) * 100))
+							: 0;
 
 					let condition =
 						p.minOrder > 0 ? "Đơn từ " + vnd(p.minOrder) : "Không yêu cầu";
 
 					if (p.type === "percent" && p.maxDiscount > 0) {
 						condition += `
-                        <span class="sub">
-                            Giảm tối đa ${vnd(p.maxDiscount)}
-                        </span>
-                    `;
+                            <span class="sub">
+                                Giảm tối đa ${vnd(p.maxDiscount)}
+                            </span>
+                        `;
 					}
 
+					// Hiển thị lượt sử dụng và số lượng còn lại
 					const usageText =
 						p.limit === null
-							? p.used.toLocaleString("vi-VN") + " / Không giới hạn"
-							: p.used.toLocaleString("vi-VN") +
-								" / " +
-								p.limit.toLocaleString("vi-VN");
+							? `Đã dùng: ${p.used.toLocaleString("vi-VN")} | Không giới hạn`
+							: `Đã dùng: ${p.used.toLocaleString("vi-VN")} | ` +
+								`Còn lại: ${p.remaining.toLocaleString("vi-VN")} | ` +
+								`Tổng: ${p.limit.toLocaleString("vi-VN")}`;
 
 					return `
-                    <tr>
-                        <td>
-                            <div class="promo">
-                                <div class="pic">${typeMeta.icon}</div>
-                                <div>
-                                    <b>${esc(p.name)}</b>
-                                    <span class="code">${esc(p.code)}</span>
+                        <tr>
+                            <td>
+                                <div class="promo">
+                                    <div class="pic">${typeMeta.icon}</div>
+                                    <div>
+                                        <b>${esc(p.name)}</b>
+                                        <span class="code">${esc(p.code)}</span>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
+                            </td>
 
-                        <td>${typeMeta.label}</td>
+                            <td>${typeMeta.label}</td>
 
-                        <td>${valueHtml(p)}</td>
+                            <td>${valueHtml(p)}</td>
 
-                        <td>
-                            ${condition}
-                        </td>
+                            <td>
+                                ${condition}
+                            </td>
 
-                        <td>Tất cả sản phẩm</td>
+                            <td>Tất cả sản phẩm</td>
 
-                        <td>
-                            ${dmy(p.start)}
-                            <span class="sub">đến ${dmy(p.end)}</span>
-                        </td>
+                            <td>
+                                ${dmy(p.start)}
+                                <span class="sub">đến ${dmy(p.end)}</span>
+                            </td>
 
-                        <td class="usage">
-                            <b>${usageText}</b>
-                            ${
-															p.limit !== null
-																? `
-                                        <div class="bar">
-                                            <i
-                                                class="${percent >= 100 ? "full" : ""}"
-                                                style="width:${percent}%"
-                                            ></i>
-                                        </div>
-                                    `
-																: ""
-														}
-                        </td>
+                            <td class="usage">
+                                <b>${usageText}</b>
 
-                        <td>
-                            <span class="badge ${statusMeta.cls}">
-                                ${statusMeta.label}
-                            </span>
-                        </td>
+                                ${
+																	p.limit !== null
+																		? `
+                                            <div class="bar">
+                                                <i
+                                                    class="${percent >= 100 ? "full" : ""}"
+                                                    style="width:${percent}%"
+                                                ></i>
+                                            </div>
+                                        `
+																		: ""
+																}
+                            </td>
 
-                        <td>
-                            <div class="actions">
-                                <label class="switch" title="Bật / tắt">
-                                    <input
-                                        type="checkbox"
-                                        data-act="toggle"
+                            <td>
+                                <span class="badge ${statusMeta.cls}">
+                                    ${statusMeta.label}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="actions">
+                                    <label class="switch" title="Bật / tắt">
+                                        <input
+                                            type="checkbox"
+                                            data-act="toggle"
+                                            data-id="${p.id}"
+                                            ${p.active ? "checked" : ""}
+                                        >
+                                        <span></span>
+                                    </label>
+
+                                    <button
+                                        class="icon-btn"
+                                        data-act="edit"
                                         data-id="${p.id}"
-                                        ${p.active ? "checked" : ""}
-                                    >
-                                    <span></span>
-                                </label>
+                                        title="Sửa"
+                                    >✏️</button>
 
-                                <button
-                                    class="icon-btn"
-                                    data-act="edit"
-                                    data-id="${p.id}"
-                                    title="Sửa"
-                                >✏️</button>
-
-                                <button
-                                    class="icon-btn del"
-                                    data-act="del"
-                                    data-id="${p.id}"
-                                    title="Xóa"
-                                >🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                                    <button
+                                        class="icon-btn del"
+                                        data-act="del"
+                                        data-id="${p.id}"
+                                        title="Xóa"
+                                    >🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
 				})
 				.join("");
 		}
@@ -522,6 +547,7 @@
 
 		$("valueField").style.display = "";
 		$("maxField").style.display = type === "percent" ? "" : "none";
+
 		$("previewBox").style.display = "";
 
 		$("maxLabel").textContent = "Giảm tối đa (VNĐ)";
@@ -546,7 +572,9 @@
 
 			const message = field.querySelector(".msg");
 
-			if (message) message.textContent = "";
+			if (message) {
+				message.textContent = "";
+			}
 		});
 	}
 
@@ -561,7 +589,9 @@
 
 		const msg = field.querySelector(".msg");
 
-		if (msg) msg.textContent = message;
+		if (msg) {
+			msg.textContent = message;
+		}
 	}
 
 	function validateForm() {
@@ -575,6 +605,7 @@
 		const value = Number($("value").value);
 
 		const limitText = $("limit").value.trim();
+
 		const limit = limitText === "" ? null : Number(limitText);
 
 		const start = $("start").value;
@@ -890,6 +921,7 @@
 			"Ngày bắt đầu",
 			"Ngày kết thúc",
 			"Đã sử dụng",
+			"Còn lại",
 			"Số lượt tối đa",
 			"Trạng thái",
 		];
@@ -906,6 +938,7 @@
 				dmy(p.start),
 				dmy(p.end),
 				p.used,
+				p.remaining === null ? "Không giới hạn" : p.remaining,
 				p.limit === null ? "Không giới hạn" : p.limit,
 				STATUS_META[statusOf(p)].label,
 			];
@@ -972,11 +1005,15 @@
 	});
 
 	$("formOverlay").addEventListener("mousedown", function (event) {
-		if (event.target === this) closeForm();
+		if (event.target === this) {
+			closeForm();
+		}
 	});
 
 	$("delOverlay").addEventListener("mousedown", function (event) {
-		if (event.target === this) closeDelete();
+		if (event.target === this) {
+			closeDelete();
+		}
 	});
 
 	$("delNo").addEventListener("click", closeDelete);
@@ -1008,7 +1045,7 @@
 		renderTable();
 	});
 
-	// Làm mới
+	// Làm mới danh sách
 	$("btnRefresh").addEventListener("click", function (event) {
 		event.preventDefault();
 		loadPromotions(true);
@@ -1026,8 +1063,13 @@
 		const id = Number(element.dataset.id);
 		const action = element.dataset.act;
 
-		if (action === "edit") openForm(id);
-		if (action === "del") askDelete(id);
+		if (action === "edit") {
+			openForm(id);
+		}
+
+		if (action === "del") {
+			askDelete(id);
+		}
 	});
 
 	// Bật / tắt

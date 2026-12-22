@@ -2,22 +2,19 @@
 	"use strict";
 
 	// =====================================================
-	// 1. CẤU HÌNH API
+	// 1. CẤU HÌNH
 	// =====================================================
 
 	const API_URL = "/iPhone-Store/backend/api/dashboard/get-dashboard.php";
 
-	// Mặc định hiển thị theo tháng
 	let currentChartPeriod = "month";
-
-	// Ngăn kết quả API cũ ghi đè dữ liệu mới
 	let requestNumber = 0;
+
+	const $ = (id) => document.getElementById(id);
 
 	// =====================================================
 	// 2. CÁC HÀM TIỆN ÍCH
 	// =====================================================
-
-	const $ = (id) => document.getElementById(id);
 
 	function formatCurrency(value) {
 		return new Intl.NumberFormat("vi-VN", {
@@ -55,12 +52,9 @@
         `;
 	}
 
-	// Chuyển Date thành YYYY-MM-DD
 	function formatDateKey(date) {
 		const year = date.getFullYear();
-
 		const month = String(date.getMonth() + 1).padStart(2, "0");
-
 		const day = String(date.getDate()).padStart(2, "0");
 
 		return `${year}-${month}-${day}`;
@@ -106,8 +100,6 @@
 				cache: "no-store",
 			});
 
-			console.log("HTTP Status:", response.status);
-
 			if (!response.ok) {
 				throw new Error("Lỗi kết nối API. Mã HTTP: " + response.status);
 			}
@@ -119,16 +111,14 @@
 			try {
 				result = JSON.parse(responseText);
 			} catch (error) {
-				console.error("API trả về dữ liệu không hợp lệ:", responseText);
+				console.error("API Response:", responseText);
 				throw new Error("Dữ liệu API không phải JSON hợp lệ.");
 			}
 
-			// Bỏ qua kết quả của request cũ
+			// Bỏ qua request cũ nếu người dùng chuyển kỳ thống kê
 			if (thisRequest !== requestNumber) {
 				return;
 			}
-
-			console.log("API Response:", result);
 
 			if (!result.success) {
 				throw new Error(result.message || "Không thể tải Dashboard.");
@@ -138,61 +128,80 @@
 
 			console.log("Dashboard Data:", data);
 
+			console.log("Doanh thu kỳ hiện tại:", data.period_revenue);
+
 			renderDashboard(data);
 
-			const lastUpdated = $("lastUpdated");
-
-			if (lastUpdated) {
-				lastUpdated.textContent =
+			if ($("lastUpdated")) {
+				$("lastUpdated").textContent =
 					"Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN");
 			}
 		} catch (error) {
-			// Chỉ hiển thị lỗi của request mới nhất
 			if (thisRequest !== requestNumber) {
 				return;
 			}
 
 			console.error("Dashboard error:", error);
-
 			showError(error.message);
 		}
 	}
 
 	// =====================================================
-	// 5. HIỂN THỊ THỐNG KÊ TỔNG QUAN
+	// 5. HIỂN THỊ THỐNG KÊ
 	// =====================================================
 
-	function renderStatistics(stats = {}) {
-		if ($("statRevenue")) {
-			$("statRevenue").textContent = formatCurrency(stats.monthly_revenue);
+	function renderStatistics(stats = {}, periodRevenue = 0, period = "month") {
+		const periodText = period === "week" ? "tuần" : "tháng";
+
+		// Tiêu đề doanh thu
+		const revenueTitle = $("revenueTitle");
+
+		if (revenueTitle) {
+			revenueTitle.textContent = `Doanh thu ${periodText} này`;
 		}
 
+		// Giá trị doanh thu theo tuần hoặc tháng
+		const statRevenue = $("statRevenue");
+
+		if (statRevenue) {
+			statRevenue.textContent = formatCurrency(periodRevenue);
+		}
+
+		// Tổng đơn hàng
 		if ($("statOrders")) {
 			$("statOrders").textContent = formatNumber(stats.total_orders);
 		}
 
+		// Tổng sản phẩm
 		if ($("statProducts")) {
 			$("statProducts").textContent = formatNumber(stats.total_products);
 		}
 
+		// Tổng khách hàng
 		if ($("statCustomers")) {
 			$("statCustomers").textContent = formatNumber(stats.total_customers);
 		}
 
-		if ($("revenueDescription")) {
-			$("revenueDescription").textContent = "Doanh thu trong tháng hiện tại";
+		// Mô tả doanh thu
+		const revenueDescription = $("revenueDescription");
+
+		if (revenueDescription) {
+			revenueDescription.textContent = `Tổng doanh thu trong ${periodText} hiện tại`;
 		}
 
+		// Đơn hàng chờ xác nhận
 		if ($("pendingOrders")) {
 			$("pendingOrders").textContent =
 				formatNumber(stats.pending_orders) + " đơn chờ xác nhận";
 		}
 
+		// Sản phẩm sắp hết hàng
 		if ($("lowStockCount")) {
 			$("lowStockCount").textContent =
 				formatNumber(stats.low_stock_count) + " phiên bản sắp hết hàng";
 		}
 
+		// Khách hàng mới
 		if ($("newCustomers")) {
 			$("newCustomers").textContent =
 				formatNumber(stats.new_customers) + " khách hàng mới trong tháng";
@@ -200,7 +209,7 @@
 	}
 
 	// =====================================================
-	// 6. HIỂN THỊ THÔNG TIN QUẢN TRỊ VIÊN
+	// 6. THÔNG TIN QUẢN TRỊ VIÊN
 	// =====================================================
 
 	function renderAdmin(admin = {}) {
@@ -226,7 +235,7 @@
 	}
 
 	// =====================================================
-	// 7. HIỂN THỊ ĐƠN HÀNG GẦN ĐÂY
+	// 7. ĐƠN HÀNG GẦN ĐÂY
 	// =====================================================
 
 	function getOrderStatus(status) {
@@ -320,7 +329,7 @@
 	}
 
 	// =====================================================
-	// 8. HIỂN THỊ CẢNH BÁO TỒN KHO
+	// 8. CẢNH BÁO TỒN KHO
 	// =====================================================
 
 	function renderLowStock(items = []) {
@@ -341,28 +350,26 @@
 		}
 
 		list.innerHTML = items
-			.map((item) => {
-				return `
-                <li class="low-stock-item">
+			.map(
+				(item) => `
+            <li class="low-stock-item">
+                <span>
+                    ${escapeHTML(item.ten_san_pham)}
+                    - ${escapeHTML(item.mau_sac)}
+                    ${escapeHTML(item.dung_luong)}
+                </span>
 
-                    <span>
-                        ${escapeHTML(item.ten_san_pham)}
-                        - ${escapeHTML(item.mau_sac)}
-                        ${escapeHTML(item.dung_luong)}
-                    </span>
-
-                    <span class="stock-count">
-                        Còn ${formatNumber(item.so_luong_ton_kho)}
-                    </span>
-
-                </li>
-            `;
-			})
+                <span class="stock-count">
+                    Còn ${formatNumber(item.so_luong_ton_kho)}
+                </span>
+            </li>
+        `,
+			)
 			.join("");
 	}
 
 	// =====================================================
-	// 9. TẠO DANH SÁCH NGÀY THEO TUẦN
+	// 9. DANH SÁCH NGÀY TRONG TUẦN
 	// =====================================================
 
 	function getWeekDates() {
@@ -375,13 +382,9 @@
 		);
 
 		const day = monday.getDay();
-
-		// Chủ nhật = 0, thứ 2 = 1
 		const distance = day === 0 ? 6 : day - 1;
 
 		monday.setDate(monday.getDate() - distance);
-
-		const dates = [];
 
 		const labels = [
 			"Thứ 2",
@@ -393,9 +396,10 @@
 			"Chủ nhật",
 		];
 
+		const dates = [];
+
 		for (let i = 0; i < 7; i++) {
 			const date = new Date(monday);
-
 			date.setDate(monday.getDate() + i);
 
 			dates.push({
@@ -408,7 +412,7 @@
 	}
 
 	// =====================================================
-	// 10. TẠO DANH SÁCH NGÀY THEO THÁNG
+	// 10. DANH SÁCH NGÀY TRONG THÁNG
 	// =====================================================
 
 	function getMonthDates() {
@@ -434,22 +438,16 @@
 	}
 
 	// =====================================================
-	// 11. BIỂU ĐỒ SỐ LƯỢNG ĐƠN HÀNG THEO TUẦN / THÁNG
+	// 11. BIỂU ĐỒ ĐƠN HÀNG
 	// =====================================================
 
 	function renderOrderChart(orderStatistics = [], period = "month") {
-		// Biểu đồ sử dụng chính phần tử revenueChart trên HTML
 		const container = $("revenueChart");
 
-		if (!container) {
-			console.error("Không tìm thấy phần tử revenueChart.");
-			return;
-		}
+		if (!container) return;
 
-		// Lấy danh sách ngày theo chế độ
 		const dates = period === "week" ? getWeekDates() : getMonthDates();
 
-		// Ghép dữ liệu API vào từng ngày
 		const chartData = dates.map((date) => {
 			const found = orderStatistics.find((item) => item.ngay === date.ngay);
 
@@ -460,16 +458,16 @@
 			};
 		});
 
-		// Tìm số đơn hàng lớn nhất
 		const maxOrders = Math.max(...chartData.map((item) => item.so_don), 1);
 
-		// Tạo biểu đồ
 		container.innerHTML = `
             <div
                 class="revenue-chart"
-                style="grid-template-columns: repeat(${chartData.length}, minmax(48px, 1fr));"
+                style="grid-template-columns: repeat(
+                    ${chartData.length},
+                    minmax(48px, 1fr)
+                );"
             >
-
                 ${chartData
 									.map((item) => {
 										const height =
@@ -484,17 +482,15 @@
                                 class="revenue-chart-value"
                                 title="${item.so_don} đơn hàng"
                             >
-                                ${formatNumber(item.so_don)} đơn
+                                ${formatNumber(item.so_don)}
                             </div>
 
                             <div class="revenue-chart-bar-wrapper">
-
                                 <div
                                     class="revenue-chart-bar"
                                     style="height: ${height}%"
                                     title="${escapeHTML(item.nhan)}: ${item.so_don} đơn hàng"
                                 ></div>
-
                             </div>
 
                             <span class="revenue-chart-label">
@@ -505,11 +501,9 @@
                     `;
 									})
 									.join("")}
-
             </div>
         `;
 
-		// Cập nhật mô tả biểu đồ
 		if ($("orderChartDescription")) {
 			$("orderChartDescription").textContent =
 				period === "week"
@@ -517,28 +511,26 @@
 					: "Số lượng đơn hàng trong tháng hiện tại";
 		}
 
-		// Cập nhật tiêu đề năm nếu có
-		if ($("chartYear")) {
-			$("chartYear").textContent = "Năm " + new Date().getFullYear();
-		}
-
-		console.log("Biểu đồ đơn hàng:", period, chartData);
+		console.log("Order chart:", chartData);
 	}
 
 	// =====================================================
-	// 12. RENDER TOÀN BỘ DASHBOARD
+	// 12. HIỂN THỊ TOÀN BỘ DASHBOARD
 	// =====================================================
 
 	function renderDashboard(data = {}) {
 		renderAdmin(data.admin || {});
 
-		renderStatistics(data.statistics || {});
+		renderStatistics(
+			data.statistics || {},
+			data.period_revenue ?? 0,
+			currentChartPeriod,
+		);
 
 		renderRecentOrders(data.recent_orders || []);
 
 		renderLowStock(data.low_stock || []);
 
-		// Biểu đồ đơn hàng theo tuần / tháng
 		renderOrderChart(data.order_statistics || [], currentChartPeriod);
 
 		updatePeriodButtons();
@@ -553,25 +545,24 @@
 			return;
 		}
 
-		// Không gọi API nếu đang chọn chế độ hiện tại
 		if (currentChartPeriod === period) {
 			return;
 		}
 
 		currentChartPeriod = period;
 
-		// Cập nhật nút active ngay lập tức
 		updatePeriodButtons();
 
-		// Gọi lại API để lấy dữ liệu mới
 		fetchDashboard();
 	}
 
 	// =====================================================
-	// 14. HIỂN THỊ LỖI
+	// 14. XỬ LÝ KHI CÓ LỖI
 	// =====================================================
 
 	function showError(message) {
+		console.error("Dashboard error:", message);
+
 		if ($("recentOrdersBody")) {
 			showMessage(
 				$("recentOrdersBody"),
@@ -583,9 +574,7 @@
 		if ($("lowStockList")) {
 			$("lowStockList").innerHTML = `
                 <li class="low-stock-item">
-                    <span>
-                        Không thể tải dữ liệu tồn kho
-                    </span>
+                    <span>Không thể tải dữ liệu tồn kho</span>
                 </li>
             `;
 		}
@@ -597,6 +586,10 @@
                 </p>
             `;
 		}
+
+		if ($("statRevenue")) {
+			$("statRevenue").textContent = "--";
+		}
 	}
 
 	// =====================================================
@@ -604,27 +597,19 @@
 	// =====================================================
 
 	document.addEventListener("DOMContentLoaded", function () {
-		// Mặc định chọn tháng
 		currentChartPeriod = "month";
 
-		// Cập nhật trạng thái nút
 		updatePeriodButtons();
 
-		// Tải dữ liệu Dashboard lần đầu
+		// Tải dữ liệu lần đầu
 		fetchDashboard();
 
 		// Nút làm mới
 		const btnRefresh = $("btnRefreshOrders");
 
 		if (btnRefresh) {
-			btnRefresh.addEventListener("click", async function () {
-				btnRefresh.disabled = true;
-
-				try {
-					await fetchDashboard();
-				} finally {
-					btnRefresh.disabled = false;
-				}
+			btnRefresh.addEventListener("click", function () {
+				fetchDashboard();
 			});
 		}
 

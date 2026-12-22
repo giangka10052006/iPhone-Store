@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // API DASHBOARD - IHUB ADMIN
@@ -76,7 +75,7 @@ try {
     // =====================================================
 
     // Doanh thu tháng hiện tại
-    // Chỉ tính các đơn hàng đã thanh toán
+    // Chỉ tính đơn hàng đã thanh toán
 
     $stmt = $conn->prepare("
         SELECT COALESCE(SUM(thanh_tien), 0)
@@ -170,10 +169,12 @@ try {
     // 6. ĐƠN HÀNG GẦN ĐÂY TRONG THÁNG
     // =====================================================
 
-    $startMonth = $today->modify("first day of this month")
+    $startMonth = $today
+        ->modify("first day of this month")
         ->format("Y-m-d 00:00:00");
 
-    $endMonth = $today->modify("first day of next month")
+    $endMonth = $today
+        ->modify("first day of next month")
         ->format("Y-m-d 00:00:00");
 
     $stmt = $conn->prepare("
@@ -274,7 +275,7 @@ try {
     $monthlyRevenueData = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // =====================================================
-    // 9. XÁC ĐỊNH KHOẢNG THỜI GIAN THỐNG KÊ ĐƠN HÀNG
+    // 9. XÁC ĐỊNH KHOẢNG THỜI GIAN THỐNG KÊ
     // =====================================================
 
     if ($period === "week") {
@@ -302,7 +303,31 @@ try {
     $endDateString = $endDate->format("Y-m-d");
 
     // =====================================================
-    // 10. TRUY VẤN SỐ ĐƠN HÀNG THEO TỪNG NGÀY
+    // 10. TỔNG DOANH THU THEO TUẦN / THÁNG
+    // =====================================================
+
+    // Chỉ tính đơn hàng đã thanh toán thành công
+    // Khoảng thời gian lấy theo chế độ đang chọn
+
+    $stmt = $conn->prepare("
+        SELECT COALESCE(SUM(thanh_tien), 0)
+
+        FROM don_hang
+
+        WHERE trang_thai_thanh_toan = 'da_thanh_toan'
+          AND ngay_dat >= :start_date
+          AND ngay_dat < :end_date
+    ");
+
+    $stmt->execute([
+        ":start_date" => $startDateString . " 00:00:00",
+        ":end_date" => $endDateString . " 00:00:00"
+    ]);
+
+    $periodRevenue = (float) $stmt->fetchColumn();
+
+    // =====================================================
+    // 11. TRUY VẤN SỐ ĐƠN HÀNG THEO TỪNG NGÀY
     // =====================================================
 
     $stmt = $conn->prepare("
@@ -328,7 +353,7 @@ try {
     $ordersByDate = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
     // =====================================================
-    // 11. BỔ SUNG NGÀY KHÔNG CÓ ĐƠN HÀNG
+    // 12. BỔ SUNG NGÀY KHÔNG CÓ ĐƠN HÀNG
     // =====================================================
 
     $orderStatistics = [];
@@ -350,7 +375,7 @@ try {
     }
 
     // =====================================================
-    // 12. TRẢ KẾT QUẢ
+    // 13. TRẢ KẾT QUẢ
     // =====================================================
 
     echo json_encode([
@@ -395,6 +420,10 @@ try {
             // Số lượng đơn hàng theo tuần / tháng
 
             "order_statistics" => $orderStatistics,
+
+            // Tổng doanh thu theo tuần / tháng đang chọn
+
+            "period_revenue" => $periodRevenue,
 
             // Chế độ thống kê đang chọn
 

@@ -41,10 +41,22 @@ try {
             giam_toi_da,
             ngay_bat_dau,
             ngay_ket_thuc,
+
+            -- Tổng số lượng mã giảm giá được phát hành
             so_luong,
+
+            -- Tổng số lượt mã giảm giá đã sử dụng
             da_su_dung,
+
+            -- Số lượng mã giảm giá còn lại
+            CASE
+                WHEN so_luong IS NULL THEN NULL
+                ELSE GREATEST(so_luong - da_su_dung, 0)
+            END AS so_luong_con_lai,
+
             trang_thai,
             ngay_tao
+
         FROM ma_giam_gia
         ORDER BY ngay_tao DESC, id DESC
     ";
@@ -54,7 +66,7 @@ try {
 
     $discounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // 3. Trả kết quả
+    // 3. Trả kết quả về frontend
     echo json_encode([
         "success" => true,
         "message" => "Lấy danh sách khuyến mãi thành công.",
@@ -63,6 +75,7 @@ try {
     ], JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $e) {
+    // 4. Xử lý lỗi truy vấn database
     http_response_code(500);
 
     echo json_encode([
