@@ -1,4 +1,4 @@
--- phpMyAdmin SQL Dump
+﻿-- phpMyAdmin SQL Dump
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
@@ -465,3 +465,102 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- ==========================================
+-- BO SUNG CAC BANG DON HANG VA THANH TOAN
+-- ==========================================
+
+CREATE TABLE `ma_giam_gia` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `ma_code` varchar(50) NOT NULL,
+  `ten_khuyen_mai` varchar(150) DEFAULT NULL,
+  `pham_vi_ap_dung` varchar(30) NOT NULL DEFAULT 'all',
+  `mo_ta` text DEFAULT NULL,
+  `loai_giam_gia` varchar(20) NOT NULL,
+  `gia_tri_giam` decimal(18,2) NOT NULL,
+  `don_hang_toi_thieu` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `giam_toi_da` decimal(18,2) DEFAULT NULL,
+  `ngay_bat_dau` datetime DEFAULT NULL,
+  `ngay_ket_thuc` datetime DEFAULT NULL,
+  `so_luong` int(11) DEFAULT NULL,
+  `da_su_dung` int(11) NOT NULL DEFAULT 0,
+  `trang_thai` tinyint(1) NOT NULL DEFAULT 1,
+  `ngay_tao` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_ma_giam_gia_code` (`ma_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `don_hang` (
+  `ma_don_hang` int(11) NOT NULL AUTO_INCREMENT,
+  `ma_khach_hang` int(11) NOT NULL,
+  `ma_giam_gia_id` int(11) DEFAULT NULL,
+  `ma_code_giam_gia` varchar(50) DEFAULT NULL,
+  `ten_nguoi_nhan` varchar(100) NOT NULL,
+  `so_dien_thoai` varchar(15) NOT NULL,
+  `dia_chi_giao_hang` varchar(255) NOT NULL,
+  `ghi_chu` text DEFAULT NULL,
+  `phuong_thuc_thanh_toan` varchar(20) NOT NULL,
+  `tong_tien` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `giam_gia` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `thanh_tien` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `trang_thai` varchar(30) NOT NULL DEFAULT 'cho_xac_nhan',
+  `trang_thai_thanh_toan` varchar(30) NOT NULL DEFAULT 'chua_thanh_toan',
+  `thoi_gian_thanh_toan` datetime DEFAULT NULL,
+  `ngay_dat` datetime NOT NULL DEFAULT current_timestamp(),
+  `ma_giao_dich_vnpay` varchar(100) DEFAULT NULL COMMENT 'Ma giao dich do VNPay cung cap',
+  `ma_phan_hoi_vnpay` varchar(20) DEFAULT NULL COMMENT 'Ma phan hoi thanh toan tu VNPay',
+  PRIMARY KEY (`ma_don_hang`),
+  KEY `fk_donhang_nguoidung` (`ma_khach_hang`),
+  KEY `fk_donhang_magiamgia` (`ma_giam_gia_id`),
+  CONSTRAINT `fk_donhang_magiamgia`
+    FOREIGN KEY (`ma_giam_gia_id`) REFERENCES `ma_giam_gia` (`id`)
+    ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_donhang_nguoidung`
+    FOREIGN KEY (`ma_khach_hang`) REFERENCES `nguoi_dung` (`id`)
+    ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `chi_tiet_don_hang` (
+  `ma_chi_tiet_don_hang` int(11) NOT NULL AUTO_INCREMENT,
+  `ma_don_hang` int(11) NOT NULL,
+  `ma_chi_tiet` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `ten_san_pham` varchar(100) NOT NULL,
+  `mau_sac` varchar(50) NOT NULL,
+  `dung_luong` varchar(20) NOT NULL,
+  `don_gia` decimal(18,2) NOT NULL,
+  `so_luong` int(11) NOT NULL,
+  `thanh_tien` decimal(18,2) NOT NULL,
+  PRIMARY KEY (`ma_chi_tiet_don_hang`),
+  KEY `fk_ctdh_donhang` (`ma_don_hang`),
+  KEY `fk_ctdh_chitietsanpham` (`ma_chi_tiet`),
+  CONSTRAINT `fk_ctdh_chitietsanpham`
+    FOREIGN KEY (`ma_chi_tiet`) REFERENCES `chi_tiet_san_pham` (`ma_chi_tiet`)
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_ctdh_donhang`
+    FOREIGN KEY (`ma_don_hang`) REFERENCES `don_hang` (`ma_don_hang`)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==========================================
+-- DU LIEU MA GIAM GIA
+-- Khong them don hang thu nghiem
+-- ==========================================
+
+INSERT INTO `ma_giam_gia`
+(`id`, `ma_code`, `ten_khuyen_mai`, `pham_vi_ap_dung`, `mo_ta`,
+ `loai_giam_gia`, `gia_tri_giam`, `don_hang_toi_thieu`, `giam_toi_da`,
+ `ngay_bat_dau`, `ngay_ket_thuc`, `so_luong`, `da_su_dung`,
+ `trang_thai`, `ngay_tao`)
+VALUES
+(1, 'IHUB10', NULL, 'all', NULL, 'percent', 10.00, 5000000.00, 2000000.00, NULL, NULL, 100, 3, 1, '2026-12-05 00:34:05'),
+(2, 'IHUB500K', NULL, 'all', NULL, 'fixed', 500000.00, 3000000.00, NULL, NULL, NULL, 100, 0, 1, '2026-12-05 00:34:05'),
+(4, 'IHUB15', 'Uu dai thanh vien 15%', 'all', 'Giam 15% cho don hang tu 8 trieu dong', 'percent', 15.00, 8000000.00, 3000000.00, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 100, 12, 1, '2026-12-06 22:13:53'),
+(5, 'IPHONE1M', 'Uu dai iPhone giam 1 trieu', 'all', 'Giam truc tiep 1 trieu cho don tu 15 trieu dong', 'fixed', 1000000.00, 15000000.00, NULL, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 50, 5, 1, '2026-12-06 22:13:53'),
+(6, 'FLASH300', 'Flash Sale cuoi nam', 'all', 'Giam 300 nghin cho don hang tu 4 trieu dong', 'fixed', 300000.00, 4000000.00, NULL, '2026-12-01 00:00:00', '2026-12-10 23:59:59', 30, 8, 1, '2026-12-06 22:13:53'),
+(7, 'VIP20', 'Dac quyen khach hang VIP', 'all', 'Giam 20% cho don hang tu 20 trieu dong', 'percent', 20.00, 20000000.00, 5000000.00, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 20, 3, 1, '2026-12-06 22:13:54'),
+(8, 'NEWYEAR10', 'Chao nam moi 2027', 'all', 'Uu dai nam moi giam 10% cho don tu 5 trieu dong', 'percent', 10.00, 5000000.00, 1500000.00, '2026-12-20 00:00:00', '2027-01-10 23:59:59', 200, 0, 1, '2026-12-06 22:13:54'),
+(9, 'WELCOME5', 'Chao mung khach hang moi', 'all', 'Giam 5% cho don tu 3 trieu dong', 'percent', 5.00, 3000000.00, 500000.00, '2026-11-01 00:00:00', '2026-11-30 23:59:59', 100, 25, 1, '2026-12-06 22:13:54'),
+(10, 'SUMMER500', 'Uu dai mua he', 'all', 'Giam 500 nghin cho don tu 5 trieu dong', 'fixed', 500000.00, 5000000.00, NULL, '2026-12-01 00:00:00', '2026-12-31 23:59:59', 50, 0, 0, '2026-12-06 22:13:54');
+

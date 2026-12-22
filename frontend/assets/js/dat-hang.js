@@ -239,7 +239,6 @@ async function loadCheckoutCart() {
 	}
 }
 
-
 // =====================================================
 // 7. HIỂN THỊ SẢN PHẨM
 // =====================================================
@@ -520,6 +519,8 @@ document.addEventListener("DOMContentLoaded", function () {
 			confirmOrderBtn.disabled = true;
 			confirmOrderBtn.textContent = "ĐANG XỬ LÝ ĐƠN HÀNG...";
 
+			let orderCreated = false;
+
 			try {
 				// 5. Gửi dữ liệu đến PHP
 				const response = await fetch(CREATE_ORDER_API, {
@@ -527,6 +528,7 @@ document.addEventListener("DOMContentLoaded", function () {
 					headers: {
 						"Content-Type": "application/json",
 					},
+					credentials: "same-origin",
 					body: JSON.stringify(orderData),
 				});
 
@@ -538,7 +540,24 @@ document.addEventListener("DOMContentLoaded", function () {
 					return;
 				}
 
-				// 7. Đặt hàng thành công
+				// Đánh dấu đơn hàng đã được tạo
+				orderCreated = true;
+
+				// Kiểm tra URL nếu khách chọn VNPay
+				if (
+					orderData.payment === "vnpay" &&
+					(typeof result.payment_url !== "string" ||
+						!result.payment_url.startsWith("https://sandbox.vnpayment.vn/"))
+				) {
+					alert(
+						"Đơn hàng đã được tạo nhưng đường dẫn thanh toán VNPay không hợp lệ. " +
+							"Vui lòng liên hệ hỗ trợ và không đặt lại đơn hàng.",
+					);
+
+					return;
+				}
+
+				// 7. Lưu thông tin đơn hàng
 				const orderInfo = {
 					...result.order,
 					ten_nguoi_nhan: orderData.receiverName,
@@ -549,23 +568,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
 				sessionStorage.setItem("lastOrder", JSON.stringify(orderInfo));
 
-				// Xóa thông tin nhận hàng tạm thời
+				// 8. Xóa thông tin nhận hàng tạm thời
 				sessionStorage.removeItem("checkoutInfo");
 				sessionStorage.removeItem("buyNowItem");
-				// Chuyển sang trang đặt hàng thành công
+
+				// 9. Xử lý phương thức thanh toán
+				if (orderData.payment === "vnpay") {
+					window.location.href = result.payment_url;
+					return;
+				}
+
+				// COD
 				window.location.href = "don-hang-thanh-cong.html";
 			} catch (error) {
 				console.error("Lỗi tạo đơn hàng:", error);
 
-				alert("Không thể kết nối đến máy chủ. Vui lòng thử lại!");
+				if (orderCreated) {
+					alert(
+						"Đơn hàng đã được tạo. Vui lòng kiểm tra lịch sử đơn hàng, " +
+							"không đặt lại để tránh trùng đơn.",
+					);
+				} else {
+					alert("Không thể kết nối đến máy chủ. Vui lòng thử lại!");
+				}
 			} finally {
-				confirmOrderBtn.disabled = false;
+				// Chỉ mở lại nút nếu chưa tạo được đơn hàng
+				if (!orderCreated) {
+					confirmOrderBtn.disabled = false;
 
-				confirmOrderBtn.innerHTML =
-					'<i data-lucide="shield-check"></i> XÁC NHẬN ĐẶT HÀNG';
+					confirmOrderBtn.innerHTML =
+						'<i data-lucide="shield-check"></i> XÁC NHẬN ĐẶT HÀNG';
 
-				if (typeof lucide !== "undefined") {
-					lucide.createIcons();
+					if (typeof lucide !== "undefined") {
+						lucide.createIcons();
+					}
 				}
 			}
 		});

@@ -5,9 +5,80 @@ session_start();
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once __DIR__ . "/../../config/database.php";
+require_once __DIR__ . "/../../config/vnpay.php";
 
 // =====================================================
-// 1. KIỂM TRA ĐĂNG NHẬP
+// 1. HÀM TẠO URL THANH TOÁN VNPAY
+// =====================================================
+
+function taoUrlThanhToanVNPay($orderId, $amount)
+{
+    if (
+        VNPAY_TMN_CODE === "YOUR_TMN_CODE" ||
+        VNPAY_HASH_SECRET === "YOUR_HASH_SECRET"
+    ) {
+        throw new Exception(
+            "Chưa cấu hình mã TMN_CODE và HASH_SECRET của VNPay!"
+        );
+    }
+
+    $inputData = [
+        "vnp_Version" => "2.1.0",
+        "vnp_Command" => "pay",
+        "vnp_TmnCode" => VNPAY_TMN_CODE,
+        "vnp_Amount" => $amount,
+        "vnp_CurrCode" => "VND",
+        "vnp_TxnRef" => (string) $orderId,
+        "vnp_OrderInfo" => "Thanh toan don hang iHub " . $orderId,
+        "vnp_OrderType" => "other",
+        "vnp_Locale" => "vn",
+        "vnp_ReturnUrl" => VNPAY_RETURN_URL,
+        "vnp_IpAddr" => $_SERVER["REMOTE_ADDR"] ?? "127.0.0.1",
+        "vnp_CreateDate" => date("YmdHis"),
+        "vnp_ExpireDate" => date("YmdHis", strtotime("+15 minutes"))
+    ];
+
+    // =====================================================
+    // TẠO CHUỖI DỮ LIỆU KÝ THEO CHUẨN VNPAY
+    // =====================================================
+
+    // Sắp xếp tham số theo alphabet
+    ksort($inputData);
+
+    // Khởi tạo chuỗi dữ liệu ký và query URL
+    $hashData = "";
+    $queryData = [];
+
+    foreach ($inputData as $key => $value) {
+
+        if ($hashData !== "") {
+            $hashData .= "&";
+        }
+
+        // Mã hóa tên và giá trị tham số để tạo chữ ký
+        $hashData .= urlencode($key) . "=" . urlencode($value);
+
+        // Mã hóa tham số để tạo URL
+        $queryData[] = urlencode($key) . "=" . urlencode($value);
+    }
+
+    // Tạo chữ ký HMAC-SHA512
+    $secureHash = hash_hmac(
+        "sha512",
+        $hashData,
+        VNPAY_HASH_SECRET
+    );
+
+    // Tạo URL thanh toán
+    $paymentUrl = VNPAY_URL . "?" .
+        implode("&", $queryData) .
+        "&vnp_SecureHash=" . $secureHash;
+
+    return $paymentUrl;
+}
+
+// =====================================================
+// 2. KIỂM TRA ĐĂNG NHẬP
 // =====================================================
 
 if (!isset($_SESSION["user_id"])) {
@@ -24,7 +95,7 @@ if (!isset($_SESSION["user_id"])) {
 $userId = (int) $_SESSION["user_id"];
 
 // =====================================================
-// 2. NHẬN VÀ KIỂM TRA DỮ LIỆU
+// 3. NHẬN VÀ KIỂM TRA DỮ LIỆU
 // =====================================================
 
 $data = json_decode(file_get_contents("php://input"), true);
@@ -44,7 +115,9 @@ $receiverName = trim($data["receiverName"] ?? "");
 $receiverPhone = trim($data["receiverPhone"] ?? "");
 $receiverAddress = trim($data["receiverAddress"] ?? "");
 $orderNote = trim($data["orderNote"] ?? "");
+
 $payment = $data["payment"] ?? "";
+
 $discountCode = strtoupper(trim($data["ma_code"] ?? ""));
 $buyNow = $data["buyNow"] ?? null;
 
@@ -74,7 +147,8 @@ if (!preg_match('/^[0-9+\s().-]{9,15}$/', $receiverPhone)) {
     exit;
 }
 
-if (!in_array($payment, ["cod", "banking"], true)) {
+// Chỉ cho phép COD và VNPay
+if (!in_array($payment, ["cod", "vnpay"], true)) {
     http_response_code(400);
 
     echo json_encode([
@@ -86,14 +160,14 @@ if (!in_array($payment, ["cod", "banking"], true)) {
 }
 
 // =====================================================
-// 3. XỬ LÝ TẠO ĐƠN HÀNG
+// 4. XỬ LÝ TẠO ĐƠN HÀNG
 // =====================================================
 
 try {
     $conn->beginTransaction();
 
     // -------------------------------------------------
-    // 3.1. XÁC ĐỊNH NGUỒN SẢN PHẨM ĐẶT HÀNG
+    // 4.1. XÁC ĐỊNH SẢN PHẨM ĐẶT HÀNG
     // -------------------------------------------------
 
     $cartId = null;
@@ -101,15 +175,24 @@ try {
 
     if (is_array($buyNow)) {
 
-        // MUA NGAY: chỉ lấy đúng phiên bản được chọn.
-        $variantId = trim((string) ($buyNow["ma_chi_tiet"] ?? ""));
+        // MUA NGAY
+        $variantId = trim(
+            (string) ($buyNow["ma_chi_tiet"] ?? "")
+        );
+
         $quantity = filter_var(
             $buyNow["so_luong"] ?? null,
             FILTER_VALIDATE_INT
         );
 
-        if ($variantId === "" || $quantity === false || $quantity <= 0) {
-            throw new Exception("Thông tin sản phẩm mua ngay không hợp lệ!");
+        if (
+            $variantId === "" ||
+            $quantity === false ||
+            $quantity <= 0
+        ) {
+            throw new Exception(
+                "Thông tin sản phẩm mua ngay không hợp lệ!"
+            );
         }
 
         $stmt = $conn->prepare("
@@ -136,14 +219,13 @@ try {
             throw new Exception("Sản phẩm không tồn tại!");
         }
 
-        // Gán số lượng từ yêu cầu mua ngay.
         $item["so_luong"] = $quantity;
 
         $items = [$item];
 
     } else {
 
-        // ĐẶT HÀNG THÔNG THƯỜNG: lấy toàn bộ giỏ hàng.
+        // ĐẶT HÀNG TỪ GIỎ HÀNG
         $stmt = $conn->prepare("
             SELECT ma_gio_hang
             FROM gio_hang
@@ -190,7 +272,7 @@ try {
     }
 
     // -------------------------------------------------
-    // 3.3. KIỂM TRA SẢN PHẨM VÀ TỒN KHO
+    // 4.2. KIỂM TRA SẢN PHẨM VÀ TỒN KHO
     // -------------------------------------------------
 
     $totalPrice = 0;
@@ -207,7 +289,9 @@ try {
         }
 
         if ($quantity <= 0) {
-            throw new Exception("Số lượng sản phẩm không hợp lệ!");
+            throw new Exception(
+                "Số lượng sản phẩm không hợp lệ!"
+            );
         }
 
         if ($quantity > $stock) {
@@ -217,13 +301,14 @@ try {
             );
         }
 
-        $totalPrice += (float) $item["don_gia"] * $quantity;
+        $totalPrice +=
+            (float) $item["don_gia"] * $quantity;
     }
 
     $totalPrice = round($totalPrice, 2);
 
     // -------------------------------------------------
-    // 3.4. KIỂM TRA VÀ TÍNH MÃ GIẢM GIÁ
+    // 4.3. KIỂM TRA VÀ TÍNH MÃ GIẢM GIÁ
     // -------------------------------------------------
 
     $discount = 0;
@@ -232,8 +317,6 @@ try {
 
     if ($discountCode !== "") {
 
-        // Khóa bản ghi mã giảm giá để tránh sử dụng
-        // vượt số lượt khi có nhiều người đặt cùng lúc.
         $stmt = $conn->prepare("
             SELECT *
             FROM ma_giam_gia
@@ -247,39 +330,45 @@ try {
         $discountData = $stmt->fetch();
 
         if (!$discountData) {
-            throw new Exception("Mã giảm giá không tồn tại!");
+            throw new Exception(
+                "Mã giảm giá không tồn tại!"
+            );
         }
 
         if ((int) $discountData["trang_thai"] !== 1) {
-            throw new Exception("Mã giảm giá hiện không hoạt động!");
+            throw new Exception(
+                "Mã giảm giá hiện không hoạt động!"
+            );
         }
 
-        // Kiểm tra ngày bắt đầu
         if (
             !empty($discountData["ngay_bat_dau"]) &&
             strtotime($discountData["ngay_bat_dau"]) > time()
         ) {
-            throw new Exception("Mã giảm giá chưa đến thời gian áp dụng!");
+            throw new Exception(
+                "Mã giảm giá chưa đến thời gian áp dụng!"
+            );
         }
 
-        // Kiểm tra ngày kết thúc
         if (
             !empty($discountData["ngay_ket_thuc"]) &&
             strtotime($discountData["ngay_ket_thuc"]) < time()
         ) {
-            throw new Exception("Mã giảm giá đã hết hạn!");
+            throw new Exception(
+                "Mã giảm giá đã hết hạn!"
+            );
         }
 
-        // Kiểm tra số lượng mã
         if (
             $discountData["so_luong"] !== null &&
             (int) $discountData["da_su_dung"] >=
             (int) $discountData["so_luong"]
         ) {
-            throw new Exception("Mã giảm giá đã hết lượt sử dụng!");
+            throw new Exception(
+                "Mã giảm giá đã hết lượt sử dụng!"
+            );
         }
 
-        // Kiểm tra đơn hàng tối thiểu
         if (
             $totalPrice <
             (float) $discountData["don_hang_toi_thieu"]
@@ -289,7 +378,6 @@ try {
             );
         }
 
-        // Tính số tiền giảm
         if ($discountData["loai_giam_gia"] === "fixed") {
 
             $discount = (float) $discountData["gia_tri_giam"];
@@ -307,19 +395,27 @@ try {
             }
 
         } else {
-            throw new Exception("Loại mã giảm giá không hợp lệ!");
+            throw new Exception(
+                "Loại mã giảm giá không hợp lệ!"
+            );
         }
 
-        $discount = round(min($discount, $totalPrice), 2);
+        $discount = round(
+            min($discount, $totalPrice),
+            2
+        );
 
         $discountId = (int) $discountData["id"];
         $savedDiscountCode = $discountData["ma_code"];
     }
 
-    $finalPrice = round($totalPrice - $discount, 2);
+    $finalPrice = round(
+        $totalPrice - $discount,
+        2
+    );
 
     // -------------------------------------------------
-    // 3.5. TẠO ĐƠN HÀNG
+    // 4.4. TẠO ĐƠN HÀNG
     // -------------------------------------------------
 
     $stmt = $conn->prepare("
@@ -357,7 +453,7 @@ try {
     $orderId = (int) $conn->lastInsertId();
 
     // -------------------------------------------------
-    // 3.6. LƯU CHI TIẾT ĐƠN HÀNG
+    // 4.5. LƯU CHI TIẾT ĐƠN HÀNG VÀ TRỪ TỒN KHO
     // -------------------------------------------------
 
     $insertDetail = $conn->prepare("
@@ -413,7 +509,7 @@ try {
     }
 
     // -------------------------------------------------
-    // 3.7. CẬP NHẬT LƯỢT SỬ DỤNG MÃ GIẢM GIÁ
+    // 4.6. CẬP NHẬT LƯỢT SỬ DỤNG MÃ GIẢM GIÁ
     // -------------------------------------------------
 
     if ($discountId !== null) {
@@ -438,7 +534,7 @@ try {
     }
 
     // -------------------------------------------------
-    // 3.8. CHỈ XÓA GIỎ HÀNG KHI ĐẶT HÀNG TỪ GIỎ
+    // 4.7. XÓA GIỎ HÀNG NẾU ĐẶT HÀNG TỪ GIỎ
     // -------------------------------------------------
 
     if (!is_array($buyNow)) {
@@ -459,23 +555,48 @@ try {
         $stmt->execute([$cartId]);
     }
 
+    // -------------------------------------------------
+    // 4.8. TẠO URL THANH TOÁN NẾU CHỌN VNPAY
+    // -------------------------------------------------
+
+    $paymentUrl = null;
+
+    if ($payment === "vnpay") {
+
+        // VNPay yêu cầu số tiền nhân 100
+        $vnpayAmount = (int) round($finalPrice * 100);
+
+        if ($vnpayAmount <= 0) {
+            throw new Exception(
+                "Số tiền thanh toán VNPay phải lớn hơn 0!"
+            );
+        }
+
+        $paymentUrl = taoUrlThanhToanVNPay(
+            $orderId,
+            $vnpayAmount
+        );
+    }
 
     // -------------------------------------------------
-    // 3.9. HOÀN TẤT GIAO DỊCH
+    // 4.9. HOÀN TẤT GIAO DỊCH
     // -------------------------------------------------
 
     $conn->commit();
 
     echo json_encode([
         "success" => true,
-        "message" => "Đặt hàng thành công!",
+        "message" => "Tạo đơn hàng thành công!",
+        "payment_url" => $paymentUrl,
         "order" => [
             "ma_don_hang" => $orderId,
             "tong_tien" => $totalPrice,
             "giam_gia" => $discount,
             "ma_code_giam_gia" => $savedDiscountCode,
             "thanh_tien" => $finalPrice,
-            "trang_thai" => "cho_xac_nhan"
+            "trang_thai" => "cho_xac_nhan",
+            "trang_thai_thanh_toan" => "chua_thanh_toan",
+            "phuong_thuc_thanh_toan" => $payment
         ]
     ], JSON_UNESCAPED_UNICODE);
 
@@ -485,7 +606,9 @@ try {
         $conn->rollBack();
     }
 
-    error_log("Lỗi database khi tạo đơn hàng: " . $e->getMessage());
+    error_log(
+        "Lỗi database khi tạo đơn hàng: " . $e->getMessage()
+    );
 
     http_response_code(500);
 
