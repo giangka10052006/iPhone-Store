@@ -6,6 +6,8 @@ const CHECKOUT_CART_API = "/iPhone-Store/backend/api/cart/get-cart.php";
 const CHECKOUT_USER_API = "/iPhone-Store/backend/api/user/get-user-info.php";
 const CHECKOUT_DISCOUNT_API =
 	"/iPhone-Store/backend/api/discount/check-discount.php";
+const CHECKOUT_AVAILABLE_DISCOUNTS_API =
+	"/iPhone-Store/backend/api/discount/get-available-discounts.php";
 const CREATE_ORDER_API = "/iPhone-Store/backend/api/order/create-order.php";
 const CHECKOUT_PRODUCT_API =
 	"/iPhone-Store/backend/api/products/get-products.php";
@@ -169,6 +171,7 @@ async function loadCheckoutCart() {
 			appliedDiscount = null;
 
 			updateCheckoutSummary();
+			loadAvailableDiscounts();
 			return;
 		}
 
@@ -204,6 +207,7 @@ async function loadCheckoutCart() {
 			appliedDiscount = null;
 
 			updateCheckoutSummary();
+			loadAvailableDiscounts();
 			return;
 		}
 
@@ -220,6 +224,7 @@ async function loadCheckoutCart() {
 		);
 
 		updateCheckoutSummary();
+		loadAvailableDiscounts();
 	} catch (error) {
 		console.error("Lỗi tải sản phẩm thanh toán:", error);
 
@@ -313,6 +318,62 @@ function showDiscountMessage(message, type) {
 
 	messageElement.textContent = message;
 	messageElement.className = "discount-message " + type;
+}
+
+async function loadAvailableDiscounts() {
+	const container = document.getElementById("availableDiscounts");
+	if (!container) return;
+	if (checkoutSubTotal <= 0) {
+		container.innerHTML = '<p class="available-discounts-empty">Thêm sản phẩm vào đơn để xem mã phù hợp.</p>';
+		return;
+	}
+
+	container.innerHTML = '<p class="available-discounts-empty">Đang tìm mã giảm giá phù hợp...</p>';
+	try {
+		const response = await fetch(CHECKOUT_AVAILABLE_DISCOUNTS_API, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			credentials: "same-origin",
+			body: JSON.stringify({ tong_tien: checkoutSubTotal }),
+		});
+		const result = await response.json();
+		if (!response.ok || !result.success) throw new Error(result.message || "Không thể tải mã giảm giá.");
+
+		const discounts = result.discounts || [];
+		if (!discounts.length) {
+			container.innerHTML = '<p class="available-discounts-empty">Chưa có mã nào phù hợp với đơn hàng này.</p>';
+			return;
+		}
+		const discountValue = (discount) => {
+			const value = Number(discount.gia_tri_giam || 0);
+			const amount = discount.loai_giam_gia === "percent"
+				? Math.min(
+					checkoutSubTotal * value / 100,
+					discount.giam_toi_da == null ? Infinity : Number(discount.giam_toi_da),
+				)
+				: value;
+			return Math.min(amount, checkoutSubTotal);
+		};
+		discounts.sort((a, b) => discountValue(b) - discountValue(a));
+
+		container.innerHTML = discounts.map((discount) => {
+			const details = `Giảm ${formatCheckoutPrice(discountValue(discount))} cho đơn này`;
+			const title = discount.ten_khuyen_mai || details;
+			return `<button type="button" class="available-discount" data-discount-code="${escapeCheckoutHtml(discount.ma_code)}">
+				<span class="available-discount-copy"><strong>${escapeCheckoutHtml(discount.ma_code)}</strong><span>${escapeCheckoutHtml(title)} · ${escapeCheckoutHtml(details)}</span></span>
+				<span class="available-discount-min">Đơn từ ${formatCheckoutPrice(discount.don_hang_toi_thieu)}</span>
+			</button>`;
+		}).join("");
+	} catch (error) {
+		container.innerHTML = '<p class="available-discounts-empty">Không tải được danh sách mã. Bạn vẫn có thể nhập mã để kiểm tra.</p>';
+		console.error("Lỗi tải mã giảm giá phù hợp:", error);
+	}
+}
+
+function escapeCheckoutHtml(value) {
+	return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+		"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+	})[char]);
 }
 
 // =====================================================
@@ -437,6 +498,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	if (applyDiscountBtn) {
 		applyDiscountBtn.addEventListener("click", applyDiscountCode);
+	}
+
+	const availableDiscounts = document.getElementById("availableDiscounts");
+	if (availableDiscounts) {
+		availableDiscounts.addEventListener("click", (event) => {
+			const option = event.target.closest("[data-discount-code]");
+			if (!option) return;
+			document.getElementById("discountCode").value = option.dataset.discountCode;
+			applyDiscountCode();
+		});
 	}
 
 	// Nhấn Enter trong ô mã giảm giá

@@ -393,6 +393,63 @@
 	color: #ff453a;
 }
 
+.available-discounts {
+	display: grid;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.available-discounts-empty {
+	margin: 0;
+	color: #9299a4;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.available-discount {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	padding: 10px;
+	text-align: left;
+	color: #f5f5f7;
+	background: rgba(10, 132, 255, 0.07);
+	border: 1px solid rgba(10, 132, 255, 0.22);
+	border-radius: 8px;
+	cursor: pointer;
+	transition: background 0.2s, border-color 0.2s;
+}
+
+.available-discount:hover {
+	background: rgba(10, 132, 255, 0.14);
+	border-color: #0a84ff;
+}
+
+.available-discount-copy {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.available-discount-copy strong {
+	color: #55a8ff;
+	font-size: 12px;
+}
+
+.available-discount-copy span,
+.available-discount-min {
+	color: #a5abb5;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+.available-discount-min {
+	flex-shrink: 0;
+	text-align: right;
+}
+
 /* Responsive */
 @media (max-width: 480px) {
 	.discount-section {
